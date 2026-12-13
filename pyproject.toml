@@ -45,7 +45,7 @@ dev = ["pytest>=8"]
 # Only what builds and tests the package: never a report or export left in the checkout.
 only-include = [
     "src", "tests", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "pyproject.toml",
-    "slack-app-manifest.yaml", "web/src/contract/report.ts",  # tests check the code against these
+    "slack-app-manifest.yaml", "web/src/contract/report.ts", "bench",  # tests check the code against these
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -53,7 +53,7 @@ packages = ["src/sovittu"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]  # test the checkout the tests are in, not another editable install
+pythonpath = ["src", "."]  # test the checkout the tests are in, not another editable install; "." for bench/
 
 [tool.ruff]
 line-length = 120

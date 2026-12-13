@@ -15,3 +15,6 @@ sovittu-agent/
 
 # Frontend (web/)
 node_modules/
+
+# Benchmark output
+bench/results/

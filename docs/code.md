@@ -18,10 +18,12 @@ src/sovittu/
 
 Lowest first: `files` (owner-only writes, JSON) and `inputs` import nothing from the rest of Sovittu; then `fetch`, `privacy`, `pipeline`, `analysis`, `outputs`, `review` and `cli`, each importing only from layers below it (`tests/test_layers.py` checks). Imports are absolute (`from sovittu.pipeline import model`).
 
+`bench/` (outside the package) measures how well a model finds decisions, commitments and open questions, on a made-up workspace with an answer key: see [bench/README.md](../bench/README.md).
+
 Checks, the same as CI:
 
 ```bash
 uv run pytest -q
-uvx ruff@0.17.7 check src tests && uvx ruff@0.17.7 format --check src tests   # the version CI pins
+uvx ruff@0.17.7 check src tests bench && uvx ruff@0.17.7 format --check src tests bench   # the version CI pins
 cd web && pnpm typecheck && pnpm test && pnpm build:sovittu   # then commit src/sovittu/web/story.html
 ```
