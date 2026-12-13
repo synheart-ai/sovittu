@@ -1,0 +1,21 @@
+# Paste this at api.slack.com/apps → Create New App → From a manifest.
+# Read-only access to the channels the installing person can see, for `sovittu fetch`.
+# No direct messages, no emails, no bot, nothing posted, no events. files:read lets
+# `fetch --images` download screenshots so their text can be read on your machine.
+display_information:
+  name: Sovittu (local)
+  description: Reads the channels you choose, for a Sovittu run on your own machine.
+  background_color: "#1f2a6b"
+oauth_config:
+  scopes:
+    user:
+      - channels:read
+      - channels:history
+      - groups:read
+      - groups:history
+      - users:read
+      - files:read
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

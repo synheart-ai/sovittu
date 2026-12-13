@@ -1,0 +1,94 @@
+name: Bug report
+description: Something is broken or behaves unexpectedly in Sovittu.
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug report.
+
+        **Do not paste real messages, names, channel names, tokens or report output from your workspace.**
+        This issue is public. Describe the shape of the data instead, or make a small fictional example.
+        If the bug sends names or text somewhere it shouldn't, report it privately via
+        [a security advisory](https://github.com/synheart-ai/sovittu/security/advisories/new) instead.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A clear, concise description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction
+      description: The command you ran and the steps that lead to the bug.
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Error messages or a traceback, with any workspace content removed.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Sovittu version
+      description: Output of `sovittu --version`
+    validations:
+      required: true
+
+  - type: input
+    id: python
+    attributes:
+      label: Python version and OS
+      placeholder: "Python 3.12, macOS 15"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: source
+    attributes:
+      label: Data source
+      multiple: true
+      options:
+        - Slack export
+        - sovittu fetch (Slack)
+        - sovittu fetch (GitHub)
+        - sovittu fetch (Linear)
+        - sovittu fetch (Notion)
+        - Screenshots (OCR)
+        - Not related to a source
+    validations:
+      required: true
+
+  - type: dropdown
+    id: model
+    attributes:
+      label: Model
+      options:
+        - Claude (Anthropic API)
+        - Local model
+        - Not related to the model
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Anything else that might help (with workspace content removed).

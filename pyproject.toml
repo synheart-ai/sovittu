@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sovittu"
+version = "0.1.0"
+description = "What we agreed. What we promised. What happened next."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+authors = [{ name = "Synheart" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Office/Business",
+]
+# The importer and pseudonymizer use the standard library only.
+dependencies = [
+    "anthropic>=2.18.0,<3",
+]
+
+[project.urls]
+Homepage = "https://github.com/synheart-ai/sovittu"
+Changelog = "https://github.com/synheart-ai/sovittu/blob/main/CHANGELOG.md"
+Source = "https://github.com/synheart-ai/sovittu"
+Issues = "https://github.com/synheart-ai/sovittu/issues"
+
+[project.scripts]
+sovittu = "sovittu.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.hatch.build.targets.sdist]
+# Only what builds and tests the package: never a report or export left in the checkout.
+only-include = [
+    "src", "tests", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md", "pyproject.toml",
+    "slack-app-manifest.yaml", "web/src/contract/report.ts",  # tests check the code against these
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sovittu"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]  # test the checkout the tests are in, not another editable install
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# Errors, bugbear, modern syntax, simpler code, comprehensions, returns and sorted imports.
+select = ["E", "W", "F", "B", "UP", "SIM", "C4", "RUF", "PIE", "RET", "I"]
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # typographic … ’ – in what people read are deliberate
+    "E501",                        # the formatter wraps code; long strings stay readable as they are
+    "SIM108",                      # a ternary isn't always clearer than an if
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["F811"]  # fixtures are imported, then taken as parameters
+
+[tool.ruff.format]
+quote-style = "double"

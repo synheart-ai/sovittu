@@ -1,0 +1,34 @@
+/*
+ * Fixes for Stack Sans, the font of every colour set.
+ * ":root" keeps these as strong as the colour-set rules they replace.
+ */
+
+/* A light line over a bold one. */
+:root .st .lead {
+  font-weight: 300 !important;
+}
+
+:root .st .k {
+  letter-spacing: -0.025em;
+}
+
+/* This font's tails (g, p, y) reach low, so the boxes that clip get more room below. */
+:root .st .rm {
+  padding-bottom: 0.22em;
+  margin-bottom: -0.22em;
+}
+:root .st .k.clamp {
+  line-height: 1 !important;
+  padding-bottom: 0.08em;
+}
+/* On phones, two lines and not three: a third would run into the note below. */
+:root .wrapped .st .k.clamp {
+  -webkit-line-clamp: 2 !important;
+}
+
+/* Card 11's big outlined year was sized for a wider font (639px against Stack Sans's 537px),
+   so it is stretched to fill its column. */
+:root .st .year-fit {
+  transform: scaleX(1.19);
+  transform-origin: 0 0;
+}

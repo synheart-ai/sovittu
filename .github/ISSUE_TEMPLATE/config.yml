@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security vulnerability
+    url: https://github.com/synheart-ai/sovittu/security/advisories/new
+    about: Please report security and privacy issues privately via GitHub Security Advisories. Do not file public issues for them.
+  - name: Documentation
+    url: https://github.com/synheart-ai/sovittu/tree/main/docs
+    about: How it works, the CLI reference, and setup for Slack, GitHub, Linear and Notion.

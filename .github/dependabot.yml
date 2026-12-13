@@ -1,0 +1,40 @@
+version: 2
+
+multi-ecosystem-groups:
+  dependency-updates:
+    open-pull-requests-limit: 5
+    schedule:
+      interval: weekly
+      day: saturday
+      time: "10:00"
+      timezone: Africa/Addis_Ababa
+    commit-message:
+      prefix: deps
+
+updates:
+  - package-ecosystem: uv
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: dependency-updates
+    ignore:
+      # Keep major upgrades separate for manual review.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: npm
+    directory: "/web"
+    patterns: ["*"]
+    multi-ecosystem-group: dependency-updates
+    ignore:
+      # Keep major upgrades separate for manual review.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    patterns: ["*"]
+    multi-ecosystem-group: dependency-updates
+    ignore:
+      # Keep major upgrades separate for manual review.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

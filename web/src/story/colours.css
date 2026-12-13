@@ -1,0 +1,198 @@
+/*
+ * The story's colours, all in one place.
+ * Each set gives nine colours, the calendar's six steps and the two halves of its dot in the share box.
+ * Every other shade is mixed from the nine below, so a new set only needs its own block here
+ * and one line in colours.ts.
+ */
+
+/* The default: the Synapse blues with a little mint. Its backgrounds are in synapse.css.
+   Keep it first, so that the other sets win over ":root". */
+:root,
+[data-colour="synapse"] {
+  --c-ink: #0b2033;
+  --c-night: #112d48;
+  --c-dark: #17446a;
+  --c-mid: #1f5a85;
+  --c-accent: #5fd4f4;
+  --c-light: #a9e4fb;
+  --c-soft: #dff2fd;
+  --c-paper: #ffffff;
+  --c-warn: #9df5d4;
+  --c-cal-0: #1b3d5e;
+  --c-cal-1: #1d5580;
+  --c-cal-2: #2b79a8;
+  --c-cal-3: #3fa6d6;
+  --c-cal-4: #9df5d4;
+  --c-cal-5: #ffffff;
+  --c-dot-a: #3896ba;
+  --c-dot-b: #9df5d4;
+  /* The mint touch, the blue background of the bright slides, and the soft glows on the pale ones. */
+  --c-mint: #9df5d4;
+  --c-grad-a: #2bb3d4;
+  --c-grad-b: #32a5c7;
+  --c-grad-c: #3896ba;
+  --c-deep: #2b6797;
+  --c-glow-a: #7fe3f5;
+  --c-glow-b: #9fd6f7;
+  --c-glow-c: #b4f4da;
+}
+
+[data-colour="blue"] {
+  --c-ink: #101113;
+  --c-night: #1a1c1e;
+  --c-dark: #272a2e;
+  --c-mid: #41454b;
+  --c-accent: #00abf2;
+  --c-light: #7fd4ff;
+  --c-soft: #e1e4e8;
+  --c-paper: #f4f6f7;
+  --c-warn: #00abf2;
+  --c-cal-0: #242424;
+  --c-cal-1: #013d59;
+  --c-cal-2: #00628d;
+  --c-cal-3: #00abf2;
+  --c-cal-4: #7fd4ff;
+  --c-cal-5: #ffffff;
+  --c-dot-a: var(--c-ink);
+  --c-dot-b: var(--c-accent);
+}
+
+[data-colour="blue-orange"] {
+  --c-ink: #0e1a24;
+  --c-night: #132433;
+  --c-dark: #0b4466;
+  --c-mid: #00608c;
+  --c-accent: #00abf2;
+  --c-light: #ff8a3c;
+  --c-soft: #eef1f3;
+  --c-paper: #fbfcfc;
+  --c-warn: #ff7a2b;
+  --c-cal-0: #16303f;
+  --c-cal-1: #0b4466;
+  --c-cal-2: #00608c;
+  --c-cal-3: #00abf2;
+  --c-cal-4: #ff8a3c;
+  --c-cal-5: #ffd2ad;
+  --c-dot-a: var(--c-accent);
+  --c-dot-b: var(--c-warn);
+}
+
+[data-colour="orange"] {
+  --c-ink: #111111;
+  --c-night: #1b1b1a;
+  --c-dark: #2b2a26;
+  --c-mid: #46453f;
+  --c-accent: #ff5b1f;
+  --c-light: #ffa266;
+  --c-soft: #e4e0d6;
+  --c-paper: #f6f4ee;
+  --c-warn: #ff5b1f;
+  --c-cal-0: #242424;
+  --c-cal-1: #4d2f1f;
+  --c-cal-2: #8f3d17;
+  --c-cal-3: #ff5b1f;
+  --c-cal-4: #ffa266;
+  --c-cal-5: #ffffff;
+  --c-dot-a: var(--c-ink);
+  --c-dot-b: var(--c-accent);
+}
+
+[data-colour="yellow"] {
+  --c-ink: #111111;
+  --c-night: #1b1b1a;
+  --c-dark: #2b2a26;
+  --c-mid: #46453f;
+  --c-accent: #ffc400;
+  --c-light: #ffe08a;
+  --c-soft: #e4e0d6;
+  --c-paper: #f6f4ee;
+  --c-warn: #ffc400;
+  --c-cal-0: #242424;
+  --c-cal-1: #483500;
+  --c-cal-2: #725602;
+  --c-cal-3: #ffc400;
+  --c-cal-4: #ffe08a;
+  --c-cal-5: #ffffff;
+  --c-dot-a: var(--c-ink);
+  --c-dot-b: var(--c-accent);
+}
+
+[data-colour="red"] {
+  --c-ink: #111111;
+  --c-night: #1b1b1a;
+  --c-dark: #2b2a26;
+  --c-mid: #46453f;
+  --c-accent: #ff4536;
+  --c-light: #ff948a;
+  --c-soft: #e4e0d6;
+  --c-paper: #f6f4ee;
+  --c-warn: #ff4536;
+  --c-cal-0: #242424;
+  --c-cal-1: #661811;
+  --c-cal-2: #a0291f;
+  --c-cal-3: #ff4536;
+  --c-cal-4: #ff948a;
+  --c-cal-5: #ffffff;
+  --c-dot-a: var(--c-ink);
+  --c-dot-b: var(--c-accent);
+}
+
+[data-colour="green"] {
+  --c-ink: #101113;
+  --c-night: #1a1c1e;
+  --c-dark: #272a2e;
+  --c-mid: #41454b;
+  --c-accent: #00c07f;
+  --c-light: #7fe3b8;
+  --c-soft: #e1e4e8;
+  --c-paper: #f4f6f7;
+  --c-warn: #00c07f;
+  --c-cal-0: #242424;
+  --c-cal-1: #00442a;
+  --c-cal-2: #076c46;
+  --c-cal-3: #00c07f;
+  --c-cal-4: #7fe3b8;
+  --c-cal-5: #ffffff;
+  --c-dot-a: var(--c-ink);
+  --c-dot-b: var(--c-accent);
+}
+
+/* --c-x-40 is 40% x and 60% white. A name ending in -ink is mixed with the ink colour instead. */
+
+:root {
+  --c-ink-6: color-mix(in oklab, var(--c-ink) 6%, #fff);
+  --c-ink-8: color-mix(in oklab, var(--c-ink) 8%, #fff);
+  --c-ink-10: color-mix(in oklab, var(--c-ink) 10%, #fff);
+  --c-ink-18: color-mix(in oklab, var(--c-ink) 18%, #fff);
+  --c-ink-30: color-mix(in oklab, var(--c-ink) 30%, #fff);
+  --c-ink-42: color-mix(in oklab, var(--c-ink) 42%, #fff);
+  --c-ink-60: color-mix(in oklab, var(--c-ink) 60%, #fff);
+  --c-ink-66: color-mix(in oklab, var(--c-ink) 66%, #fff);
+  --c-ink-70: color-mix(in oklab, var(--c-ink) 70%, #fff);
+  --c-ink-78: color-mix(in oklab, var(--c-ink) 78%, #fff);
+  --c-ink-80: color-mix(in oklab, var(--c-ink) 80%, #fff);
+  --c-ink-84: color-mix(in oklab, var(--c-ink) 84%, #fff);
+  --c-ink-86: color-mix(in oklab, var(--c-ink) 86%, #fff);
+  --c-ink-88: color-mix(in oklab, var(--c-ink) 88%, #fff);
+  --c-ink-90: color-mix(in oklab, var(--c-ink) 90%, #fff);
+  --c-ink-92: color-mix(in oklab, var(--c-ink) 92%, #fff);
+  --c-ink-98: color-mix(in oklab, var(--c-ink) 98%, #fff);
+  --c-dark-4: color-mix(in oklab, var(--c-dark) 4%, #fff);
+  --c-dark-6: color-mix(in oklab, var(--c-dark) 6%, #fff);
+  --c-dark-8: color-mix(in oklab, var(--c-dark) 8%, #fff);
+  --c-dark-10: color-mix(in oklab, var(--c-dark) 10%, #fff);
+  --c-dark-12: color-mix(in oklab, var(--c-dark) 12%, #fff);
+  --c-dark-14: color-mix(in oklab, var(--c-dark) 14%, #fff);
+  --c-dark-16: color-mix(in oklab, var(--c-dark) 16%, #fff);
+  --c-dark-92: color-mix(in oklab, var(--c-dark) 92%, #fff);
+  --c-dark-96: color-mix(in oklab, var(--c-dark) 96%, #fff);
+  --c-accent-84: color-mix(in oklab, var(--c-accent) 84%, #fff);
+  --c-warn-42: color-mix(in oklab, var(--c-warn) 42%, #fff);
+  --c-warn-52: color-mix(in oklab, var(--c-warn) 52%, #fff);
+  --c-warn-74: color-mix(in oklab, var(--c-warn) 74%, #fff);
+  --c-dark-42-ink: color-mix(in oklab, var(--c-dark) 42%, var(--c-ink));
+  --c-dark-92-ink: color-mix(in oklab, var(--c-dark) 92%, var(--c-ink));
+  --c-warn-12-ink: color-mix(in oklab, var(--c-warn) 12%, var(--c-ink));
+  --c-warn-32-ink: color-mix(in oklab, var(--c-warn) 32%, var(--c-ink));
+  --c-warn-46-ink: color-mix(in oklab, var(--c-warn) 46%, var(--c-ink));
+}

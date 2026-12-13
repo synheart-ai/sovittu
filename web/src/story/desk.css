@@ -1,0 +1,193 @@
+/* --pace shortens every entrance delay; the cards keep their order, they just arrive sooner. */
+.wrapped-d a{color:var(--c-light)}
+.wrapped-d a:hover{color:#fff}
+.wrapped-d .st{position:relative;overflow:hidden;font-family:var(--font-geist),system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;outline:none;letter-spacing:-.01em}
+.wrapped-d .st:focus-visible{box-shadow:inset 0 0 0 3px var(--c-light)}
+.wrapped-d .st p,.wrapped-d .st h1,.wrapped-d .st h2,.wrapped-d .st ol,.wrapped-d .st ul{margin:0;padding:0;list-style:none}
+.wrapped-d .st button{font-family:inherit;cursor:pointer}
+.wrapped-d .mono{font-family:var(--font-geist-mono),monospace;letter-spacing:0}
+.wrapped-d .lab{font-family:var(--font-geist-mono),monospace;font-weight:600;font-size:11px;line-height:1.1;letter-spacing:.12em;text-transform:uppercase}
+.wrapped-d .k{font-family:var(--font-archivo),var(--font-geist),sans-serif;font-weight:900;font-stretch:106%;letter-spacing:-.035em;line-height:.86}
+.wrapped-d .cardback{background:var(--c-mid) url(../assets/brand/mark-white.svg) center/88px no-repeat}
+.wrapped-d .slide{position:absolute;inset:0;overflow:hidden;z-index:3}
+.wrapped-d .slide.is-prev{z-index:1;animation:d-recede .7s cubic-bezier(.5,0,.2,1) both}
+@keyframes d-recede{to{transform:scale(.9);filter:brightness(.5)}}
+.wrapped-d .in-show{animation:d-show .01s linear var(--t,.5s) both}
+@keyframes d-show{from{visibility:hidden}}
+.wrapped-d .in-iris{animation:d-iris .75s cubic-bezier(.65,0,.25,1) .24s both}
+@keyframes d-iris{from{clip-path:circle(0% at var(--ox) var(--oy))}to{clip-path:circle(150% at var(--ox) var(--oy))}}
+.wrapped-d .in-slam{animation:d-slam .8s cubic-bezier(.3,1.22,.5,1) both}
+@keyframes d-slam{from{transform:translateY(-102%)}}
+.wrapped-d .in-zoom{animation:d-zoom .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes d-zoom{from{transform:scale(1.45);opacity:0;filter:blur(10px)}}
+.wrapped-d .tx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:5}
+.wrapped-d .tx.is-prev{display:none}
+.wrapped-d .tx i{position:absolute;display:block}
+.wrapped-d .tx-i{z-index:2}
+.wrapped-d .tx-i i{left:var(--ox);top:var(--oy);width:3600px;height:3600px;margin:-1800px 0 0 -1800px;border-radius:50%;animation:d-ir .7s cubic-bezier(.65,0,.25,1) calc(var(--d) * var(--pace,.6)) both}
+@keyframes d-ir{from{transform:scale(0)}}
+.wrapped-d .tx-s i{top:-10%;bottom:-10%;left:-30%;width:160%;animation:d-sw .8s cubic-bezier(.7,0,.3,1) calc(var(--d) * var(--pace,.6)) both}
+@keyframes d-sw{0%{transform:translateX(-135%) skewX(-14deg)}45%,55%{transform:translateX(0) skewX(-14deg)}100%{transform:translateX(135%) skewX(-14deg)}}
+.wrapped-d .tx-b i{left:0;right:0;height:17%;animation:d-bl .9s cubic-bezier(.7,0,.3,1) calc(var(--d) * var(--pace,.6)) both}
+.wrapped-d .tx-b i:nth-child(even){animation-name:d-br}
+@keyframes d-bl{0%{transform:scaleX(0);transform-origin:0 50%}35%{transform:scaleX(1);transform-origin:0 50%}65%{transform:scaleX(1);transform-origin:100% 50%}100%{transform:scaleX(0);transform-origin:100% 50%}}
+@keyframes d-br{0%{transform:scaleX(0);transform-origin:100% 50%}35%{transform:scaleX(1);transform-origin:100% 50%}65%{transform:scaleX(1);transform-origin:0 50%}100%{transform:scaleX(0);transform-origin:0 50%}}
+.wrapped-d .up{animation:d-up .8s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-up{from{opacity:0;transform:translateY(40px)}}
+.wrapped-d .rm{display:block;overflow:hidden;padding:.06em 0 .14em;margin:-.06em 0 -.14em}
+.wrapped-d .rm>span{display:block;animation:d-rm .9s cubic-bezier(.2,.85,.2,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-rm{from{transform:translateY(130%)}}
+.wrapped-d .pop{animation:d-pop .6s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-pop{from{opacity:0;transform:scale(0) rotate(-20deg)}}
+.wrapped-d .fromL{animation:d-fromL .85s cubic-bezier(.2,1.08,.3,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-fromL{from{transform:translateX(-115%)}}
+.wrapped-d .fromR{animation:d-fromR .85s cubic-bezier(.2,1.08,.3,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-fromR{from{transform:translateX(115%)}}
+.wrapped-d .drop{transform:rotate(var(--r,0deg));animation:d-drop .9s cubic-bezier(.3,1.3,.5,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-drop{from{transform:translateY(-1000px) rotate(0deg)}}
+.wrapped-d .stamp{transform:rotate(var(--r,-12deg));mix-blend-mode:multiply;animation:d-stamp .4s cubic-bezier(.6,0,.8,.2) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-stamp{from{opacity:0;transform:scale(3.2) rotate(var(--r,-12deg))}}
+.wrapped-d .print{animation:d-print 1.1s cubic-bezier(.2,.9,.25,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-print{from{transform:translateY(115%) rotate(5deg)}}
+.wrapped-d .tilt{animation:d-tilt 1.1s cubic-bezier(.2,.9,.25,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-tilt{from{opacity:0;transform:perspective(900px) rotateX(40deg) translateY(90px) scale(.9)}}
+.wrapped-d .flip{transform:perspective(1200px) rotateY(0deg);transform-style:preserve-3d;animation:d-flip 1.5s cubic-bezier(.3,1.15,.4,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-flip{from{transform:perspective(1200px) rotateY(-180deg) scale(.6)}}
+.wrapped-d .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;overflow:hidden}
+.wrapped-d .morph{transform-origin:139px 88px;animation:d-morph 1.2s cubic-bezier(.3,1.3,.5,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-morph{from{transform:scale(0) rotate(-90deg)}}
+.wrapped-d .spin{animation:d-spin var(--sp,4s) linear infinite}
+@keyframes d-spin{to{transform:rotate(360deg)}}
+.wrapped-d .mq{display:flex;width:max-content;animation:d-mq var(--sp,16s) linear infinite}
+.wrapped-d .mq.rev{animation-direction:reverse}
+@keyframes d-mq{to{transform:translateX(-50%)}}
+.wrapped-d .slideout{animation:d-so 1.1s cubic-bezier(.2,.8,.2,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-so{from{transform:translateX(-130px)}}
+.wrapped-d .odo{display:inline-flex;line-height:1;font-variant-numeric:tabular-nums}
+.wrapped-d .oc{display:inline-block;height:1em;overflow:hidden}
+.wrapped-d .os{display:flex;flex-direction:column;transform:translateY(var(--y));animation:d-roll 1.4s cubic-bezier(.15,.8,.2,1) calc(var(--d,0s) * var(--pace,.6)) both}
+.wrapped-d .os span{display:block;height:1em}
+@keyframes d-roll{from{transform:translateY(0)}}
+.wrapped-d .cell{border-radius:3px;animation:d-cell .4s cubic-bezier(.3,1.6,.5,1) calc(var(--d) * var(--pace,.6)) both}
+@keyframes d-cell{from{opacity:0;transform:scale(0)}}
+.wrapped-d .hot{animation:d-cell .4s cubic-bezier(.3,1.6,.5,1) calc(var(--d) * var(--pace,.6)) both,d-hot 1.4s ease-in-out 2.2s infinite}
+@keyframes d-hot{50%{box-shadow:0 0 0 4px rgba(255,255,255,.35),0 0 20px var(--c-light)}}
+.wrapped-d .tile{animation:d-tile .6s cubic-bezier(.3,1.3,.5,1) calc(var(--d) * var(--pace,.6)) both}
+@keyframes d-tile{from{opacity:0;transform:perspective(400px) rotateY(90deg)}}
+.wrapped-d .shake{animation:d-shake .5s linear calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-shake{10%,50%,90%{transform:translate(-7px,4px)}30%,70%{transform:translate(7px,-4px)}}
+.wrapped-d .flash{animation:d-flash .7s ease-out calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-flash{0%{opacity:0}8%{opacity:.95}100%{opacity:0}}
+.wrapped-d .eq{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.wrapped-d .eq i{display:block;width:3px;background:currentColor;animation:d-eq .7s ease-in-out infinite alternate}
+@keyframes d-eq{from{height:3px}to{height:14px}}
+.wrapped-d .holo{transform:translateX(-140%) skewX(-18deg);animation:d-holo 3.6s ease-in-out 2s infinite}
+@keyframes d-holo{55%,100%{transform:translateX(260%) skewX(-18deg)}}
+.wrapped-d .fly{animation:d-fly 1.6s cubic-bezier(.6,0,.3,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-fly{from{left:0%}to{left:100%}}
+.wrapped-d .bob{animation:d-bob 3.4s ease-in-out var(--b,0s) infinite}
+@keyframes d-bob{50%{translate:0 -6px}}
+.wrapped-d .fill{transform-origin:left;animation:d-fill var(--fd,2s) cubic-bezier(.4,0,.2,1) calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-fill{from{transform:scaleX(0)}}
+.wrapped-d .nudge{animation:d-nudge 1.4s ease-in-out infinite}
+@keyframes d-nudge{50%{transform:translateX(6px)}}
+.wrapped-d .stripes{background:linear-gradient(45deg,var(--c-dark) 0 10%,var(--c-mid) 10% 20%,var(--c-accent) 20% 30%,var(--c-light) 30% 40%,var(--c-soft) 40% 50%,var(--c-dark) 50% 60%,var(--c-mid) 60% 70%,var(--c-accent) 70% 80%,var(--c-light) 80% 90%,var(--c-soft) 90% 100%) 0 0/120px 120px;animation:d-tst 5s linear infinite}
+.wrapped-d .tstripe{-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.12em;margin-right:-.12em}
+@keyframes d-tst{to{background-position:120px 0}}
+.wrapped-d .kick{display:flex;align-items:center;gap:12px;font-weight:650;font-size:14px;line-height:1;letter-spacing:-.01em;white-space:nowrap}
+.wrapped-d .kick b{position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;font:700 10px var(--font-geist-mono),monospace;letter-spacing:0;box-sizing:border-box}
+.wrapped-d .kick b::after{content:'';position:absolute;left:100%;top:50%;width:12px;border-top:1.5px solid currentColor}
+.wrapped-d .av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#ffffff;font-family:var(--font-geist),sans-serif;font-weight:700;letter-spacing:0;flex:none;box-sizing:border-box}
+.wrapped-d .avs{display:inline-flex}
+.wrapped-d .avs .av+.av{margin-left:-6px}
+.wrapped-d .thread path,.wrapped-d .thread line{stroke-dasharray:1;stroke-dashoffset:1;animation:d-draw 1.6s cubic-bezier(.6,0,.3,1) calc(var(--d,0s) * var(--pace,.6)) forwards}
+@keyframes d-draw{to{stroke-dashoffset:0}}
+.wrapped-d .thread circle{animation:d-pop .4s cubic-bezier(.3,1.6,.5,1) calc(var(--d,0s) * var(--pace,.6)) both}
+.wrapped-d .snow{position:absolute;inset:0;pointer-events:none;z-index:6;overflow:hidden}
+.wrapped-d .snow i{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#ffffff;opacity:var(--o);box-shadow:0 0 3px color-mix(in srgb, var(--c-ink) 25%, transparent);animation:d-snow var(--du) linear var(--de) infinite}
+@keyframes d-snow{to{transform:translate(var(--dx),930px)}}
+.wrapped-d .navb{width:48px;height:48px;border-radius:24px;border:1.5px solid rgba(255,255,255,.4);background:color-mix(in srgb, var(--c-ink) 55%, transparent);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px)}
+.wrapped-d .navb:disabled{opacity:.35;cursor:default}
+.wrapped-d .navb:focus-visible{outline:3px solid var(--c-light);outline-offset:2px}
+.wrapped-d .seg{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden;border:0;padding:0;cursor:pointer}
+.wrapped-d .seg i{display:block;height:4px;background:#ffffff;transform-origin:left}
+.wrapped-d .mark{position:absolute;pointer-events:none;background:currentColor;-webkit-mask:url(../assets/brand/mark-white.svg) center/contain no-repeat;mask:url(../assets/brand/mark-white.svg) center/contain no-repeat}
+.wrapped-d .wrapp{position:absolute;pointer-events:none;background:currentColor;-webkit-mask:url(../assets/brand/wrap-pattern.svg) 0 0/var(--ts,160px) var(--ts,160px) repeat;mask:url(../assets/brand/wrap-pattern.svg) 0 0/var(--ts,160px) var(--ts,160px) repeat}
+.wrapped-d .drift{animation:d-spin var(--sp,120s) linear infinite}
+.wrapped-d .fadein{animation:d-fadein .9s ease calc(var(--d,0s) * var(--pace,.6)) both}
+@keyframes d-fadein{from{opacity:0}}
+.wrapped-d .flyp{position:absolute;left:0;top:0;offset-rotate:auto;animation:d-flyp var(--fd,16s) linear var(--fdl,0s) infinite;pointer-events:none}
+@keyframes d-flyp{0%{offset-distance:0%;opacity:0}6%{opacity:1}94%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.wrapped-d .ilx{position:absolute;pointer-events:none;overflow:visible}
+.wrapped-d .ilx *{transform-box:fill-box}
+.wrapped-d .i-bob{animation:d-ibob .42s ease-in-out infinite alternate}
+@keyframes d-ibob{to{transform:translateY(-2px)}}
+.wrapped-d .i-spin{transform-origin:50% 50%;animation:d-ispin .55s linear infinite}
+@keyframes d-ispin{to{transform:rotate(360deg)}}
+.wrapped-d .i-drive{animation:d-idrive var(--dd,24s) linear infinite}
+@keyframes d-idrive{from{transform:translateX(var(--dx0))}to{transform:translateX(var(--dx1))}}
+.wrapped-d .i-dash{animation:d-idash .6s linear infinite}
+@keyframes d-idash{to{stroke-dashoffset:-20}}
+.wrapped-d .i-puff{animation:d-ipuff 1.6s ease-out var(--pd,0s) infinite;opacity:0}
+@keyframes d-ipuff{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:.8}100%{opacity:0;transform:translate(-26px,-14px) scale(1.5)}}
+.wrapped-d .i-flag{transform-origin:0 100%;animation:d-iflag 1.4s ease-in-out infinite alternate}
+@keyframes d-iflag{to{transform:rotate(-10deg)}}
+.wrapped-d .i-in{position:absolute;left:0;top:0;offset-rotate:auto;animation:d-iin 2.8s cubic-bezier(.4,.1,.6,1) var(--id,0s) infinite;opacity:0}
+@keyframes d-iin{0%{offset-distance:0%;opacity:0}10%{opacity:1}86%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.wrapped-d .i-env{animation:d-ienv 3.6s linear var(--cd,0s) infinite}
+@keyframes d-ienv{0%{transform:translateX(0);opacity:0}6%{opacity:1}44%{transform:translateX(var(--tx));opacity:1}48%,100%{transform:translateX(var(--tx));opacity:0}}
+.wrapped-d .i-box{animation:d-ibox 3.6s linear var(--cd,0s) infinite}
+@keyframes d-ibox{0%,50%{transform:translateX(0);opacity:0}55%{opacity:1}92%{transform:translateX(var(--tx));opacity:1}100%{transform:translateX(var(--tx));opacity:0}}
+.wrapped-d .i-blink{animation:d-iblink 1.2s steps(1) var(--bd,0s) infinite}
+@keyframes d-iblink{50%{opacity:.25}}
+.wrapped-d .i-beam{animation:d-ibeam 1.8s ease-in-out infinite alternate}
+@keyframes d-ibeam{from{opacity:.15}to{opacity:.55}}
+.wrapped-d .i-ok{animation:d-iok 1.8s steps(1) infinite}
+@keyframes d-iok{0%,50%{opacity:0}51%,100%{opacity:1}}
+.wrapped-d .i-wob{transform-origin:50% 100%;animation:d-iwob 2.4s ease-in-out infinite}
+@keyframes d-iwob{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.wrapped-d .i-sway{transform-origin:50% 0;animation:d-isway 2.6s ease-in-out infinite alternate}
+@keyframes d-isway{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.wrapped-d .i-tilt{transform-origin:50% 50%;animation:d-itilt 3s ease-in-out infinite alternate}
+@keyframes d-itilt{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.wrapped-d .i-panL{animation:d-ipanL 3s ease-in-out infinite alternate}
+@keyframes d-ipanL{from{transform:translateY(12px)}to{transform:translateY(-12px)}}
+.wrapped-d .i-road{animation:d-iroad .5s linear infinite}
+@keyframes d-iroad{to{stroke-dashoffset:32}}
+.wrapped-d .i-road2{animation:d-iroad2 1.6s linear infinite}
+@keyframes d-iroad2{to{stroke-dashoffset:160}}
+.wrapped-d .d-flag{animation:d-dflag .9s ease-in-out infinite alternate}
+@keyframes d-dflag{to{transform:skewY(10deg) scaleX(.85)}}
+.wrapped-d .d-cloud{animation:d-dcloud var(--cd,30s) linear infinite alternate}
+@keyframes d-dcloud{to{transform:translateX(var(--cx,60px))}}
+.wrapped-d .i-skyl{animation:d-iskyl var(--sd,14s) linear infinite}
+@keyframes d-iskyl{to{transform:translateX(var(--sw,-520px))}}
+.wrapped-d .i-float{animation:d-ifloat 3s ease-in-out infinite alternate}
+@keyframes d-ifloat{from{transform:translateY(-5px) rotate(-1deg)}to{transform:translateY(5px) rotate(1deg)}}
+.wrapped-d .i-cl{animation:d-icl var(--cd,18s) linear var(--cdl,0s) infinite}
+@keyframes d-icl{from{transform:translateX(var(--cw,600px))}to{transform:translateX(-140px)}}
+.wrapped-d .i-signA{animation:d-isa 2.4s ease-in-out infinite alternate}
+@keyframes d-isa{from{transform:rotate(-6deg)}to{transform:rotate(5deg)}}
+.wrapped-d .i-signB{animation:d-isb 2.4s ease-in-out infinite alternate}
+@keyframes d-isb{from{transform:rotate(5deg)}to{transform:rotate(-6deg)}}
+.wrapped-d .i-ask{animation:d-iask 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes d-iask{from{transform:scale(.92)}to{transform:scale(1.06)}}
+.wrapped-d .i-panR{animation:d-ipanR 3s ease-in-out infinite alternate}
+@keyframes d-ipanR{from{transform:translateY(-12px)}to{transform:translateY(12px)}}
+.wrapped-d .gx{position:absolute;pointer-events:none;z-index:4}
+.wrapped-d .gx-in{animation:d-gxin .6s cubic-bezier(.3,1.35,.5,1) .15s both}
+@keyframes d-gxin{from{transform:translateY(-140%)}}
+.wrapped-d .gx-shake{animation:d-gxshake .3s ease-in-out .75s 2 both}
+@keyframes d-gxshake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.wrapped-d .gx-lid{animation:d-gxlid .7s cubic-bezier(.5,0,.6,1) 1.35s forwards}
+@keyframes d-gxlid{to{transform:translate(-40px,-320px) rotate(-28deg);opacity:0}}
+.wrapped-d .gx-L{transform-origin:0 100%;animation:d-gxL .7s cubic-bezier(.5,0,.7,1) 1.5s forwards}
+@keyframes d-gxL{to{transform:rotate(-80deg) translateX(-30px);opacity:0}}
+.wrapped-d .gx-R{transform-origin:100% 100%;animation:d-gxR .7s cubic-bezier(.5,0,.7,1) 1.5s forwards}
+@keyframes d-gxR{to{transform:rotate(80deg) translateX(30px);opacity:0}}
+.wrapped-d .gx-gone{animation:d-gxgone .01s linear 2.3s forwards}
+@keyframes d-gxgone{to{visibility:hidden}}
+.wrapped-d .gx-conf{position:absolute;opacity:0;animation:d-gxconf 1.1s cubic-bezier(.2,.7,.3,1) var(--cd,1.45s) forwards}
+@keyframes d-gxconf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r))}}
+.wrapped-d .btn:focus-visible{outline:3px solid var(--c-light);outline-offset:-4px}
+.wrapped-d .btn{height:50px;border-radius:25px;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}

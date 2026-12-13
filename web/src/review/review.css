@@ -1,0 +1,483 @@
+/* The review page: the explorer's colours, type and pills, laid out as a list and the item being read. */
+
+.rv {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.rv kbd {
+  margin-left: 6px;
+  padding: 0 5px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  font: 650 11px var(--font-geist);
+  opacity: 0.6;
+}
+
+.rv-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 3vw, 32px);
+  background: var(--c-accent);
+  border-bottom: 2px solid var(--c-ink);
+}
+.rv-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.rv-title b {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.rv-title span {
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.rv-progress {
+  position: relative;
+  display: block;
+  width: 160px;
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c-ink) 18%, transparent);
+  overflow: hidden;
+}
+.rv-progress i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--c-ink);
+  transition: width 0.3s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.rv-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rv-ghost {
+  height: 36px;
+  padding: 0 14px;
+  border: 1.5px solid var(--c-ink);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+}
+.rv .ex-play {
+  border: 0;
+  color: #fff; /* buttons inherit ink inside .ex */
+}
+.rv button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.rv-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 12px clamp(16px, 3vw, 32px);
+  border-bottom: 1px solid var(--ex-line);
+}
+.rv-show {
+  display: flex;
+  gap: 4px;
+}
+.rv-show button {
+  padding: 7px 12px;
+  border: 1.5px solid var(--ex-line);
+  border-radius: 999px;
+  background: var(--c-paper);
+  font-size: 13px;
+  font-weight: 650;
+}
+.rv-show button span {
+  color: var(--ex-mute);
+  margin-left: 3px;
+}
+.rv-show button.on {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: #fff;
+}
+.rv-show button.on span {
+  color: color-mix(in srgb, #fff 70%, transparent);
+}
+.rv .ex-search {
+  flex: 1 1 200px;
+}
+
+.rv-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  min-height: 0;
+}
+.rv-list {
+  border-right: 1px solid var(--ex-line);
+  overflow-y: auto;
+  max-height: calc(100vh - 140px);
+  position: sticky;
+  top: 0;
+}
+.rv-list ul {
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+}
+.rv-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  border: 1.5px solid transparent;
+}
+.rv-list li.cur {
+  background: var(--c-paper);
+  border-color: var(--c-ink);
+}
+.rv-list li input {
+  margin-top: 4px;
+  accent-color: var(--c-ink);
+}
+.rv-list li > button {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  min-width: 0;
+}
+.rv-list strong {
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+.rv-list li > button span {
+  font-size: 13.5px;
+  color: color-mix(in srgb, var(--c-ink) 80%, transparent);
+}
+.rv-list small {
+  font-size: 12px;
+  color: var(--ex-mute);
+}
+.rv-list li.st-rejected strong {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  opacity: 0.6;
+}
+
+.rv-state {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 750;
+  white-space: nowrap;
+  border: 1.5px solid var(--ex-line);
+  color: color-mix(in srgb, var(--c-ink) 80%, var(--c-paper));
+  background: var(--c-paper);
+}
+.rv-state.st-confirmed {
+  background: var(--c-warn);
+  border-color: var(--c-ink);
+  color: var(--c-ink);
+}
+.rv-state.st-rejected {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: #fff;
+}
+
+.rv-merge {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--c-soft);
+  border-bottom: 1px solid var(--ex-line);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.rv-item {
+  padding: 22px clamp(16px, 3vw, 40px) 120px;
+  max-width: 860px;
+}
+.rv-item h1 {
+  margin: 8px 0 6px;
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.rv-statement {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.45;
+  font-weight: 550;
+}
+.rv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.rv-fact {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ex-line);
+  background: var(--c-paper);
+  font-size: 12px;
+  font-weight: 700;
+}
+.rv-settle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.rv-settle > span {
+  margin-right: 4px;
+  color: var(--ex-mute);
+}
+.rv-settle button {
+  padding: 6px 12px;
+  border: 1.5px solid var(--ex-line);
+  border-radius: 999px;
+  background: var(--c-paper);
+  font-weight: 700;
+}
+.rv-settle button.on {
+  background: var(--c-ink);
+  border-color: var(--c-ink);
+  color: #fff;
+}
+
+.rv-said {
+  margin-top: 26px;
+  background: var(--c-paper);
+  border: 1.5px solid var(--ex-line);
+  border-radius: 16px;
+}
+.rv-said-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--ex-line);
+}
+.rv-said h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+.rv-said h2 span {
+  margin-left: 4px;
+  color: var(--ex-mute);
+  font-weight: 650;
+}
+.rv-split {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rv-said ol {
+  margin: 0;
+  padding: 4px 18px 10px;
+  list-style: none;
+}
+.rv-said li {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ex-line);
+}
+.rv-said li:last-child {
+  border-bottom: 0;
+}
+.rv-said li p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.rv-mention {
+  font-size: 12.5px !important;
+  color: var(--ex-mute);
+  margin-bottom: 3px !important;
+}
+.rv-mention b {
+  color: var(--c-ink);
+}
+.rv-said blockquote {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--c-accent);
+  background: color-mix(in srgb, var(--c-soft) 60%, var(--c-paper));
+  border-radius: 0 10px 10px 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rv-actions {
+  position: fixed;
+  bottom: 18px;
+  left: calc(min(420px, 40vw) + clamp(16px, 3vw, 40px));
+  display: flex;
+  gap: 10px;
+  z-index: 3;
+}
+.rv-actions button {
+  height: 46px;
+  padding: 0 18px;
+  border: 2px solid var(--c-ink);
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 750;
+  box-shadow: 4px 4px 0 var(--c-ink);
+  transition: transform 0.14s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.14s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.rv-actions button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--c-ink);
+}
+.rv-yes {
+  background: var(--c-warn);
+}
+.rv-no {
+  background: var(--c-paper);
+}
+.rv-actions .rv-ghost {
+  background: var(--c-soft);
+}
+.rv-yes.on,
+.rv-no.on {
+  outline: 3px solid var(--c-ink);
+  outline-offset: 2px;
+}
+
+.rv-note {
+  position: fixed;
+  right: 18px;
+  bottom: 84px; /* above the action buttons, never on them */
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(520px, calc(100vw - 36px));
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: var(--c-ink);
+  color: #fff;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.rv-note.error {
+  background: #8a1c1c;
+}
+.rv-note span {
+  overflow-wrap: anywhere;
+}
+.rv-note button {
+  flex: none;
+  padding: 4px 10px;
+  border: 1.5px solid color-mix(in srgb, #fff 50%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-weight: 700;
+}
+.rv-empty {
+  padding: 40px 20px;
+  color: var(--ex-mute);
+  text-align: center;
+}
+.rv-back {
+  display: none;
+}
+
+/* Phones: the list, or the item with a way back. */
+@media (max-width: 860px) {
+  .rv-top {
+    flex-wrap: wrap;
+  }
+  .rv-progress {
+    display: none;
+  }
+  .rv-body {
+    grid-template-columns: 1fr;
+  }
+  .rv-list {
+    position: static;
+    max-height: none;
+    border-right: 0;
+  }
+  .rv .rv-item {
+    display: none;
+  }
+  .rv.reading .rv-list {
+    display: none;
+  }
+  .rv.reading .rv-item {
+    display: block;
+    padding-bottom: 140px;
+  }
+  .rv-back {
+    display: inline-block;
+    margin-bottom: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-weight: 700;
+  }
+  .rv-actions {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+  }
+  .rv-actions button {
+    flex: 1;
+    padding: 0 8px;
+  }
+  .rv-actions kbd {
+    display: none;
+  }
+  .rv-note {
+    bottom: 76px;
+    left: 12px;
+    right: 12px;
+  }
+}
+
+@media (max-width: 860px) {
+  .rv-show {
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .rv-show button {
+    flex: none;
+    white-space: nowrap;
+  }
+}

@@ -1,0 +1,17 @@
+# Local working data: never commit
+.sovittu/
+sovittu-report/
+*.zip
+.env
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.egg-info/
+.DS_Store
+sovittu-share/
+sovittu-agent/
+
+# Frontend (web/)
+node_modules/

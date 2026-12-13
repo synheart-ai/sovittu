@@ -1,0 +1,6474 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-04T17:00:00Z",
+  "workspace": {
+    "name": "Northwind",
+    "sample": true
+  },
+  "period": {
+    "since": "2026-01-01",
+    "until": "2026-12-04"
+  },
+  "input": {
+    "source": "slack_export",
+    "channels": [
+      "eng",
+      "product",
+      "general",
+      "leadership"
+    ],
+    "excludedChannels": [
+      "hr",
+      "finance"
+    ],
+    "messages": 6210,
+    "pseudonymized": 23,
+    "candidates": 318
+  },
+  "decisions": [
+    {
+      "id": "D-001",
+      "subject": "Starter plan",
+      "statement": "Remove the Starter plan",
+      "scope": "Pricing",
+      "firstDate": "2026-01-07",
+      "channels": [
+        "leadership",
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-01-12",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1768219200.000180",
+            "excerpt": "Sam Ortiz: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1767787200.000001",
+          "excerpt": "Maya Chen: Decided: Remove the Starter plan."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1767787440.000001",
+          "excerpt": "Tom Okafor: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-002",
+      "subject": "Admin hardware keys",
+      "statement": "Hardware keys for all admins",
+      "scope": "Security",
+      "firstDate": "2026-01-08",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-08",
+        "kind": "issue",
+        "label": "Issue #1146 closed",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1770552000.000181",
+            "excerpt": "GitHub: Closed issue #1146 as completed: Hardware keys for all admins"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1767873600.000002",
+          "excerpt": "Nadia Haddad: Final call: Hardware keys for all admins."
+        },
+        {
+          "channel": "eng",
+          "ts": "1767873840.000002",
+          "excerpt": "Jonas Weber: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-003",
+      "subject": "Changelog",
+      "statement": "Public changelog every two weeks",
+      "scope": "Roadmap",
+      "firstDate": "2026-01-16",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-01-31",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1769860800.000182",
+            "excerpt": "Maya Chen: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1768564800.000003",
+          "excerpt": "Lea Novak: From now on: Public changelog every two weeks."
+        },
+        {
+          "channel": "product",
+          "ts": "1768565040.000003",
+          "excerpt": "Erik Lund: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-004",
+      "subject": "Interview loops",
+      "statement": "Every loop has a cross-team interviewer",
+      "scope": "Hiring",
+      "firstDate": "2026-01-19",
+      "channels": [
+        "leadership",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-01-20",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1768910400.000183",
+            "excerpt": "Tom Okafor: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1768824000.000004",
+          "excerpt": "Priya Raman: We agreed: Every loop has a cross-team interviewer."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1768824240.000004",
+          "excerpt": "Sam Ortiz: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-005",
+      "subject": "Seat billing",
+      "statement": "Bill seats monthly, true-up yearly",
+      "scope": "Pricing",
+      "firstDate": "2026-01-20",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-22",
+        "kind": "issue",
+        "label": "Issue #594 closed",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1771761600.000184",
+            "excerpt": "GitHub: Closed issue #594 as completed: Bill seats monthly, true-up yearly"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1768910400.000005",
+          "excerpt": "Maya Chen: Let’s go with this: Bill seats monthly, true-up yearly."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1768910640.000005",
+          "excerpt": "Tom Okafor: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-006",
+      "subject": "Office days",
+      "statement": "Office days on Tuesdays",
+      "scope": "Ways of working",
+      "firstDate": "2026-01-20",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-04-07",
+          "kind": "question",
+          "summary": "Are Tuesdays still office days?",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1775563200.000155",
+              "excerpt": "Priya Raman: Are Tuesdays still office days?"
+            }
+          ]
+        },
+        {
+          "date": "2026-09-22",
+          "kind": "reverse",
+          "summary": "Remote-first, no office days",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1790078400.000156",
+              "excerpt": "Sam Ortiz: Remote-first, no office days"
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-01-23",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1769169600.000185",
+            "excerpt": "Nadia Haddad: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1768910400.000039",
+          "excerpt": "Jonas Weber: We agreed: Office days on Tuesdays."
+        },
+        {
+          "channel": "general",
+          "ts": "1768910640.000039",
+          "excerpt": "Lea Novak: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-007",
+      "subject": "Dunning emails",
+      "statement": "Dunning emails from the product, not sales",
+      "scope": "Billing",
+      "firstDate": "2026-01-22",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1769083200.000006",
+          "excerpt": "Nadia Haddad: Decided: Dunning emails from the product, not sales."
+        },
+        {
+          "channel": "eng",
+          "ts": "1769083440.000006",
+          "excerpt": "Jonas Weber: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-008",
+      "subject": "Enterprise invoicing",
+      "statement": "Annual invoices only for Enterprise",
+      "scope": "Pricing",
+      "firstDate": "2026-01-23",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-25",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1772020800.000186",
+            "excerpt": "Jonas Weber: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1769169600.000007",
+          "excerpt": "Lea Novak: Final call: Annual invoices only for Enterprise."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1769169840.000007",
+          "excerpt": "Erik Lund: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-009",
+      "subject": "Vendor reviews",
+      "statement": "Vendor reviews before any new tool",
+      "scope": "Security",
+      "firstDate": "2026-01-26",
+      "channels": [
+        "eng",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1769428800.000008",
+          "excerpt": "Priya Raman: From now on: Vendor reviews before any new tool."
+        },
+        {
+          "channel": "eng",
+          "ts": "1769429040.000008",
+          "excerpt": "Sam Ortiz: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-010",
+      "subject": "Mobile offline mode",
+      "statement": "Mobile offline mode is out of scope",
+      "scope": "Roadmap",
+      "firstDate": "2026-01-26",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1769428800.000009",
+          "excerpt": "Maya Chen: We agreed: Mobile offline mode is out of scope."
+        },
+        {
+          "channel": "product",
+          "ts": "1769429040.000009",
+          "excerpt": "Tom Okafor: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-011",
+      "subject": "On-prem support",
+      "statement": "Support on-prem installs",
+      "scope": "Customers",
+      "firstDate": "2026-02-03",
+      "channels": [
+        "general",
+        "product",
+        "eng",
+        "leadership"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-03-17",
+          "kind": "question",
+          "summary": "A bank is asking for on-prem",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1773748800.000148",
+              "excerpt": "Sam Ortiz: A bank is asking for on-prem"
+            }
+          ]
+        },
+        {
+          "date": "2026-05-12",
+          "kind": "revisit",
+          "summary": "Maybe a private cloud instead?",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1778587200.000149",
+              "excerpt": "Maya Chen: Maybe a private cloud instead?"
+            }
+          ]
+        },
+        {
+          "date": "2026-08-04",
+          "kind": "question",
+          "summary": "Two prospects need on-prem",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1785844800.000150",
+              "excerpt": "Tom Okafor: Two prospects need on-prem"
+            }
+          ]
+        },
+        {
+          "date": "2026-10-27",
+          "kind": "revisit",
+          "summary": "On-prem, yes or no?",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1793102400.000151",
+              "excerpt": "Nadia Haddad: On-prem, yes or no?"
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1770120000.000102",
+          "excerpt": "Tom Okafor: Final call: Support on-prem installs."
+        },
+        {
+          "channel": "general",
+          "ts": "1770120240.000102",
+          "excerpt": "Nadia Haddad: Works for me :+1:"
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-012",
+      "subject": "Events database",
+      "statement": "Postgres over Mongo for events",
+      "scope": "Platform",
+      "firstDate": "2026-02-10",
+      "channels": [
+        "eng"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-10-06",
+          "kind": "question",
+          "summary": "Should events move to DynamoDB?",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1791288000.000157",
+              "excerpt": "Maya Chen: Should events move to DynamoDB?"
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-13",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1773403200.000187",
+            "excerpt": "Lea Novak: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1770724800.000099",
+          "excerpt": "Jonas Weber: We agreed: Postgres over Mongo for events."
+        },
+        {
+          "channel": "eng",
+          "ts": "1770725040.000099",
+          "excerpt": "Lea Novak: Sounds good."
+        }
+      ],
+      "openReason": "conflict"
+    },
+    {
+      "id": "D-013",
+      "subject": "Premium support",
+      "statement": "Charge for premium support",
+      "scope": "Pricing",
+      "firstDate": "2026-02-12",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1770897600.000010",
+          "excerpt": "Nadia Haddad: Let’s go with this: Charge for premium support."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1770897840.000010",
+          "excerpt": "Jonas Weber: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-014",
+      "subject": "Salary bands",
+      "statement": "Publish salary bands in job posts",
+      "scope": "Hiring",
+      "firstDate": "2026-02-12",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-17",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1771329600.000188",
+            "excerpt": "Erik Lund: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1770897600.000012",
+          "excerpt": "Priya Raman: Final call: Publish salary bands in job posts."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1770897840.000012",
+          "excerpt": "Sam Ortiz: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-015",
+      "subject": "Sales tax",
+      "statement": "Tax handled by the billing provider",
+      "scope": "Billing",
+      "firstDate": "2026-02-20",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1771588800.000013",
+          "excerpt": "Maya Chen: From now on: Tax handled by the billing provider."
+        },
+        {
+          "channel": "eng",
+          "ts": "1771589040.000013",
+          "excerpt": "Tom Okafor: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-016",
+      "subject": "Regional pricing",
+      "statement": "One price page for all regions",
+      "scope": "Pricing",
+      "firstDate": "2026-02-24",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-25",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1774440000.000189",
+            "excerpt": "Priya Raman: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1771934400.000014",
+          "excerpt": "Nadia Haddad: We agreed: One price page for all regions."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1771934640.000014",
+          "excerpt": "Jonas Weber: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-017",
+      "subject": "Office hours",
+      "statement": "Office hours every Thursday",
+      "scope": "Customers",
+      "firstDate": "2026-02-25",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-26",
+        "kind": "issue",
+        "label": "Issue #1281 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1772107200.000190",
+            "excerpt": "GitHub: Closed issue #1281 as completed: Office hours every Thursday"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1772020800.000015",
+          "excerpt": "Lea Novak: Let’s go with this: Office hours every Thursday."
+        },
+        {
+          "channel": "product",
+          "ts": "1772021040.000015",
+          "excerpt": "Erik Lund: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-018",
+      "subject": "Onboarding buddies",
+      "statement": "Onboarding buddy for every hire",
+      "scope": "Hiring",
+      "firstDate": "2026-02-25",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-26",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1772107200.000191",
+            "excerpt": "Sam Ortiz: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1772020800.000016",
+          "excerpt": "Priya Raman: Decided: Onboarding buddy for every hire."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1772021040.000016",
+          "excerpt": "Sam Ortiz: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-019",
+      "subject": "Onboarding flow",
+      "statement": "Rewrite the onboarding flow",
+      "scope": "Roadmap",
+      "firstDate": "2026-02-26",
+      "channels": [
+        "product",
+        "general"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-04-28",
+          "kind": "reverse",
+          "summary": "Reversed: rewrite the onboarding flow",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1777377600.000168",
+              "excerpt": "Jonas Weber: I’d turn this around. Rewrite the onboarding flow."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-27",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1772193600.000192",
+            "excerpt": "Maya Chen: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1772107200.000017",
+          "excerpt": "Maya Chen: Final call: Rewrite the onboarding flow."
+        },
+        {
+          "channel": "product",
+          "ts": "1772107440.000017",
+          "excerpt": "Tom Okafor: Works for me :+1:"
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-020",
+      "subject": "Offer deadline",
+      "statement": "Two-week offer deadline",
+      "scope": "Hiring",
+      "firstDate": "2026-02-26",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1772107200.000019",
+          "excerpt": "Lea Novak: We agreed: Two-week offer deadline."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1772107440.000019",
+          "excerpt": "Erik Lund: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-021",
+      "subject": "Beta program",
+      "statement": "Beta program capped at 30 teams",
+      "scope": "Roadmap",
+      "firstDate": "2026-02-26",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "contrary",
+        "label": "Later message says it was dropped",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1774872000.000193",
+            "excerpt": "Tom Okafor: We’re dropping this one."
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1772107200.000020",
+          "excerpt": "Priya Raman: Let’s go with this: Beta program capped at 30 teams."
+        },
+        {
+          "channel": "product",
+          "ts": "1772107440.000020",
+          "excerpt": "Sam Ortiz: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-022",
+      "subject": "Support shifts",
+      "statement": "One week of support shifts for new engineers",
+      "scope": "Hiring",
+      "firstDate": "2026-03-09",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-13",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1773403200.000194",
+            "excerpt": "Nadia Haddad: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1773057600.000021",
+          "excerpt": "Maya Chen: Decided: One week of support shifts for new engineers."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1773057840.000021",
+          "excerpt": "Tom Okafor: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-023",
+      "subject": "Referral bonus to $3k",
+      "statement": "Referral bonus to $3k",
+      "scope": "Hiring",
+      "firstDate": "2026-03-09",
+      "channels": [
+        "leadership",
+        "eng"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-04-22",
+          "kind": "reverse",
+          "summary": "Reversed: referral bonus to $3k",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1776859200.000166",
+              "excerpt": "Tom Okafor: I’d turn this around. Referral bonus to $3k."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-16",
+          "kind": "revisit",
+          "summary": "Revisited: referral bonus to $3k",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1781611200.000167",
+              "excerpt": "Nadia Haddad: Can we look at this again? Referral bonus to $3k."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1773057600.000022",
+          "excerpt": "Nadia Haddad: Final call: Referral bonus to $3k."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1773057840.000022",
+          "excerpt": "Jonas Weber: Works for me :+1:"
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-024",
+      "subject": "API error budget",
+      "statement": "Error budget of 99.9% for the API",
+      "scope": "Platform",
+      "firstDate": "2026-03-10",
+      "channels": [
+        "eng",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1773144000.000023",
+          "excerpt": "Lea Novak: From now on: Error budget of 99.9% for the API."
+        },
+        {
+          "channel": "eng",
+          "ts": "1773144240.000023",
+          "excerpt": "Erik Lund: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-025",
+      "subject": "SSO and SOC 2 order",
+      "statement": "Ship SSO before SOC 2",
+      "scope": "Security",
+      "firstDate": "2026-03-10",
+      "channels": [
+        "leadership",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-24",
+        "kind": "pull_request",
+        "label": "PR #1204 merged",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1774353600.000264",
+            "excerpt": "GitHub: Merged pull request #1204: SAML SSO"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1773144000.000035",
+          "excerpt": "Lea Novak: Let’s go with this: Ship SSO before SOC 2."
+        }
+      ]
+    },
+    {
+      "id": "D-026",
+      "subject": "Admin dashboard",
+      "statement": "Usage dashboard for admins",
+      "scope": "Roadmap",
+      "firstDate": "2026-03-12",
+      "channels": [
+        "product",
+        "eng",
+        "general"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-04-13",
+          "kind": "revisit",
+          "summary": "Revisited: usage dashboard for admins",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1776081600.000169",
+              "excerpt": "Lea Novak: Can we look at this again? Usage dashboard for admins."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-08",
+          "kind": "question",
+          "summary": "Questioned: usage dashboard for admins",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1780920000.000170",
+              "excerpt": "Erik Lund: Does this still hold? Usage dashboard for admins."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-28",
+        "kind": "pull_request",
+        "label": "PR #343 merged",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1774699200.000196",
+            "excerpt": "GitHub: Merged pull request #343: Usage dashboard for admins"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1773316800.000024",
+          "excerpt": "Priya Raman: We agreed: Usage dashboard for admins."
+        },
+        {
+          "channel": "product",
+          "ts": "1773317040.000024",
+          "excerpt": "Sam Ortiz: Sounds good."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-027",
+      "subject": "Pricing for startups",
+      "statement": "Annual plans only from April",
+      "scope": "Pricing",
+      "firstDate": "2026-03-12",
+      "channels": [
+        "leadership",
+        "product",
+        "eng"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-04-21",
+          "kind": "question",
+          "summary": "Do startups have to go annual?",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1776772800.000142",
+              "excerpt": "Tom Okafor: Do startups have to go annual?"
+            }
+          ]
+        },
+        {
+          "date": "2026-05-26",
+          "kind": "revise",
+          "summary": "Monthly allowed for teams under 10",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1779796800.000143",
+              "excerpt": "Nadia Haddad: Monthly allowed for teams under 10"
+            }
+          ]
+        },
+        {
+          "date": "2026-06-18",
+          "kind": "reverse",
+          "summary": "Keep monthly for startups",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1781784000.000144",
+              "excerpt": "Jonas Weber: Keep monthly for startups"
+            }
+          ]
+        },
+        {
+          "date": "2026-07-23",
+          "kind": "revisit",
+          "summary": "Startup discount, take two",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1784808000.000145",
+              "excerpt": "Lea Novak: Startup discount, take two"
+            }
+          ]
+        },
+        {
+          "date": "2026-09-15",
+          "kind": "question",
+          "summary": "Annual plan, again",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1789473600.000146",
+              "excerpt": "Erik Lund: Annual plan, again"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-10",
+          "kind": "revisit",
+          "summary": "Fold it into the 2027 price review",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1794312000.000147",
+              "excerpt": "Priya Raman: Fold it into the 2027 price review"
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-01",
+        "kind": "deploy",
+        "label": "Annual-only checkout live",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1775044800.000265",
+            "excerpt": "Erik Lund: annual-only checkout is live"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1773316800.000116",
+          "excerpt": "Erik Lund: Decided: Annual plans only from April."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1773317040.000116",
+          "excerpt": "Priya Raman: I’ll write it up."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-028",
+      "subject": "Shared channels",
+      "statement": "Shared Slack channels for Enterprise only",
+      "scope": "Customers",
+      "firstDate": "2026-03-13",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-24",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1774353600.000198",
+            "excerpt": "Erik Lund: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1773403200.000025",
+          "excerpt": "Maya Chen: Let’s go with this: Shared Slack channels for Enterprise only."
+        },
+        {
+          "channel": "product",
+          "ts": "1773403440.000025",
+          "excerpt": "Tom Okafor: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-029",
+      "subject": "Key rotation",
+      "statement": "Rotate keys every 90 days",
+      "scope": "Security",
+      "firstDate": "2026-03-13",
+      "channels": [
+        "eng",
+        "product"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-04-08",
+          "kind": "revise",
+          "summary": "Changed: rotate keys every 90 days",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1775649600.000160",
+              "excerpt": "Jonas Weber: I think this needs a change. Rotate keys every 90 days."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-05",
+          "kind": "revisit",
+          "summary": "Revisited: rotate keys every 90 days",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1780660800.000161",
+              "excerpt": "Lea Novak: Can we look at this again? Rotate keys every 90 days."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-17",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1776427200.000199",
+            "excerpt": "Priya Raman: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1773403200.000026",
+          "excerpt": "Nadia Haddad: Decided: Rotate keys every 90 days."
+        },
+        {
+          "channel": "eng",
+          "ts": "1773403440.000026",
+          "excerpt": "Jonas Weber: I’ll write it up."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-030",
+      "subject": "No-meeting Wednesdays",
+      "statement": "No-meeting Wednesdays",
+      "scope": "Ways of working",
+      "firstDate": "2026-03-17",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-04-13",
+          "kind": "revisit",
+          "summary": "Revisited: no-meeting wednesdays",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1776081600.000174",
+              "excerpt": "Tom Okafor: Can we look at this again? No-meeting wednesdays."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-08",
+          "kind": "reverse",
+          "summary": "Reversed: no-meeting wednesdays",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1780920000.000175",
+              "excerpt": "Nadia Haddad: I’d turn this around. No-meeting wednesdays."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-26",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1774526400.000200",
+            "excerpt": "Sam Ortiz: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1773748800.000027",
+          "excerpt": "Lea Novak: Final call: No-meeting Wednesdays."
+        },
+        {
+          "channel": "general",
+          "ts": "1773749040.000027",
+          "excerpt": "Erik Lund: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-031",
+      "subject": "Health score",
+      "statement": "Health score reviewed monthly",
+      "scope": "Customers",
+      "firstDate": "2026-03-17",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1773748800.000028",
+          "excerpt": "Priya Raman: From now on: Health score reviewed monthly."
+        },
+        {
+          "channel": "product",
+          "ts": "1773749040.000028",
+          "excerpt": "Sam Ortiz: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-032",
+      "subject": "Advisory board",
+      "statement": "Customer advisory board starts in June",
+      "scope": "Customers",
+      "firstDate": "2026-03-18",
+      "channels": [
+        "product",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-05-11",
+          "kind": "reverse",
+          "summary": "Reversed: customer advisory board starts in june",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1778500800.000176",
+              "excerpt": "Jonas Weber: I’d turn this around. Customer advisory board starts in june."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-08",
+          "kind": "revise",
+          "summary": "Changed: customer advisory board starts in june",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1780920000.000177",
+              "excerpt": "Lea Novak: I think this needs a change. Customer advisory board starts in june."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1773835200.000029",
+          "excerpt": "Maya Chen: We agreed: Customer advisory board starts in June."
+        },
+        {
+          "channel": "product",
+          "ts": "1773835440.000029",
+          "excerpt": "Tom Okafor: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-033",
+      "subject": "Rate limit display",
+      "statement": "API rate limits shown in the UI",
+      "scope": "Roadmap",
+      "firstDate": "2026-03-23",
+      "channels": [
+        "product",
+        "general"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-05-15",
+          "kind": "revisit",
+          "summary": "Revisited: api rate limits shown in the ui",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1778846400.000164",
+              "excerpt": "Sam Ortiz: Can we look at this again? Api rate limits shown in the ui."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-09",
+          "kind": "revisit",
+          "summary": "Revisited: api rate limits shown in the ui",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1781006400.000165",
+              "excerpt": "Maya Chen: Can we look at this again? Api rate limits shown in the ui."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-25",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1777118400.000201",
+            "excerpt": "Maya Chen: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1774267200.000030",
+          "excerpt": "Nadia Haddad: Let’s go with this: API rate limits shown in the UI."
+        },
+        {
+          "channel": "product",
+          "ts": "1774267440.000030",
+          "excerpt": "Jonas Weber: Agreed."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-034",
+      "subject": "Feature requests",
+      "statement": "Feature requests tracked in one board",
+      "scope": "Customers",
+      "firstDate": "2026-03-23",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-24",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1777032000.000202",
+            "excerpt": "Tom Okafor: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1774267200.000031",
+          "excerpt": "Lea Novak: Decided: Feature requests tracked in one board."
+        },
+        {
+          "channel": "product",
+          "ts": "1774267440.000031",
+          "excerpt": "Erik Lund: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-035",
+      "subject": "Q3 integrations",
+      "statement": "No new integrations in Q3",
+      "scope": "Roadmap",
+      "firstDate": "2026-03-24",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-08",
+        "kind": "pull_request",
+        "label": "PR #613 merged",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1775649600.000203",
+            "excerpt": "GitHub: Merged pull request #613: No new integrations in Q3"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1774353600.000032",
+          "excerpt": "Priya Raman: Final call: No new integrations in Q3."
+        },
+        {
+          "channel": "product",
+          "ts": "1774353840.000032",
+          "excerpt": "Sam Ortiz: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-036",
+      "subject": "Extra workspaces",
+      "statement": "Charge for extra workspaces",
+      "scope": "Pricing",
+      "firstDate": "2026-03-25",
+      "channels": [
+        "leadership",
+        "eng",
+        "general"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-05-15",
+          "kind": "question",
+          "summary": "Questioned: charge for extra workspaces",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1778846400.000162",
+              "excerpt": "Erik Lund: Does this still hold? Charge for extra workspaces."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-22",
+          "kind": "reverse",
+          "summary": "Reversed: charge for extra workspaces",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1782129600.000163",
+              "excerpt": "Priya Raman: I’d turn this around. Charge for extra workspaces."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1774440000.000033",
+          "excerpt": "Maya Chen: From now on: Charge for extra workspaces."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1774440240.000033",
+          "excerpt": "Tom Okafor: Yes, let’s do it."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-037",
+      "subject": "Price display",
+      "statement": "Show yearly prices first on the site",
+      "scope": "Pricing",
+      "firstDate": "2026-03-26",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1774526400.000034",
+          "excerpt": "Nadia Haddad: We agreed: Show yearly prices first on the site."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1774526640.000034",
+          "excerpt": "Jonas Weber: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-038",
+      "subject": "Nonprofit discount",
+      "statement": "Add a nonprofit discount",
+      "scope": "Pricing",
+      "firstDate": "2026-03-26",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1774526400.000036",
+          "excerpt": "Erik Lund: Decided: Add a nonprofit discount."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1774526640.000036",
+          "excerpt": "Priya Raman: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-039",
+      "subject": "Feature flags",
+      "statement": "Kill feature flags older than 90 days",
+      "scope": "Platform",
+      "firstDate": "2026-03-30",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1774872000.000037",
+          "excerpt": "Sam Ortiz: Final call: Kill feature flags older than 90 days."
+        },
+        {
+          "channel": "eng",
+          "ts": "1774872240.000037",
+          "excerpt": "Maya Chen: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-040",
+      "subject": "Case studies",
+      "statement": "Case studies need written approval",
+      "scope": "Customers",
+      "firstDate": "2026-03-31",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-04",
+        "kind": "pull_request",
+        "label": "PR #1252 merged",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1777896000.000204",
+            "excerpt": "GitHub: Merged pull request #1252: Case studies need written approval"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1774958400.000038",
+          "excerpt": "Tom Okafor: From now on: Case studies need written approval."
+        },
+        {
+          "channel": "product",
+          "ts": "1774958640.000038",
+          "excerpt": "Nadia Haddad: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-041",
+      "subject": "Audit logs",
+      "statement": "Ship audit logs for Enterprise",
+      "scope": "Roadmap",
+      "firstDate": "2026-04-07",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-21",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1776772800.000205",
+            "excerpt": "Nadia Haddad: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1775563200.000040",
+          "excerpt": "Erik Lund: Let’s go with this: Ship audit logs for Enterprise."
+        },
+        {
+          "channel": "product",
+          "ts": "1775563440.000040",
+          "excerpt": "Priya Raman: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-042",
+      "subject": "Chat app order",
+      "statement": "Ship the Slack app before Teams",
+      "scope": "Roadmap",
+      "firstDate": "2026-04-09",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1775736000.000041",
+          "excerpt": "Sam Ortiz: Decided: Ship the Slack app before Teams."
+        },
+        {
+          "channel": "product",
+          "ts": "1775736240.000041",
+          "excerpt": "Maya Chen: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-043",
+      "subject": "Team plan price",
+      "statement": "Move the Team plan to $12 a seat",
+      "scope": "Pricing",
+      "firstDate": "2026-04-10",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1775822400.000042",
+          "excerpt": "Tom Okafor: Final call: Move the Team plan to $12 a seat."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1775822640.000042",
+          "excerpt": "Nadia Haddad: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-044",
+      "subject": "API payload size",
+      "statement": "Cap API payloads at 5 MB",
+      "scope": "Platform",
+      "firstDate": "2026-04-15",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-22",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1779451200.000206",
+            "excerpt": "Jonas Weber: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1776254400.000043",
+          "excerpt": "Jonas Weber: From now on: Cap API payloads at 5 MB."
+        },
+        {
+          "channel": "eng",
+          "ts": "1776254640.000043",
+          "excerpt": "Lea Novak: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-045",
+      "subject": "No lifetime deals",
+      "statement": "No lifetime deals",
+      "scope": "Pricing",
+      "firstDate": "2026-04-17",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1776427200.000044",
+          "excerpt": "Erik Lund: We agreed: No lifetime deals."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1776427440.000044",
+          "excerpt": "Priya Raman: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-046",
+      "subject": "Search caching",
+      "statement": "Cache search results for 60 seconds",
+      "scope": "Platform",
+      "firstDate": "2026-04-17",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-21",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1779364800.000207",
+            "excerpt": "Lea Novak: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1776427200.000045",
+          "excerpt": "Sam Ortiz: Let’s go with this: Cache search results for 60 seconds."
+        },
+        {
+          "channel": "eng",
+          "ts": "1776427440.000045",
+          "excerpt": "Maya Chen: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-047",
+      "subject": "Trial card rule",
+      "statement": "Card required for trials over 30 days",
+      "scope": "Billing",
+      "firstDate": "2026-04-20",
+      "channels": [
+        "eng",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-28",
+        "kind": "issue",
+        "label": "Issue #977 closed",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1777377600.000208",
+            "excerpt": "GitHub: Closed issue #977 as completed: Card required for trials over 30 days"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1776686400.000046",
+          "excerpt": "Tom Okafor: Decided: Card required for trials over 30 days."
+        },
+        {
+          "channel": "eng",
+          "ts": "1776686640.000046",
+          "excerpt": "Nadia Haddad: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-048",
+      "subject": "Payment retries",
+      "statement": "Retry failed payments 3 times",
+      "scope": "Billing",
+      "firstDate": "2026-04-21",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1776772800.000047",
+          "excerpt": "Jonas Weber: Final call: Retry failed payments 3 times."
+        },
+        {
+          "channel": "eng",
+          "ts": "1776773040.000047",
+          "excerpt": "Lea Novak: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-049",
+      "subject": "Pen test twice a year",
+      "statement": "Pen test twice a year",
+      "scope": "Security",
+      "firstDate": "2026-04-22",
+      "channels": [
+        "eng",
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "contrary",
+        "label": "Later message says it was dropped",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1780056000.000209",
+            "excerpt": "Erik Lund: We’re dropping this one."
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1776859200.000048",
+          "excerpt": "Erik Lund: From now on: Pen test twice a year."
+        },
+        {
+          "channel": "eng",
+          "ts": "1776859440.000048",
+          "excerpt": "Priya Raman: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-050",
+      "subject": "First designer",
+      "statement": "Hire the first designer in Montréal",
+      "scope": "Hiring",
+      "firstDate": "2026-04-27",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1777291200.000049",
+          "excerpt": "Sam Ortiz: We agreed: Hire the first designer in Montréal."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1777291440.000049",
+          "excerpt": "Maya Chen: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-051",
+      "subject": "Discount cap",
+      "statement": "No custom discounts above 20%",
+      "scope": "Pricing",
+      "firstDate": "2026-04-27",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1777291200.000050",
+          "excerpt": "Tom Okafor: Let’s go with this: No custom discounts above 20%."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1777291440.000050",
+          "excerpt": "Nadia Haddad: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-052",
+      "subject": "Proration",
+      "statement": "Proration on seat changes",
+      "scope": "Billing",
+      "firstDate": "2026-04-28",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1777377600.000051",
+          "excerpt": "Jonas Weber: Decided: Proration on seat changes."
+        },
+        {
+          "channel": "eng",
+          "ts": "1777377840.000051",
+          "excerpt": "Lea Novak: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-053",
+      "subject": "Pricing page",
+      "statement": "Freeze the pricing page until Q2",
+      "scope": "Pricing",
+      "firstDate": "2026-04-28",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-19",
+        "kind": "pull_request",
+        "label": "PR #333 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1779192000.000210",
+            "excerpt": "GitHub: Merged pull request #333: Freeze the pricing page until Q2"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1777377600.000052",
+          "excerpt": "Erik Lund: Final call: Freeze the pricing page until Q2."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1777377840.000052",
+          "excerpt": "Priya Raman: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-054",
+      "subject": "Load testing",
+      "statement": "Run load tests before each release",
+      "scope": "Platform",
+      "firstDate": "2026-04-28",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1777377600.000053",
+          "excerpt": "Sam Ortiz: From now on: Run load tests before each release."
+        },
+        {
+          "channel": "eng",
+          "ts": "1777377840.000053",
+          "excerpt": "Maya Chen: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-055",
+      "subject": "Pause the desktop app",
+      "statement": "Pause the desktop app",
+      "scope": "Roadmap",
+      "firstDate": "2026-05-04",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1777896000.000054",
+          "excerpt": "Tom Okafor: We agreed: Pause the desktop app."
+        },
+        {
+          "channel": "product",
+          "ts": "1777896240.000054",
+          "excerpt": "Nadia Haddad: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-056",
+      "subject": "Trial extensions",
+      "statement": "Sales can extend trials by 7 days",
+      "scope": "Pricing",
+      "firstDate": "2026-05-04",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-06-08",
+          "kind": "revise",
+          "summary": "Changed: sales can extend trials by 7 days",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1780920000.000159",
+              "excerpt": "Nadia Haddad: I think this needs a change. Sales can extend trials by 7 days."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-05",
+        "kind": "pull_request",
+        "label": "PR #397 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1777982400.000211",
+            "excerpt": "GitHub: Merged pull request #397: Sales can extend trials by 7 days"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1777896000.000055",
+          "excerpt": "Jonas Weber: Let’s go with this: Sales can extend trials by 7 days."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1777896240.000055",
+          "excerpt": "Lea Novak: Agreed."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-057",
+      "subject": "Partner program owner",
+      "statement": "Partners team owns the partner program",
+      "scope": "Customers",
+      "firstDate": "2026-05-07",
+      "channels": [
+        "leadership",
+        "general",
+        "product"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-06-30",
+          "kind": "question",
+          "summary": "Who runs partner deals?",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1782820800.000152",
+              "excerpt": "Jonas Weber: Who runs partner deals?"
+            }
+          ]
+        },
+        {
+          "date": "2026-08-25",
+          "kind": "revise",
+          "summary": "Sales owns partners for now",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1787659200.000153",
+              "excerpt": "Lea Novak: Sales owns partners for now"
+            }
+          ]
+        },
+        {
+          "date": "2026-11-03",
+          "kind": "question",
+          "summary": "Partner owner still unclear",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1793707200.000154",
+              "excerpt": "Erik Lund: Partner owner still unclear"
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-17",
+        "kind": "pull_request",
+        "label": "PR #837 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1779019200.000212",
+            "excerpt": "GitHub: Merged pull request #837: Partners team owns the partner program"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1778155200.000018",
+          "excerpt": "Nadia Haddad: From now on: Partners team owns the partner program."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1778155440.000018",
+          "excerpt": "Jonas Weber: Yes, let’s do it."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-058",
+      "subject": "Backup retention",
+      "statement": "Nightly backups kept for 35 days",
+      "scope": "Platform",
+      "firstDate": "2026-05-12",
+      "channels": [
+        "eng",
+        "product",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-06-08",
+          "kind": "reverse",
+          "summary": "Reversed: nightly backups kept for 35 days",
+          "channel": "product",
+          "sources": [
+            {
+              "channel": "product",
+              "ts": "1780920000.000178",
+              "excerpt": "Erik Lund: I’d turn this around. Nightly backups kept for 35 days."
+            }
+          ]
+        },
+        {
+          "date": "2026-06-24",
+          "kind": "revise",
+          "summary": "Changed: nightly backups kept for 35 days",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1782302400.000179",
+              "excerpt": "Priya Raman: I think this needs a change. Nightly backups kept for 35 days."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-06-16",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1781611200.000213",
+            "excerpt": "Priya Raman: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1778587200.000056",
+          "excerpt": "Erik Lund: Decided: Nightly backups kept for 35 days."
+        },
+        {
+          "channel": "eng",
+          "ts": "1778587440.000056",
+          "excerpt": "Priya Raman: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-059",
+      "subject": "Support access",
+      "statement": "Least-privilege roles for support",
+      "scope": "Security",
+      "firstDate": "2026-05-12",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1778587200.000057",
+          "excerpt": "Sam Ortiz: Final call: Least-privilege roles for support."
+        },
+        {
+          "channel": "eng",
+          "ts": "1778587440.000057",
+          "excerpt": "Maya Chen: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-060",
+      "subject": "Search priority",
+      "statement": "Search before AI summaries",
+      "scope": "Roadmap",
+      "firstDate": "2026-05-13",
+      "channels": [
+        "product",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-07-07",
+          "kind": "reverse",
+          "summary": "Reversed: search before ai summaries",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1783425600.000172",
+              "excerpt": "Sam Ortiz: I’d turn this around. Search before ai summaries."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-14",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1778760000.000214",
+            "excerpt": "Sam Ortiz: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1778673600.000058",
+          "excerpt": "Tom Okafor: From now on: Search before AI summaries."
+        },
+        {
+          "channel": "product",
+          "ts": "1778673840.000058",
+          "excerpt": "Nadia Haddad: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-061",
+      "subject": "Pairing hours",
+      "statement": "Pairing hours on Mondays",
+      "scope": "Ways of working",
+      "firstDate": "2026-05-15",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1778846400.000059",
+          "excerpt": "Jonas Weber: We agreed: Pairing hours on Mondays."
+        },
+        {
+          "channel": "general",
+          "ts": "1778846640.000059",
+          "excerpt": "Lea Novak: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-062",
+      "subject": "API add-on price",
+      "statement": "Price the API add-on per call",
+      "scope": "Pricing",
+      "firstDate": "2026-05-19",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1779192000.000060",
+          "excerpt": "Erik Lund: Let’s go with this: Price the API add-on per call."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1779192240.000060",
+          "excerpt": "Priya Raman: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-063",
+      "subject": "Review turnaround",
+      "statement": "Two-day response time for reviews",
+      "scope": "Ways of working",
+      "firstDate": "2026-05-19",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-06-11",
+        "kind": "pull_request",
+        "label": "PR #274 merged",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1781179200.000215",
+            "excerpt": "GitHub: Merged pull request #274: Two-day response time for reviews"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1779192000.000061",
+          "excerpt": "Sam Ortiz: Decided: Two-day response time for reviews."
+        },
+        {
+          "channel": "general",
+          "ts": "1779192240.000061",
+          "excerpt": "Maya Chen: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-064",
+      "subject": "Sync worker",
+      "statement": "Rewrite the sync worker in Go",
+      "scope": "Platform",
+      "firstDate": "2026-05-20",
+      "channels": [
+        "eng",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-06-03",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1780488000.000216",
+            "excerpt": "Maya Chen: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1779278400.000062",
+          "excerpt": "Tom Okafor: Final call: Rewrite the sync worker in Go."
+        },
+        {
+          "channel": "eng",
+          "ts": "1779278640.000062",
+          "excerpt": "Nadia Haddad: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-065",
+      "subject": "Deploy days",
+      "statement": "Deploy on Tuesdays and Thursdays only",
+      "scope": "Platform",
+      "firstDate": "2026-05-27",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1779883200.000063",
+          "excerpt": "Jonas Weber: From now on: Deploy on Tuesdays and Thursdays only."
+        },
+        {
+          "channel": "eng",
+          "ts": "1779883440.000063",
+          "excerpt": "Lea Novak: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-066",
+      "subject": "Backup encryption",
+      "statement": "Encrypt backups at rest",
+      "scope": "Security",
+      "firstDate": "2026-05-28",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-03",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1783080000.000217",
+            "excerpt": "Tom Okafor: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1779969600.000064",
+          "excerpt": "Erik Lund: We agreed: Encrypt backups at rest."
+        },
+        {
+          "channel": "eng",
+          "ts": "1779969840.000064",
+          "excerpt": "Priya Raman: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-067",
+      "subject": "Drop Node 18 support",
+      "statement": "Drop Node 18 support",
+      "scope": "Platform",
+      "firstDate": "2026-06-09",
+      "channels": [
+        "eng",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-06-19",
+        "kind": "pull_request",
+        "label": "PR #340 merged",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1781870400.000218",
+            "excerpt": "GitHub: Merged pull request #340: Drop Node 18 support"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1781006400.000065",
+          "excerpt": "Sam Ortiz: Let’s go with this: Drop Node 18 support."
+        },
+        {
+          "channel": "eng",
+          "ts": "1781006640.000065",
+          "excerpt": "Maya Chen: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-068",
+      "subject": "Price reviews",
+      "statement": "Price reviews happen twice a year",
+      "scope": "Pricing",
+      "firstDate": "2026-06-15",
+      "channels": [
+        "leadership",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1781524800.000066",
+          "excerpt": "Tom Okafor: Decided: Price reviews happen twice a year."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1781525040.000066",
+          "excerpt": "Nadia Haddad: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-069",
+      "subject": "Usage caps",
+      "statement": "No usage caps on the Team plan",
+      "scope": "Pricing",
+      "firstDate": "2026-06-17",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-15",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1784116800.000219",
+            "excerpt": "Nadia Haddad: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1781697600.000067",
+          "excerpt": "Jonas Weber: Final call: No usage caps on the Team plan."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1781697840.000067",
+          "excerpt": "Lea Novak: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-070",
+      "subject": "Pricing for startups",
+      "statement": "Keep monthly plans for startups",
+      "scope": "Pricing",
+      "firstDate": "2026-06-18",
+      "channels": [
+        "product"
+      ],
+      "state": "open",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-06-26",
+        "kind": "issue",
+        "label": "Issue #1480 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1782475200.000220",
+            "excerpt": "GitHub: Closed issue #1480 as completed: Keep monthly plans for startups"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1781784000.000011",
+          "excerpt": "Lea Novak: Decided: Keep monthly plans for startups."
+        },
+        {
+          "channel": "product",
+          "ts": "1781784240.000011",
+          "excerpt": "Erik Lund: I’ll write it up."
+        }
+      ],
+      "openReason": "conflict"
+    },
+    {
+      "id": "D-071",
+      "subject": "Roadmap reviews",
+      "statement": "Roadmap reviews every six weeks",
+      "scope": "Roadmap",
+      "firstDate": "2026-06-19",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1781870400.000068",
+          "excerpt": "Erik Lund: From now on: Roadmap reviews every six weeks."
+        },
+        {
+          "channel": "product",
+          "ts": "1781870640.000068",
+          "excerpt": "Priya Raman: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-072",
+      "subject": "v1 API",
+      "statement": "Retire the v1 API in Q3",
+      "scope": "Platform",
+      "firstDate": "2026-06-22",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-01",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1782907200.000221",
+            "excerpt": "Jonas Weber: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1782129600.000069",
+          "excerpt": "Sam Ortiz: We agreed: Retire the v1 API in Q3."
+        },
+        {
+          "channel": "eng",
+          "ts": "1782129840.000069",
+          "excerpt": "Maya Chen: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-073",
+      "subject": "Weekly digest email",
+      "statement": "Weekly digest email",
+      "scope": "Roadmap",
+      "firstDate": "2026-06-23",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1782216000.000070",
+          "excerpt": "Tom Okafor: Let’s go with this: Weekly digest email."
+        },
+        {
+          "channel": "product",
+          "ts": "1782216240.000070",
+          "excerpt": "Nadia Haddad: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-074",
+      "subject": "Read replica",
+      "statement": "Separate read replica for reports",
+      "scope": "Platform",
+      "firstDate": "2026-06-25",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-04",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1783166400.000222",
+            "excerpt": "Lea Novak: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1782388800.000071",
+          "excerpt": "Jonas Weber: Decided: Separate read replica for reports."
+        },
+        {
+          "channel": "eng",
+          "ts": "1782389040.000071",
+          "excerpt": "Lea Novak: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-075",
+      "subject": "Kill the legacy editor",
+      "statement": "Kill the legacy editor",
+      "scope": "Roadmap",
+      "firstDate": "2026-06-25",
+      "channels": [
+        "product",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-07-16",
+          "kind": "reverse",
+          "summary": "Reversed: kill the legacy editor",
+          "channel": "eng",
+          "sources": [
+            {
+              "channel": "eng",
+              "ts": "1784203200.000171",
+              "excerpt": "Priya Raman: I’d turn this around. Kill the legacy editor."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1782388800.000072",
+          "excerpt": "Erik Lund: Final call: Kill the legacy editor."
+        },
+        {
+          "channel": "product",
+          "ts": "1782389040.000072",
+          "excerpt": "Priya Raman: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-076",
+      "subject": "Retro every sprint",
+      "statement": "Retro every sprint",
+      "scope": "Ways of working",
+      "firstDate": "2026-06-26",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [
+        {
+          "date": "2026-07-24",
+          "kind": "revise",
+          "summary": "Changed: retro every sprint",
+          "channel": "general",
+          "sources": [
+            {
+              "channel": "general",
+              "ts": "1784894400.000173",
+              "excerpt": "Maya Chen: I think this needs a change. Retro every sprint."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-04",
+        "kind": "pull_request",
+        "label": "PR #1570 merged",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1783166400.000223",
+            "excerpt": "GitHub: Merged pull request #1570: Retro every sprint"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1782475200.000073",
+          "excerpt": "Sam Ortiz: From now on: Retro every sprint."
+        },
+        {
+          "channel": "general",
+          "ts": "1782475440.000073",
+          "excerpt": "Maya Chen: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-077",
+      "subject": "Pricing FAQ",
+      "statement": "Publish a pricing FAQ for sales",
+      "scope": "Pricing",
+      "firstDate": "2026-06-30",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1782820800.000075",
+          "excerpt": "Jonas Weber: Let’s go with this: Publish a pricing FAQ for sales."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1782821040.000075",
+          "excerpt": "Lea Novak: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-078",
+      "subject": "Volume discount",
+      "statement": "Volume discount starts at 200 seats",
+      "scope": "Pricing",
+      "firstDate": "2026-06-30",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1782820800.000076",
+          "excerpt": "Erik Lund: Decided: Volume discount starts at 200 seats."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1782821040.000076",
+          "excerpt": "Priya Raman: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-079",
+      "subject": "Take-home tasks",
+      "statement": "Paid take-home tasks only",
+      "scope": "Hiring",
+      "firstDate": "2026-07-02",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-03",
+        "kind": "issue",
+        "label": "Issue #548 closed",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1783080000.000224",
+            "excerpt": "GitHub: Closed issue #548 as completed: Paid take-home tasks only"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1782993600.000077",
+          "excerpt": "Sam Ortiz: Final call: Paid take-home tasks only."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1782993840.000077",
+          "excerpt": "Maya Chen: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-080",
+      "subject": "Customer demos",
+      "statement": "Weekly demo for new customers",
+      "scope": "Customers",
+      "firstDate": "2026-07-06",
+      "channels": [
+        "product",
+        "leadership"
+      ],
+      "state": "open",
+      "reopenings": [
+        {
+          "date": "2026-07-21",
+          "kind": "question",
+          "summary": "Questioned: weekly demo for new customers",
+          "channel": "leadership",
+          "sources": [
+            {
+              "channel": "leadership",
+              "ts": "1784635200.000158",
+              "excerpt": "Tom Okafor: Does this still hold? Weekly demo for new customers."
+            }
+          ]
+        }
+      ],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-23",
+        "kind": "pull_request",
+        "label": "PR #857 merged",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1784808000.000225",
+            "excerpt": "GitHub: Merged pull request #857: Weekly demo for new customers"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1783339200.000078",
+          "excerpt": "Tom Okafor: From now on: Weekly demo for new customers."
+        },
+        {
+          "channel": "product",
+          "ts": "1783339440.000078",
+          "excerpt": "Nadia Haddad: Yes, let’s do it."
+        }
+      ],
+      "openReason": "reopened"
+    },
+    {
+      "id": "D-081",
+      "subject": "Renewal reminders",
+      "statement": "Renewal reminders 60 days ahead",
+      "scope": "Customers",
+      "firstDate": "2026-07-09",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-20",
+        "kind": "issue",
+        "label": "Issue #1170 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1784548800.000226",
+            "excerpt": "GitHub: Closed issue #1170 as completed: Renewal reminders 60 days ahead"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1783598400.000079",
+          "excerpt": "Jonas Weber: We agreed: Renewal reminders 60 days ahead."
+        },
+        {
+          "channel": "product",
+          "ts": "1783598640.000079",
+          "excerpt": "Lea Novak: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-082",
+      "subject": "Calendar sync in Q4",
+      "statement": "Calendar sync in Q4",
+      "scope": "Roadmap",
+      "firstDate": "2026-07-10",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1783684800.000080",
+          "excerpt": "Erik Lund: Let’s go with this: Calendar sync in Q4."
+        },
+        {
+          "channel": "product",
+          "ts": "1783685040.000080",
+          "excerpt": "Priya Raman: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-083",
+      "subject": "Data hiring",
+      "statement": "Hire a data engineer before a data scientist",
+      "scope": "Hiring",
+      "firstDate": "2026-07-10",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1783684800.000081",
+          "excerpt": "Sam Ortiz: Decided: Hire a data engineer before a data scientist."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1783685040.000081",
+          "excerpt": "Maya Chen: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-084",
+      "subject": "Staging data",
+      "statement": "No customer data in staging",
+      "scope": "Security",
+      "firstDate": "2026-07-15",
+      "channels": [
+        "eng",
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-21",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1784635200.000227",
+            "excerpt": "Erik Lund: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1784116800.000082",
+          "excerpt": "Tom Okafor: Final call: No customer data in staging."
+        },
+        {
+          "channel": "eng",
+          "ts": "1784117040.000082",
+          "excerpt": "Nadia Haddad: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-085",
+      "subject": "Ticket response time",
+      "statement": "Respond to tickets within 4 hours",
+      "scope": "Customers",
+      "firstDate": "2026-07-16",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1784203200.000083",
+          "excerpt": "Jonas Weber: From now on: Respond to tickets within 4 hours."
+        },
+        {
+          "channel": "product",
+          "ts": "1784203440.000083",
+          "excerpt": "Lea Novak: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-086",
+      "subject": "Churn calls",
+      "statement": "Churn calls within a week",
+      "scope": "Customers",
+      "firstDate": "2026-07-16",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-22",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1784721600.000228",
+            "excerpt": "Priya Raman: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1784203200.000084",
+          "excerpt": "Erik Lund: We agreed: Churn calls within a week."
+        },
+        {
+          "channel": "product",
+          "ts": "1784203440.000084",
+          "excerpt": "Priya Raman: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-087",
+      "subject": "Dependency pinning",
+      "statement": "Pin dependency versions in all repos",
+      "scope": "Platform",
+      "firstDate": "2026-07-21",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1784635200.000085",
+          "excerpt": "Sam Ortiz: Let’s go with this: Pin dependency versions in all repos."
+        },
+        {
+          "channel": "eng",
+          "ts": "1784635440.000085",
+          "excerpt": "Maya Chen: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-088",
+      "subject": "Plan downgrades",
+      "statement": "Self-serve plan downgrades",
+      "scope": "Billing",
+      "firstDate": "2026-07-24",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-08-24",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1787572800.000229",
+            "excerpt": "Sam Ortiz: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1784894400.000086",
+          "excerpt": "Tom Okafor: Decided: Self-serve plan downgrades."
+        },
+        {
+          "channel": "eng",
+          "ts": "1784894640.000086",
+          "excerpt": "Nadia Haddad: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-089",
+      "subject": "Tracing",
+      "statement": "Adopt OpenTelemetry for tracing",
+      "scope": "Platform",
+      "firstDate": "2026-07-31",
+      "channels": [
+        "eng",
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1785499200.000087",
+          "excerpt": "Jonas Weber: Final call: Adopt OpenTelemetry for tracing."
+        },
+        {
+          "channel": "eng",
+          "ts": "1785499440.000087",
+          "excerpt": "Lea Novak: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-090",
+      "subject": "Events table",
+      "statement": "Shard the events table by month",
+      "scope": "Platform",
+      "firstDate": "2026-08-05",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-08-06",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1786017600.000230",
+            "excerpt": "Maya Chen: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1785931200.000088",
+          "excerpt": "Erik Lund: From now on: Shard the events table by month."
+        },
+        {
+          "channel": "eng",
+          "ts": "1785931440.000088",
+          "excerpt": "Priya Raman: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-091",
+      "subject": "Grandfathering",
+      "statement": "Grandfather 2025 customers for a year",
+      "scope": "Pricing",
+      "firstDate": "2026-08-12",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1786536000.000089",
+          "excerpt": "Sam Ortiz: We agreed: Grandfather 2025 customers for a year."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1786536240.000089",
+          "excerpt": "Maya Chen: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-092",
+      "subject": "Startup credits",
+      "statement": "Startup credits through partners only",
+      "scope": "Pricing",
+      "firstDate": "2026-08-21",
+      "channels": [
+        "leadership",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1787313600.000090",
+          "excerpt": "Tom Okafor: Let’s go with this: Startup credits through partners only."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1787313840.000090",
+          "excerpt": "Nadia Haddad: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-093",
+      "subject": "Move standup to async",
+      "statement": "Move standup to async",
+      "scope": "Ways of working",
+      "firstDate": "2026-08-25",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-12",
+        "kind": "pull_request",
+        "label": "PR #242 merged",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1789214400.000231",
+            "excerpt": "GitHub: Merged pull request #242: Move standup to async"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1787659200.000091",
+          "excerpt": "Jonas Weber: Decided: Move standup to async."
+        },
+        {
+          "channel": "general",
+          "ts": "1787659440.000091",
+          "excerpt": "Lea Novak: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-094",
+      "subject": "Remote time zones",
+      "statement": "Remote within two hours of Eastern time",
+      "scope": "Hiring",
+      "firstDate": "2026-08-25",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-26",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1790424000.000232",
+            "excerpt": "Tom Okafor: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1787659200.000092",
+          "excerpt": "Erik Lund: Final call: Remote within two hours of Eastern time."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1787659440.000092",
+          "excerpt": "Priya Raman: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-095",
+      "subject": "Decision notes",
+      "statement": "Decisions get written in the thread",
+      "scope": "Ways of working",
+      "firstDate": "2026-08-31",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-05",
+        "kind": "pull_request",
+        "label": "PR #1059 merged",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1788609600.000233",
+            "excerpt": "GitHub: Merged pull request #1059: Decisions get written in the thread"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1788177600.000093",
+          "excerpt": "Sam Ortiz: From now on: Decisions get written in the thread."
+        },
+        {
+          "channel": "general",
+          "ts": "1788177840.000093",
+          "excerpt": "Maya Chen: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-096",
+      "subject": "Production access",
+      "statement": "Lock down production access to on-call",
+      "scope": "Security",
+      "firstDate": "2026-09-02",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-12",
+        "kind": "issue",
+        "label": "Issue #1562 closed",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1789214400.000234",
+            "excerpt": "GitHub: Closed issue #1562 as completed: Lock down production access to on-call"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1788350400.000094",
+          "excerpt": "Tom Okafor: We agreed: Lock down production access to on-call."
+        },
+        {
+          "channel": "eng",
+          "ts": "1788350640.000094",
+          "excerpt": "Nadia Haddad: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-097",
+      "subject": "Trial length",
+      "statement": "Drop the free trial to 14 days",
+      "scope": "Pricing",
+      "firstDate": "2026-09-02",
+      "channels": [
+        "leadership",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1788350400.000095",
+          "excerpt": "Jonas Weber: Let’s go with this: Drop the free trial to 14 days."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1788350640.000095",
+          "excerpt": "Lea Novak: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-098",
+      "subject": "Summer hours",
+      "statement": "Summer hours in July and August",
+      "scope": "Ways of working",
+      "firstDate": "2026-09-03",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-04",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1788523200.000235",
+            "excerpt": "Nadia Haddad: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1788436800.000096",
+          "excerpt": "Erik Lund: Decided: Summer hours in July and August."
+        },
+        {
+          "channel": "general",
+          "ts": "1788437040.000096",
+          "excerpt": "Priya Raman: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-099",
+      "subject": "Migration help",
+      "statement": "Migration help for teams over 100 seats",
+      "scope": "Customers",
+      "firstDate": "2026-09-03",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "contrary",
+        "label": "Later message says it was dropped",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1795176000.000236",
+            "excerpt": "Jonas Weber: We’re dropping this one."
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1788436800.000097",
+          "excerpt": "Sam Ortiz: Final call: Migration help for teams over 100 seats."
+        },
+        {
+          "channel": "product",
+          "ts": "1788437040.000097",
+          "excerpt": "Maya Chen: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-100",
+      "subject": "Incident reviews",
+      "statement": "Incident reviews are blameless",
+      "scope": "Ways of working",
+      "firstDate": "2026-09-04",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-08",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1788868800.000237",
+            "excerpt": "Lea Novak: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1788523200.000098",
+          "excerpt": "Tom Okafor: From now on: Incident reviews are blameless."
+        },
+        {
+          "channel": "general",
+          "ts": "1788523440.000098",
+          "excerpt": "Nadia Haddad: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-101",
+      "subject": "Backfills",
+      "statement": "Backfill before new roles",
+      "scope": "Hiring",
+      "firstDate": "2026-09-09",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1788955200.000100",
+          "excerpt": "Erik Lund: Let’s go with this: Backfill before new roles."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1788955440.000100",
+          "excerpt": "Priya Raman: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-102",
+      "subject": "CI runners",
+      "statement": "Move CI to self-hosted runners",
+      "scope": "Platform",
+      "firstDate": "2026-09-09",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-30",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1790769600.000238",
+            "excerpt": "Erik Lund: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1788955200.000101",
+          "excerpt": "Sam Ortiz: Decided: Move CI to self-hosted runners."
+        },
+        {
+          "channel": "eng",
+          "ts": "1788955440.000101",
+          "excerpt": "Maya Chen: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-103",
+      "subject": "Role briefs",
+      "statement": "No hiring for roles without a written brief",
+      "scope": "Hiring",
+      "firstDate": "2026-09-11",
+      "channels": [
+        "leadership",
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1789128000.000103",
+          "excerpt": "Jonas Weber: From now on: No hiring for roles without a written brief."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1789128240.000103",
+          "excerpt": "Lea Novak: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-104",
+      "subject": "Dark mode",
+      "statement": "Dark mode in the August release",
+      "scope": "Roadmap",
+      "firstDate": "2026-09-15",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1789473600.000104",
+          "excerpt": "Erik Lund: We agreed: Dark mode in the August release."
+        },
+        {
+          "channel": "product",
+          "ts": "1789473840.000104",
+          "excerpt": "Priya Raman: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-105",
+      "subject": "Bulk import from CSV",
+      "statement": "Bulk import from CSV",
+      "scope": "Roadmap",
+      "firstDate": "2026-09-16",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-02",
+        "kind": "issue",
+        "label": "Issue #1199 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1790942400.000239",
+            "excerpt": "GitHub: Closed issue #1199 as completed: Bulk import from CSV"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1789560000.000105",
+          "excerpt": "Sam Ortiz: Let’s go with this: Bulk import from CSV."
+        },
+        {
+          "channel": "product",
+          "ts": "1789560240.000105",
+          "excerpt": "Maya Chen: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-106",
+      "subject": "Status page",
+      "statement": "Status page for all incidents",
+      "scope": "Customers",
+      "firstDate": "2026-09-21",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-06",
+        "kind": "pull_request",
+        "label": "PR #653 merged",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1791288000.000240",
+            "excerpt": "GitHub: Merged pull request #653: Status page for all incidents"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1789992000.000106",
+          "excerpt": "Tom Okafor: Decided: Status page for all incidents."
+        },
+        {
+          "channel": "product",
+          "ts": "1789992240.000106",
+          "excerpt": "Nadia Haddad: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-107",
+      "subject": "Office days",
+      "statement": "Remote-first, no office days",
+      "scope": "Ways of working",
+      "firstDate": "2026-09-22",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1790078400.000126",
+          "excerpt": "Tom Okafor: Decided: Remote-first, no office days."
+        },
+        {
+          "channel": "general",
+          "ts": "1790078640.000126",
+          "excerpt": "Nadia Haddad: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-108",
+      "subject": "Templates gallery",
+      "statement": "Templates gallery in Q2",
+      "scope": "Roadmap",
+      "firstDate": "2026-09-30",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "contrary",
+        "label": "Later message says it was dropped",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1794052800.000241",
+            "excerpt": "Priya Raman: We’re dropping this one."
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1790769600.000107",
+          "excerpt": "Jonas Weber: Final call: Templates gallery in Q2."
+        },
+        {
+          "channel": "product",
+          "ts": "1790769840.000107",
+          "excerpt": "Lea Novak: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-109",
+      "subject": "Invoice currency",
+      "statement": "Invoices in the customer's currency",
+      "scope": "Billing",
+      "firstDate": "2026-10-02",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-03",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1791028800.000242",
+            "excerpt": "Sam Ortiz: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1790942400.000108",
+          "excerpt": "Erik Lund: From now on: Invoices in the customer's currency."
+        },
+        {
+          "channel": "eng",
+          "ts": "1790942640.000108",
+          "excerpt": "Priya Raman: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-110",
+      "subject": "Events database",
+      "statement": "Move events to DynamoDB",
+      "scope": "Platform",
+      "firstDate": "2026-10-06",
+      "channels": [
+        "eng"
+      ],
+      "state": "open",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1791288000.000074",
+          "excerpt": "Tom Okafor: We agreed: Move events to DynamoDB."
+        },
+        {
+          "channel": "eng",
+          "ts": "1791288240.000074",
+          "excerpt": "Nadia Haddad: Sounds good."
+        }
+      ],
+      "openReason": "conflict"
+    },
+    {
+      "id": "D-111",
+      "subject": "Kill the cron server",
+      "statement": "Kill the cron server",
+      "scope": "Platform",
+      "firstDate": "2026-10-06",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-17",
+        "kind": "issue",
+        "label": "Issue #823 closed",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1792238400.000243",
+            "excerpt": "GitHub: Closed issue #823 as completed: Kill the cron server"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1791288000.000109",
+          "excerpt": "Sam Ortiz: We agreed: Kill the cron server."
+        },
+        {
+          "channel": "eng",
+          "ts": "1791288240.000109",
+          "excerpt": "Maya Chen: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-112",
+      "subject": "Currencies",
+      "statement": "Show prices in EUR and GBP",
+      "scope": "Pricing",
+      "firstDate": "2026-10-06",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-27",
+        "kind": "pull_request",
+        "label": "PR #317 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1793102400.000244",
+            "excerpt": "GitHub: Merged pull request #317: Show prices in EUR and GBP"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1791288000.000110",
+          "excerpt": "Tom Okafor: Let’s go with this: Show prices in EUR and GBP."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1791288240.000110",
+          "excerpt": "Nadia Haddad: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-113",
+      "subject": "Invoicing provider",
+      "statement": "Stripe for all new invoices",
+      "scope": "Billing",
+      "firstDate": "2026-10-07",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1791374400.000111",
+          "excerpt": "Jonas Weber: Decided: Stripe for all new invoices."
+        },
+        {
+          "channel": "eng",
+          "ts": "1791374640.000111",
+          "excerpt": "Lea Novak: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-114",
+      "subject": "Panel training",
+      "statement": "Hiring panel trains every quarter",
+      "scope": "Hiring",
+      "firstDate": "2026-10-09",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-23",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1792756800.000245",
+            "excerpt": "Maya Chen: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1791547200.000112",
+          "excerpt": "Erik Lund: Final call: Hiring panel trains every quarter."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1791547440.000112",
+          "excerpt": "Priya Raman: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-115",
+      "subject": "Android beta",
+      "statement": "Sunset the Android beta",
+      "scope": "Roadmap",
+      "firstDate": "2026-10-15",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-18",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1792324800.000246",
+            "excerpt": "Tom Okafor: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1792065600.000113",
+          "excerpt": "Sam Ortiz: From now on: Sunset the Android beta."
+        },
+        {
+          "channel": "product",
+          "ts": "1792065840.000113",
+          "excerpt": "Maya Chen: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-116",
+      "subject": "Comments",
+      "statement": "Comments before reactions",
+      "scope": "Roadmap",
+      "firstDate": "2026-10-15",
+      "channels": [
+        "product",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1792065600.000114",
+          "excerpt": "Tom Okafor: We agreed: Comments before reactions."
+        },
+        {
+          "channel": "product",
+          "ts": "1792065840.000114",
+          "excerpt": "Nadia Haddad: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-117",
+      "subject": "Bug bounty",
+      "statement": "Bug bounty through a platform",
+      "scope": "Security",
+      "firstDate": "2026-10-21",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-25",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1792929600.000247",
+            "excerpt": "Nadia Haddad: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1792584000.000115",
+          "excerpt": "Jonas Weber: Let’s go with this: Bug bounty through a platform."
+        },
+        {
+          "channel": "eng",
+          "ts": "1792584240.000115",
+          "excerpt": "Lea Novak: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-118",
+      "subject": "API deploys",
+      "statement": "Blue-green deploys for the API",
+      "scope": "Platform",
+      "firstDate": "2026-10-21",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1792584000.000117",
+          "excerpt": "Sam Ortiz: Final call: Blue-green deploys for the API."
+        },
+        {
+          "channel": "eng",
+          "ts": "1792584240.000117",
+          "excerpt": "Maya Chen: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-119",
+      "subject": "Secrets",
+      "statement": "Move secrets to the vault",
+      "scope": "Platform",
+      "firstDate": "2026-10-23",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-03",
+        "kind": "pull_request",
+        "label": "PR #854 merged",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1793707200.000248",
+            "excerpt": "GitHub: Merged pull request #854: Move secrets to the vault"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1792756800.000118",
+          "excerpt": "Tom Okafor: From now on: Move secrets to the vault."
+        },
+        {
+          "channel": "eng",
+          "ts": "1792757040.000118",
+          "excerpt": "Nadia Haddad: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-120",
+      "subject": "Head of Sales",
+      "statement": "Head of Sales search in Q3",
+      "scope": "Hiring",
+      "firstDate": "2026-10-26",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-11",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1794398400.000249",
+            "excerpt": "Jonas Weber: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1793016000.000119",
+          "excerpt": "Jonas Weber: We agreed: Head of Sales search in Q3."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1793016240.000119",
+          "excerpt": "Lea Novak: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-121",
+      "subject": "Quarterly planning",
+      "statement": "Quarterly planning in one week",
+      "scope": "Ways of working",
+      "firstDate": "2026-10-28",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-17",
+        "kind": "pull_request",
+        "label": "PR #1143 merged",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1794916800.000250",
+            "excerpt": "GitHub: Merged pull request #1143: Quarterly planning in one week"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1793188800.000120",
+          "excerpt": "Erik Lund: Let’s go with this: Quarterly planning in one week."
+        },
+        {
+          "channel": "general",
+          "ts": "1793189040.000120",
+          "excerpt": "Priya Raman: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-122",
+      "subject": "Custom builds",
+      "statement": "No custom builds for single customers",
+      "scope": "Customers",
+      "firstDate": "2026-10-30",
+      "channels": [
+        "product",
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1793361600.000121",
+          "excerpt": "Sam Ortiz: Decided: No custom builds for single customers."
+        },
+        {
+          "channel": "product",
+          "ts": "1793361840.000121",
+          "excerpt": "Maya Chen: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-123",
+      "subject": "Refunds",
+      "statement": "Refunds within 14 days, no questions",
+      "scope": "Billing",
+      "firstDate": "2026-11-02",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1793620800.000122",
+          "excerpt": "Tom Okafor: Final call: Refunds within 14 days, no questions."
+        },
+        {
+          "channel": "eng",
+          "ts": "1793621040.000122",
+          "excerpt": "Nadia Haddad: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-124",
+      "subject": "Interns start in May",
+      "statement": "Interns start in May",
+      "scope": "Hiring",
+      "firstDate": "2026-11-03",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-26",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1795694400.000251",
+            "excerpt": "Lea Novak: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1793707200.000123",
+          "excerpt": "Jonas Weber: From now on: Interns start in May."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1793707440.000123",
+          "excerpt": "Lea Novak: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-125",
+      "subject": "Support hiring",
+      "statement": "Freeze hiring for support until July",
+      "scope": "Hiring",
+      "firstDate": "2026-11-04",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-05",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1793880000.000252",
+            "excerpt": "Erik Lund: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1793793600.000124",
+          "excerpt": "Erik Lund: We agreed: Freeze hiring for support until July."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1793793840.000124",
+          "excerpt": "Priya Raman: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-126",
+      "subject": "Design docs",
+      "statement": "Write a doc before any big change",
+      "scope": "Ways of working",
+      "firstDate": "2026-11-06",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-13",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1794571200.000253",
+            "excerpt": "Priya Raman: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1793966400.000125",
+          "excerpt": "Sam Ortiz: Let’s go with this: Write a doc before any big change."
+        },
+        {
+          "channel": "general",
+          "ts": "1793966640.000125",
+          "excerpt": "Maya Chen: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-127",
+      "subject": "Free tier",
+      "statement": "Keep the free tier for open-source projects",
+      "scope": "Pricing",
+      "firstDate": "2026-11-10",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-20",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1795176000.000254",
+            "excerpt": "Sam Ortiz: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1794312000.000127",
+          "excerpt": "Jonas Weber: Final call: Keep the free tier for open-source projects."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1794312240.000127",
+          "excerpt": "Lea Novak: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-128",
+      "subject": "Enterprise floor",
+      "statement": "Raise the Enterprise floor to $30k",
+      "scope": "Pricing",
+      "firstDate": "2026-11-12",
+      "channels": [
+        "leadership",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "pull_request",
+        "label": "PR #1385 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1796385600.000255",
+            "excerpt": "GitHub: Merged pull request #1385: Raise the Enterprise floor to $30k"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1794484800.000128",
+          "excerpt": "Erik Lund: From now on: Raise the Enterprise floor to $30k."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1794485040.000128",
+          "excerpt": "Priya Raman: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-129",
+      "subject": "Mobile contractors",
+      "statement": "Contractors for the mobile app",
+      "scope": "Hiring",
+      "firstDate": "2026-11-13",
+      "channels": [
+        "leadership",
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-14",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1794657600.000256",
+            "excerpt": "Maya Chen: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1794571200.000129",
+          "excerpt": "Sam Ortiz: We agreed: Contractors for the mobile app."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1794571440.000129",
+          "excerpt": "Maya Chen: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-130",
+      "subject": "Hire 2 SREs in Q2",
+      "statement": "Hire 2 SREs in Q2",
+      "scope": "Hiring",
+      "firstDate": "2026-11-16",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1794830400.000130",
+          "excerpt": "Tom Okafor: Let’s go with this: Hire 2 SREs in Q2."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1794830640.000130",
+          "excerpt": "Nadia Haddad: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-131",
+      "subject": "Branching",
+      "statement": "Use feature branches, no long-lived forks",
+      "scope": "Platform",
+      "firstDate": "2026-11-16",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1796385600.000257",
+            "excerpt": "Tom Okafor: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1794830400.000131",
+          "excerpt": "Jonas Weber: Decided: Use feature branches, no long-lived forks."
+        },
+        {
+          "channel": "eng",
+          "ts": "1794830640.000131",
+          "excerpt": "Lea Novak: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-132",
+      "subject": "EU data region first",
+      "statement": "EU data region first",
+      "scope": "Customers",
+      "firstDate": "2026-11-17",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1794916800.000132",
+          "excerpt": "Erik Lund: Final call: EU data region first."
+        },
+        {
+          "channel": "product",
+          "ts": "1794917040.000132",
+          "excerpt": "Priya Raman: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-133",
+      "subject": "Seat price",
+      "statement": "Seat price stays flat for teams under 50",
+      "scope": "Pricing",
+      "firstDate": "2026-11-20",
+      "channels": [
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "pull_request",
+        "label": "PR #1257 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1796385600.000258",
+            "excerpt": "GitHub: Merged pull request #1257: Seat price stays flat for teams under 50"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1795176000.000133",
+          "excerpt": "Sam Ortiz: From now on: Seat price stays flat for teams under 50."
+        },
+        {
+          "channel": "leadership",
+          "ts": "1795176240.000133",
+          "excerpt": "Maya Chen: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-134",
+      "subject": "Business reviews",
+      "statement": "Quarterly business reviews for top 20 accounts",
+      "scope": "Customers",
+      "firstDate": "2026-11-30",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1796040000.000134",
+          "excerpt": "Tom Okafor: We agreed: Quarterly business reviews for top 20 accounts."
+        },
+        {
+          "channel": "product",
+          "ts": "1796040240.000134",
+          "excerpt": "Nadia Haddad: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-135",
+      "subject": "Dependency updates",
+      "statement": "Daily dependency updates",
+      "scope": "Platform",
+      "firstDate": "2026-12-01",
+      "channels": [
+        "eng",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1796385600.000259",
+            "excerpt": "Nadia Haddad: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1796126400.000135",
+          "excerpt": "Jonas Weber: Let’s go with this: Daily dependency updates."
+        },
+        {
+          "channel": "eng",
+          "ts": "1796126640.000135",
+          "excerpt": "Lea Novak: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-136",
+      "subject": "Infra as code",
+      "statement": "Use Terraform for all new infra",
+      "scope": "Platform",
+      "firstDate": "2026-12-01",
+      "channels": [
+        "eng",
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "pull_request",
+        "label": "PR #503 merged",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1796385600.000260",
+            "excerpt": "GitHub: Merged pull request #503: Use Terraform for all new infra"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1796126400.000136",
+          "excerpt": "Erik Lund: Decided: Use Terraform for all new infra."
+        },
+        {
+          "channel": "eng",
+          "ts": "1796126640.000136",
+          "excerpt": "Priya Raman: I’ll write it up."
+        }
+      ]
+    },
+    {
+      "id": "D-137",
+      "subject": "Friday demos",
+      "statement": "Friday demos",
+      "scope": "Ways of working",
+      "firstDate": "2026-12-01",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1796385600.000261",
+            "excerpt": "Jonas Weber: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1796126400.000137",
+          "excerpt": "Sam Ortiz: Final call: Friday demos."
+        },
+        {
+          "channel": "general",
+          "ts": "1796126640.000137",
+          "excerpt": "Maya Chen: Works for me :+1:"
+        }
+      ]
+    },
+    {
+      "id": "D-138",
+      "subject": "Security training",
+      "statement": "Security training at onboarding",
+      "scope": "Security",
+      "firstDate": "2026-12-02",
+      "channels": [
+        "eng"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "issue",
+        "label": "Issue #1054 closed",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1796385600.000262",
+            "excerpt": "GitHub: Closed issue #1054 as completed: Security training at onboarding"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1796212800.000138",
+          "excerpt": "Tom Okafor: From now on: Security training at onboarding."
+        },
+        {
+          "channel": "eng",
+          "ts": "1796213040.000138",
+          "excerpt": "Nadia Haddad: Yes, let’s do it."
+        }
+      ]
+    },
+    {
+      "id": "D-139",
+      "subject": "Read-only share links",
+      "statement": "Read-only share links",
+      "scope": "Roadmap",
+      "firstDate": "2026-12-02",
+      "channels": [
+        "product"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "found",
+        "date": "2026-12-04",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1796385600.000263",
+            "excerpt": "Lea Novak: Done :white_check_mark:"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1796212800.000139",
+          "excerpt": "Jonas Weber: We agreed: Read-only share links."
+        },
+        {
+          "channel": "product",
+          "ts": "1796213040.000139",
+          "excerpt": "Lea Novak: Sounds good."
+        }
+      ]
+    },
+    {
+      "id": "D-140",
+      "subject": "Where decisions live",
+      "statement": "Slack for chat, Notion for decisions",
+      "scope": "Ways of working",
+      "firstDate": "2026-12-02",
+      "channels": [
+        "general"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1796212800.000140",
+          "excerpt": "Erik Lund: Let’s go with this: Slack for chat, Notion for decisions."
+        },
+        {
+          "channel": "general",
+          "ts": "1796213040.000140",
+          "excerpt": "Priya Raman: Agreed."
+        }
+      ]
+    },
+    {
+      "id": "D-141",
+      "subject": "Logging",
+      "statement": "One logging library across services",
+      "scope": "Platform",
+      "firstDate": "2026-12-03",
+      "channels": [
+        "eng",
+        "leadership"
+      ],
+      "state": "settled",
+      "reopenings": [],
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1796299200.000141",
+          "excerpt": "Sam Ortiz: Decided: One logging library across services."
+        },
+        {
+          "channel": "eng",
+          "ts": "1796299440.000141",
+          "excerpt": "Maya Chen: I’ll write it up."
+        }
+      ]
+    }
+  ],
+  "commitments": [
+    {
+      "id": "K-001",
+      "what": "Draft the startup pricing FAQ",
+      "firstDate": "2026-01-01",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1767268800.000266",
+          "excerpt": "Priya Raman: I’ll take this: Draft the startup pricing FAQ."
+        }
+      ]
+    },
+    {
+      "id": "K-002",
+      "what": "Share the on-prem cost estimate",
+      "firstDate": "2026-01-16",
+      "dueDate": "2026-02-05",
+      "evidence": {
+        "state": "found",
+        "date": "2026-01-20",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1768910400.000267",
+            "excerpt": "Sam Ortiz: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1768564800.000268",
+          "excerpt": "Maya Chen: I’ll take this: Share the on-prem cost estimate."
+        }
+      ]
+    },
+    {
+      "id": "K-003",
+      "what": "Write the SSO rollout plan",
+      "firstDate": "2026-01-23",
+      "dueDate": "2026-02-09",
+      "evidence": {
+        "state": "found",
+        "date": "2026-01-24",
+        "kind": "pull_request",
+        "label": "PR #738 merged",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1769256000.000269",
+            "excerpt": "GitHub: Merged pull request #738: Write the SSO rollout plan"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1769169600.000270",
+          "excerpt": "Tom Okafor: I’ll take this: Write the SSO rollout plan."
+        }
+      ]
+    },
+    {
+      "id": "K-004",
+      "what": "Send the Q2 hiring plan",
+      "firstDate": "2026-02-12",
+      "dueDate": "2026-02-19",
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-20",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1774008000.000271",
+            "excerpt": "Nadia Haddad: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1770897600.000272",
+          "excerpt": "Jonas Weber: I’ll take this: Send the Q2 hiring plan."
+        }
+      ]
+    },
+    {
+      "id": "K-005",
+      "what": "Update the security questionnaire",
+      "firstDate": "2026-02-24",
+      "dueDate": "2026-03-02",
+      "evidence": {
+        "state": "found",
+        "date": "2026-02-25",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1772020800.000273",
+            "excerpt": "Lea Novak: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1771934400.000274",
+          "excerpt": "Erik Lund: I’ll take this: Update the security questionnaire."
+        }
+      ]
+    },
+    {
+      "id": "K-006",
+      "what": "Book the customer advisory board",
+      "firstDate": "2026-02-26",
+      "dueDate": "2026-03-18",
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-06",
+        "kind": "issue",
+        "label": "Issue #399 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1772798400.000275",
+            "excerpt": "GitHub: Closed issue #399 as completed: Book the customer advisory board"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1772107200.000276",
+          "excerpt": "Priya Raman: I’ll take this: Book the customer advisory board."
+        }
+      ]
+    },
+    {
+      "id": "K-007",
+      "what": "Clean up stale feature flags",
+      "firstDate": "2026-03-06",
+      "dueDate": "2026-03-19",
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-09",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1773057600.000277",
+            "excerpt": "Sam Ortiz: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1772798400.000278",
+          "excerpt": "Maya Chen: I’ll take this: Clean up stale feature flags."
+        }
+      ]
+    },
+    {
+      "id": "K-008",
+      "what": "Write the onboarding brief",
+      "firstDate": "2026-03-12",
+      "dueDate": "2026-03-31",
+      "evidence": {
+        "state": "found",
+        "date": "2026-04-11",
+        "kind": "pull_request",
+        "label": "PR #1232 merged",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1775908800.000279",
+            "excerpt": "GitHub: Merged pull request #1232: Write the onboarding brief"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1773316800.000280",
+          "excerpt": "Tom Okafor: I’ll take this: Write the onboarding brief."
+        }
+      ]
+    },
+    {
+      "id": "K-009",
+      "what": "Publish the incident review",
+      "firstDate": "2026-03-17",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1773748800.000281",
+          "excerpt": "Nadia Haddad: I’ll take this: Publish the incident review."
+        }
+      ]
+    },
+    {
+      "id": "K-010",
+      "what": "Set up the status page",
+      "firstDate": "2026-03-24",
+      "dueDate": "2026-04-15",
+      "evidence": {
+        "state": "found",
+        "date": "2026-03-25",
+        "kind": "pull_request",
+        "label": "PR #769 merged",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1774440000.000282",
+            "excerpt": "GitHub: Merged pull request #769: Set up the status page"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1774353600.000283",
+          "excerpt": "Jonas Weber: I’ll take this: Set up the status page."
+        }
+      ]
+    },
+    {
+      "id": "K-011",
+      "what": "Draft the partner agreement",
+      "firstDate": "2026-03-30",
+      "dueDate": "2026-04-10",
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-03",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1777809600.000284",
+            "excerpt": "Lea Novak: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1774872000.000285",
+          "excerpt": "Erik Lund: I’ll take this: Draft the partner agreement."
+        }
+      ]
+    },
+    {
+      "id": "K-012",
+      "what": "Move CI secrets to the vault",
+      "firstDate": "2026-04-09",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1775736000.000286",
+          "excerpt": "Priya Raman: I’ll take this: Move CI secrets to the vault."
+        }
+      ]
+    },
+    {
+      "id": "K-013",
+      "what": "Run the load test before launch",
+      "firstDate": "2026-04-17",
+      "dueDate": "2026-05-09",
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-14",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1778760000.000287",
+            "excerpt": "Sam Ortiz: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1776427200.000288",
+          "excerpt": "Maya Chen: I’ll take this: Run the load test before launch."
+        }
+      ]
+    },
+    {
+      "id": "K-014",
+      "what": "Send renewal reminders for Q3",
+      "firstDate": "2026-04-27",
+      "dueDate": "2026-05-09",
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-01",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1777636800.000289",
+            "excerpt": "Tom Okafor: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1777291200.000290",
+          "excerpt": "Nadia Haddad: I’ll take this: Send renewal reminders for Q3."
+        }
+      ]
+    },
+    {
+      "id": "K-015",
+      "what": "Write the API deprecation notice",
+      "firstDate": "2026-04-28",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1777377600.000291",
+          "excerpt": "Jonas Weber: I’ll take this: Write the API deprecation notice."
+        }
+      ]
+    },
+    {
+      "id": "K-016",
+      "what": "Fix the invoice currency bug",
+      "firstDate": "2026-05-12",
+      "dueDate": "2026-05-16",
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-16",
+        "kind": "issue",
+        "label": "Issue #620 closed",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1778932800.000292",
+            "excerpt": "GitHub: Closed issue #620 as completed: Fix the invoice currency bug"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1778587200.000293",
+          "excerpt": "Lea Novak: I’ll take this: Fix the invoice currency bug."
+        }
+      ]
+    },
+    {
+      "id": "K-017",
+      "what": "Prepare the board pricing slide",
+      "firstDate": "2026-05-15",
+      "dueDate": "2026-05-24",
+      "evidence": {
+        "state": "found",
+        "date": "2026-05-18",
+        "kind": "issue",
+        "label": "Issue #1085 closed",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1779105600.000294",
+            "excerpt": "GitHub: Closed issue #1085 as completed: Prepare the board pricing slide"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1778846400.000295",
+          "excerpt": "Erik Lund: I’ll take this: Prepare the board pricing slide."
+        }
+      ]
+    },
+    {
+      "id": "K-018",
+      "what": "Interview plan for SRE roles",
+      "firstDate": "2026-05-27",
+      "dueDate": "2026-06-17",
+      "evidence": {
+        "state": "found",
+        "date": "2026-06-23",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1782216000.000296",
+            "excerpt": "Priya Raman: Done :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1779883200.000297",
+          "excerpt": "Sam Ortiz: I’ll take this: Interview plan for SRE roles."
+        }
+      ]
+    },
+    {
+      "id": "K-019",
+      "what": "Review the EU data region contract",
+      "firstDate": "2026-06-15",
+      "dueDate": "2026-07-01",
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-23",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1784808000.000298",
+            "excerpt": "Maya Chen: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1781524800.000299",
+          "excerpt": "Tom Okafor: I’ll take this: Review the EU data region contract."
+        }
+      ]
+    },
+    {
+      "id": "K-020",
+      "what": "Ship the bulk import beta",
+      "firstDate": "2026-06-23",
+      "dueDate": "2026-06-29",
+      "evidence": {
+        "state": "contrary",
+        "label": "Later message says it was dropped",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1787832000.000300",
+            "excerpt": "Nadia Haddad: We’re dropping this one."
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1782216000.000301",
+          "excerpt": "Jonas Weber: I’ll take this: Ship the bulk import beta."
+        }
+      ]
+    },
+    {
+      "id": "K-021",
+      "what": "Document the deploy schedule",
+      "firstDate": "2026-06-30",
+      "dueDate": "2026-07-23",
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-05",
+        "kind": "issue",
+        "label": "Issue #740 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1783252800.000302",
+            "excerpt": "GitHub: Closed issue #740 as completed: Document the deploy schedule"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1782820800.000303",
+          "excerpt": "Lea Novak: I’ll take this: Document the deploy schedule."
+        }
+      ]
+    },
+    {
+      "id": "K-022",
+      "what": "Finish the churn call notes",
+      "firstDate": "2026-07-09",
+      "dueDate": "2026-07-16",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": true,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1783598400.000304",
+          "excerpt": "Erik Lund: I’ll take this: Finish the churn call notes."
+        }
+      ]
+    },
+    {
+      "id": "K-023",
+      "what": "Draft the remote-first policy",
+      "firstDate": "2026-07-15",
+      "dueDate": "2026-08-03",
+      "evidence": {
+        "state": "found",
+        "date": "2026-07-16",
+        "kind": "pull_request",
+        "label": "PR #1110 merged",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1784203200.000305",
+            "excerpt": "GitHub: Merged pull request #1110: Draft the remote-first policy"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1784116800.000306",
+          "excerpt": "Priya Raman: I’ll take this: Draft the remote-first policy."
+        }
+      ]
+    },
+    {
+      "id": "K-024",
+      "what": "Update the pricing page copy",
+      "firstDate": "2026-07-24",
+      "dueDate": "2026-08-16",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": true,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1784894400.000307",
+          "excerpt": "Sam Ortiz: I’ll take this: Update the pricing page copy."
+        }
+      ]
+    },
+    {
+      "id": "K-025",
+      "what": "Set up the nonprofit discount",
+      "firstDate": "2026-08-21",
+      "dueDate": "2026-08-30",
+      "evidence": {
+        "state": "found",
+        "date": "2026-09-21",
+        "kind": "issue",
+        "label": "Issue #1420 closed",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1789992000.000308",
+            "excerpt": "GitHub: Closed issue #1420 as completed: Set up the nonprofit discount"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1787313600.000309",
+          "excerpt": "Maya Chen: I’ll take this: Set up the nonprofit discount."
+        }
+      ]
+    },
+    {
+      "id": "K-026",
+      "what": "Write the beta program rules",
+      "firstDate": "2026-09-01",
+      "dueDate": "2026-09-15",
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-03",
+        "kind": "deploy",
+        "label": "Deployed to production",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1791028800.000310",
+            "excerpt": "Tom Okafor: Deployed to production :rocket:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1788264000.000311",
+          "excerpt": "Nadia Haddad: I’ll take this: Write the beta program rules."
+        }
+      ]
+    },
+    {
+      "id": "K-027",
+      "what": "Send the backup restore test results",
+      "firstDate": "2026-09-03",
+      "dueDate": "2026-09-15",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": true,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1788436800.000312",
+          "excerpt": "Jonas Weber: I’ll take this: Send the backup restore test results."
+        }
+      ]
+    },
+    {
+      "id": "K-028",
+      "what": "Plan the pen test",
+      "firstDate": "2026-09-09",
+      "dueDate": "2026-09-20",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": true,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1788955200.000313",
+          "excerpt": "Lea Novak: I’ll take this: Plan the pen test."
+        }
+      ]
+    },
+    {
+      "id": "K-029",
+      "what": "Share the analytics tool comparison",
+      "firstDate": "2026-09-21",
+      "dueDate": "2026-09-30",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": true,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1789992000.000314",
+          "excerpt": "Erik Lund: I’ll take this: Share the analytics tool comparison."
+        }
+      ]
+    },
+    {
+      "id": "K-030",
+      "what": "Write the 2027 price review memo",
+      "firstDate": "2026-10-06",
+      "dueDate": "2026-10-26",
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-15",
+        "kind": "issue",
+        "label": "Issue #428 closed",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1792065600.000315",
+            "excerpt": "GitHub: Closed issue #428 as completed: Write the 2027 price review memo"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1791288000.000316",
+          "excerpt": "Priya Raman: I’ll take this: Write the 2027 price review memo."
+        }
+      ]
+    },
+    {
+      "id": "K-031",
+      "what": "Set up hardware keys for admins",
+      "firstDate": "2026-10-15",
+      "dueDate": "2026-11-03",
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-03",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "eng",
+            "ts": "1793707200.000317",
+            "excerpt": "Sam Ortiz: Done :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1792065600.000318",
+          "excerpt": "Maya Chen: I’ll take this: Set up hardware keys for admins."
+        }
+      ]
+    },
+    {
+      "id": "K-032",
+      "what": "Publish salary bands",
+      "firstDate": "2026-10-23",
+      "dueDate": "2026-11-09",
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-13",
+        "kind": "issue",
+        "label": "Issue #558 closed",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1794571200.000319",
+            "excerpt": "GitHub: Closed issue #558 as completed: Publish salary bands"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1792756800.000320",
+          "excerpt": "Tom Okafor: I’ll take this: Publish salary bands."
+        }
+      ]
+    },
+    {
+      "id": "K-033",
+      "what": "Move the cron jobs",
+      "firstDate": "2026-10-30",
+      "dueDate": "2026-11-07",
+      "evidence": {
+        "state": "found",
+        "date": "2026-10-31",
+        "kind": "issue",
+        "label": "Issue #430 closed",
+        "sources": [
+          {
+            "channel": "general",
+            "ts": "1793448000.000321",
+            "excerpt": "GitHub: Closed issue #430 as completed: Move the cron jobs"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "general",
+          "ts": "1793361600.000322",
+          "excerpt": "Nadia Haddad: I’ll take this: Move the cron jobs."
+        }
+      ]
+    },
+    {
+      "id": "K-034",
+      "what": "Write the template gallery brief",
+      "firstDate": "2026-11-06",
+      "dueDate": "2026-11-10",
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-07",
+        "kind": "reply",
+        "label": "Reply: “done”",
+        "sources": [
+          {
+            "channel": "product",
+            "ts": "1794052800.000323",
+            "excerpt": "Jonas Weber: Done :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "product",
+          "ts": "1793966400.000324",
+          "excerpt": "Lea Novak: I’ll take this: Write the template gallery brief."
+        }
+      ]
+    },
+    {
+      "id": "K-035",
+      "what": "Draft the partner program FAQ",
+      "firstDate": "2026-11-16",
+      "dueDate": "2026-12-03",
+      "evidence": {
+        "state": "found",
+        "date": "2026-11-18",
+        "kind": "reply",
+        "label": "Reply: “shipped”",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1795003200.000325",
+            "excerpt": "Erik Lund: Shipped :white_check_mark:"
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1794830400.000326",
+          "excerpt": "Priya Raman: I’ll take this: Draft the partner program FAQ."
+        }
+      ]
+    },
+    {
+      "id": "K-036",
+      "what": "Fix the retry logic for payments",
+      "firstDate": "2026-11-30",
+      "dueDate": "2026-12-16",
+      "evidence": {
+        "state": "none",
+        "sources": []
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "eng",
+          "ts": "1796040000.000327",
+          "excerpt": "Sam Ortiz: I’ll take this: Fix the retry logic for payments."
+        }
+      ]
+    },
+    {
+      "id": "K-037",
+      "what": "Prepare the Q4 roadmap review",
+      "firstDate": "2026-12-02",
+      "dueDate": "2026-12-11",
+      "evidence": {
+        "state": "contrary",
+        "label": "Later message says it was dropped",
+        "sources": [
+          {
+            "channel": "leadership",
+            "ts": "1796385600.000328",
+            "excerpt": "Maya Chen: We’re dropping this one."
+          }
+        ]
+      },
+      "overdueNoEvidence": false,
+      "sources": [
+        {
+          "channel": "leadership",
+          "ts": "1796212800.000329",
+          "excerpt": "Tom Okafor: I’ll take this: Prepare the Q4 roadmap review."
+        }
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C-1",
+      "a": "D-027",
+      "b": "D-070",
+      "scope": "Pricing",
+      "resolved": false
+    },
+    {
+      "id": "C-2",
+      "a": "D-006",
+      "b": "D-107",
+      "scope": "Ways of working",
+      "resolved": true
+    },
+    {
+      "id": "C-3",
+      "a": "D-012",
+      "b": "D-110",
+      "scope": "Platform",
+      "resolved": false
+    },
+    {
+      "id": "C-4",
+      "a": "D-051",
+      "b": "D-092",
+      "scope": "Pricing",
+      "resolved": true
+    },
+    {
+      "id": "C-5",
+      "a": "D-042",
+      "b": "D-035",
+      "scope": "Roadmap",
+      "resolved": true
+    }
+  ],
+  "metrics": {
+    "decisionsMade": 141,
+    "decisionsByMonth": [
+      10,
+      11,
+      19,
+      14,
+      12,
+      12,
+      11,
+      6,
+      13,
+      14,
+      12,
+      7
+    ],
+    "decisionsByDay": {
+      "2026-01-07": 1,
+      "2026-01-08": 1,
+      "2026-01-16": 1,
+      "2026-01-19": 1,
+      "2026-01-20": 2,
+      "2026-01-22": 1,
+      "2026-01-23": 1,
+      "2026-01-26": 2,
+      "2026-02-03": 1,
+      "2026-02-10": 1,
+      "2026-02-12": 2,
+      "2026-02-20": 1,
+      "2026-02-24": 1,
+      "2026-02-25": 2,
+      "2026-02-26": 3,
+      "2026-03-09": 2,
+      "2026-03-10": 2,
+      "2026-03-12": 2,
+      "2026-03-13": 2,
+      "2026-03-17": 2,
+      "2026-03-18": 1,
+      "2026-03-23": 2,
+      "2026-03-24": 1,
+      "2026-03-25": 1,
+      "2026-03-26": 2,
+      "2026-03-30": 1,
+      "2026-03-31": 1,
+      "2026-04-07": 1,
+      "2026-04-09": 1,
+      "2026-04-10": 1,
+      "2026-04-15": 1,
+      "2026-04-17": 2,
+      "2026-04-20": 1,
+      "2026-04-21": 1,
+      "2026-04-22": 1,
+      "2026-04-27": 2,
+      "2026-04-28": 3,
+      "2026-05-04": 2,
+      "2026-05-07": 1,
+      "2026-05-12": 2,
+      "2026-05-13": 1,
+      "2026-05-15": 1,
+      "2026-05-19": 2,
+      "2026-05-20": 1,
+      "2026-05-27": 1,
+      "2026-05-28": 1,
+      "2026-06-09": 1,
+      "2026-06-15": 1,
+      "2026-06-17": 1,
+      "2026-06-18": 1,
+      "2026-06-19": 1,
+      "2026-06-22": 1,
+      "2026-06-23": 1,
+      "2026-06-25": 2,
+      "2026-06-26": 1,
+      "2026-06-30": 2,
+      "2026-07-02": 1,
+      "2026-07-06": 1,
+      "2026-07-09": 1,
+      "2026-07-10": 2,
+      "2026-07-15": 1,
+      "2026-07-16": 2,
+      "2026-07-21": 1,
+      "2026-07-24": 1,
+      "2026-07-31": 1,
+      "2026-08-05": 1,
+      "2026-08-12": 1,
+      "2026-08-21": 1,
+      "2026-08-25": 2,
+      "2026-08-31": 1,
+      "2026-09-02": 2,
+      "2026-09-03": 2,
+      "2026-09-04": 1,
+      "2026-09-09": 2,
+      "2026-09-11": 1,
+      "2026-09-15": 1,
+      "2026-09-16": 1,
+      "2026-09-21": 1,
+      "2026-09-22": 1,
+      "2026-09-30": 1,
+      "2026-10-02": 1,
+      "2026-10-06": 3,
+      "2026-10-07": 1,
+      "2026-10-09": 1,
+      "2026-10-15": 2,
+      "2026-10-21": 2,
+      "2026-10-23": 1,
+      "2026-10-26": 1,
+      "2026-10-28": 1,
+      "2026-10-30": 1,
+      "2026-11-02": 1,
+      "2026-11-03": 1,
+      "2026-11-04": 1,
+      "2026-11-06": 1,
+      "2026-11-10": 1,
+      "2026-11-12": 1,
+      "2026-11-13": 1,
+      "2026-11-16": 2,
+      "2026-11-17": 1,
+      "2026-11-20": 1,
+      "2026-11-30": 1,
+      "2026-12-01": 3,
+      "2026-12-02": 3,
+      "2026-12-03": 1
+    },
+    "decisionsByScope": [
+      {
+        "scope": "Pricing",
+        "count": 27
+      },
+      {
+        "scope": "Platform",
+        "count": 24
+      },
+      {
+        "scope": "Roadmap",
+        "count": 21
+      },
+      {
+        "scope": "Hiring",
+        "count": 18
+      },
+      {
+        "scope": "Customers",
+        "count": 17
+      },
+      {
+        "scope": "Ways of working",
+        "count": 14
+      },
+      {
+        "scope": "Security",
+        "count": 11
+      },
+      {
+        "scope": "Billing",
+        "count": 9
+      }
+    ],
+    "decisionsByChannel": [
+      {
+        "channel": "leadership",
+        "count": 46
+      },
+      {
+        "channel": "eng",
+        "count": 43
+      },
+      {
+        "channel": "product",
+        "count": 37
+      },
+      {
+        "channel": "general",
+        "count": 15
+      }
+    ],
+    "reopened": {
+      "decisions": 19,
+      "reopenings": 38,
+      "ranking": [
+        "D-027",
+        "D-011",
+        "D-057",
+        "D-006",
+        "D-023",
+        "D-036",
+        "D-026",
+        "D-029",
+        "D-030",
+        "D-032",
+        "D-033",
+        "D-058",
+        "D-012",
+        "D-019",
+        "D-060",
+        "D-056",
+        "D-076",
+        "D-075",
+        "D-080"
+      ]
+    },
+    "oldestOpen": "D-011",
+    "commitments": {
+      "made": 37,
+      "withEvidence": 25,
+      "overdueNoEvidence": 5
+    },
+    "evidence": {
+      "decisions": {
+        "total": 141,
+        "found": 80,
+        "contrary": 4,
+        "none": 57,
+        "medianDaysToEvidence": 11
+      },
+      "commitments": {
+        "total": 37,
+        "found": 25,
+        "contrary": 2,
+        "none": 10,
+        "medianDaysToEvidence": 5
+      }
+    },
+    "threeToSettle": [
+      "D-027",
+      "D-011",
+      "D-057"
+    ],
+    "decisionDebt": {
+      "open": 14,
+      "conflicts": 2,
+      "overdueCommitments": 5,
+      "total": 21
+    },
+    "potentialConflicts": {
+      "flagged": 5,
+      "unresolved": 2
+    }
+  }
+}

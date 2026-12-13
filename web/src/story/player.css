@@ -1,0 +1,370 @@
+/* Player controls over the cards (inside the scaled stage). */
+
+/* Sideways swipes reach the player; pinch zoom still works. */
+.player .st {
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Card items that open their details (see open.ts). */
+.player .st [data-open] {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .player .st .is-cur [data-open]:hover {
+    outline: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+    outline-offset: 3px;
+  }
+}
+.player .st [data-open]:focus-visible {
+  outline: 3px solid var(--c-light);
+  outline-offset: 3px;
+}
+
+/* Controls over the card: colour alone in the top right corner,
+   playback in the middle of the bottom edge and sources at its right. */
+.player .ctl {
+  position: absolute;
+  z-index: 9;
+  --chip: rgba(255, 255, 255, 0.14);
+  --chip-fg: #ffffff;
+}
+.player .ctl.light {
+  --chip: color-mix(in srgb, var(--c-ink) 12%, transparent);
+  --chip-fg: var(--c-ink);
+}
+.player .ctl-top {
+  top: 14px;
+  right: 12px;
+}
+.player .ctl-bot {
+  left: 12px;
+  right: 12px;
+  bottom: 14px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.player .ctl-c {
+  grid-column: 2;
+  display: flex;
+  gap: 8px;
+}
+.player .ctl-r {
+  grid-column: 3;
+  justify-self: end;
+}
+.player .ctl button {
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--chip);
+  color: var(--chip-fg);
+  font: 650 12.5px/1 var(--font-geist), system-ui, sans-serif;
+  letter-spacing: 0;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.player .ctl button.icon {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.player .ctl button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* The colour button shows the set in use; its dots open under it. */
+.player .ctl button.colour span {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--c-dot-a) 50%, var(--c-dot-b) 50%);
+  box-shadow: 0 0 0 1.5px #ffffff;
+}
+/* The colour box: a small dark glass pill, the same over light and dark cards. */
+.player .colour-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max-content;
+  padding: 13px 15px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 26px;
+  background: color-mix(in srgb, var(--c-ink) 78%, transparent);
+  color: #ffffff;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.26);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  /* It grows out of the colour button. */
+  transform-origin: calc(100% - 19px) -10px;
+  animation: p-pop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes p-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+}
+.player .colour-pop .colour-dots input {
+  width: 24px;
+  height: 24px;
+  /* A fine edge, so the black halves still show on the dark pill. */
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition: transform 0.15s;
+}
+.player .colour-pop .colour-dots input:hover {
+  transform: scale(1.14);
+}
+.player .colour-pop .colour-dots input:checked {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+.player .colour-pop .colour-dots input:focus-visible {
+  outline: 2px solid var(--c-light);
+  outline-offset: 3px;
+}
+.player .colour-pop .colour-dots p {
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+/* While playing, a ring around the play button fills until the next card. */
+.player .ctl button.play {
+  position: relative;
+}
+.player .timer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.player .timer-fill {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: p-timer var(--dur, 7s) linear both;
+}
+.player .timer-fill.paused {
+  animation-play-state: paused;
+}
+.player .ctl button:focus-visible {
+  outline: 2px solid var(--c-light);
+  outline-offset: 2px;
+}
+
+/* The desktop board is 1440 wide, so its controls are a little larger. */
+.player.desk .ctl-top {
+  top: 18px;
+  right: 24px;
+}
+.player.desk .ctl-bot {
+  left: 24px;
+  right: 24px;
+  bottom: 20px;
+}
+.player.desk .ctl button {
+  height: 38px;
+  padding: 0 15px;
+  border-radius: 19px;
+  font-size: 14px;
+}
+.player.desk .ctl button.icon {
+  width: 38px;
+  padding: 0;
+}
+.player.desk .ctl button.colour span {
+  width: 20px;
+  height: 20px;
+}
+.player.desk .hint {
+  bottom: 76px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  font-size: 14px;
+}
+
+/* First cards only: how to move on. */
+.player .hint {
+  position: absolute;
+  left: 50%;
+  bottom: 60px;
+  z-index: 9;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--c-ink) 80%, transparent);
+  color: #ffffff;
+  font: 600 12.5px/1 var(--font-geist), system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: p-hint 4.6s ease 0.6s both;
+}
+
+@keyframes p-timer {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes p-hint {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Less motion: cards show their end state at once. The play ring still times the cards. */
+@media (prefers-reduced-motion: reduce) {
+  .player .st *:not(.timer-fill):not(.hint),
+  .player .st *::before,
+  .player .st *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Card 07: the tug-of-war knot jiggles back and forth along the rope, and its flag
+   flutters a little. The rope and both pullers share one beat: as the left puller heaves
+   back, the rope slides left; then the right one heaves and it slides right. */
+.player .st .tug {
+  animation: tug-pull 1.4s ease-in-out 0.8s infinite alternate backwards;
+}
+.player .st .tug-flag {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: tug-flag 0.7s ease-in-out infinite alternate;
+}
+@keyframes tug-pull {
+  from {
+    translate: calc(var(--tx) * -1) calc(var(--ty) * -1);
+  }
+  to {
+    translate: var(--tx) var(--ty);
+  }
+}
+/* Each puller heaves back while the rope slides their way, and eases off as it slides back. */
+.player .st .tug-strain {
+  animation: tug-strain 1.4s ease-in-out 0.8s infinite alternate backwards;
+}
+.player .st .tug-strain.second {
+  animation-direction: alternate-reverse;
+}
+@keyframes tug-strain {
+  from {
+    rotate: -3deg;
+  }
+  to {
+    rotate: 0deg;
+  }
+}
+@keyframes tug-flag {
+  from {
+    scale: 1 0.88;
+  }
+  to {
+    scale: 0.92 1;
+  }
+}
+
+/* Card 08 (desktop): the two boxers bounce, and camera flashes twinkle around the ring.
+   The jab itself is SVG animation, inside BoxingRing.tsx. */
+.player .st .ring-bob {
+  animation: ring-bob 1.2s ease-in-out infinite alternate;
+}
+.player .st .ring-flash {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ring-flash 3.2s ease-out infinite;
+}
+@keyframes ring-bob {
+  to {
+    translate: 0 4px;
+  }
+}
+@keyframes ring-flash {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  6% {
+    opacity: 1;
+    scale: 1.2;
+  }
+  18% {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+/* Card 09: the boxes drop onto the pile one by one as the card opens, then stay still. */
+.player .st .pile-drop {
+  animation: pile-drop .5s cubic-bezier(.3, 1.4, .6, 1) calc(.8s + var(--i) * 30ms) both;
+}
+@keyframes pile-drop {
+  from { transform: translateY(-22px); opacity: 0; }
+  60% { opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+
+/* The progress bar: one unbroken line on the very top edge, quiet enough to stay out of the way. */
+.player .prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  z-index: 40;
+  pointer-events: none;
+  background: rgba(255, 255, 255, .14);
+  --seg-on: rgba(255, 255, 255, .7);
+}
+.player .prog.light {
+  background: color-mix(in srgb, var(--c-ink) 10%, transparent);
+  --seg-on: color-mix(in srgb, var(--c-ink) 60%, transparent);
+}
+.player .prog .done,
+.player .prog i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--seg-on);
+}
+.player .prog .done {
+  transition: width .3s ease;
+}
+.player .prog i {
+  transform-origin: 0 50%;
+  animation: p-prog var(--dur, 7s) linear both;
+}
+.player .prog i.paused {
+  animation-play-state: paused;
+}
+@keyframes p-prog {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.player.desk .prog {
+  height: 4px;
+}

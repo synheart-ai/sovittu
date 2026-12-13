@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project are documented here, in [Keep a Changelog](https://keepachangelog.com/) style.
+
+## Unreleased
+
+## 0.1.0 — 2026-12-13
+
+The first release. It is alpha: expect rough edges.
+
+- Reads a Slack export, or fetches Slack channels, GitHub pull requests and issues, Linear issues and projects, and Notion pages into one zip with `sovittu fetch`.
+- Replaces every person with a stable pseudonym before any text leaves your machine, then runs a leak check over everything that would be sent and stops if it finds a name, an email or a user ID.
+- Finds decisions and commitments, merges restatements into one decision, and records when a settled question was reopened, with each item linked to the messages it came from.
+- Looks for evidence that a decision was carried out (a merged pull request, a completed issue, a reply like "shipped") and says "no evidence found" rather than counting it as a failure.
+- Shows a dry-run estimate before anything is sent: a token range, a cost range, and the size of the message text. Nothing is sent until you say yes.
+- Runs with Claude through your own API key, or with a local model so that nothing leaves your machine.
+- Opens a local review page where you confirm, reject, merge or split each item before it counts.
+- Builds an offline report: an explorer to search and filter every decision, commitment and open question, and a story of the year to play through.
+- Saves share images from the story's share box with no names, channels or quotes, and writes `share.json` with numbers and only the features you approve.
+- Exports your decisions as files a coding agent can read cheaply: `AGENTS.md`, what is still open, one file per area and per item, and JSON Lines.
+- Reads text in screenshots on your machine (macOS Vision or Tesseract); images are never sent to a model.
+- No telemetry, and no scoring or ranking of people.

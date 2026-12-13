@@ -1,0 +1,53 @@
+/*
+ * The Synapse look. Besides its colours (colours.css) it has a blue background
+ * with a little mint on the first and the bright slides, and soft glows on the pale ones.
+ * Slides say which they are with the "cover", "bright" or "pale" class. "grad" takes the
+ * bright background alone, and keeps its text as it is.
+ */
+
+/* !important, because each slide sets its background in its style attribute. */
+[data-colour="synapse"] .st .bright,
+[data-colour="synapse"] .st .grad {
+  background:
+    radial-gradient(60% 30% at 100% 0%, color-mix(in oklab, var(--c-mint) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--c-grad-a), var(--c-grad-b) 52%, var(--c-grad-c)) !important;
+}
+[data-colour="synapse"] .st .pale {
+  background:
+    radial-gradient(65% 38% at 92% 4%, var(--c-glow-a), transparent 72%),
+    radial-gradient(60% 40% at -4% 82%, var(--c-glow-b), transparent 70%),
+    radial-gradient(60% 40% at 104% 98%, var(--c-glow-c), transparent 70%),
+    color-mix(in oklab, var(--c-soft) 70%, #fff) !important;
+}
+
+/* The first slide. Its ribbon and arrow are the mint. */
+[data-colour="synapse"] .st .cover {
+  --c-accent: var(--c-mint);
+  background:
+    radial-gradient(60% 30% at 100% 0%, color-mix(in oklab, var(--c-mint) 55%, transparent), transparent 70%),
+    linear-gradient(170deg, var(--c-grad-a), var(--c-grad-c) 45%, var(--c-deep)) !important;
+}
+[data-colour="synapse"] .st .cover .stripes {
+  background: none;
+  color: #ffffff;
+}
+[data-colour="synapse"] .st .cover img {
+  filter: brightness(0);
+}
+/* Small text stays dark here too. */
+[data-colour="synapse"] .st .cover .lab,
+[data-colour="synapse"] .st .cover p.mono {
+  color: var(--c-ink) !important;
+}
+[data-colour="synapse"] .st .cover .mark {
+  color: rgba(255, 255, 255, 0.09) !important;
+}
+[data-colour="synapse"] .st .cover .nudge {
+  stroke: var(--c-mint);
+}
+
+/* Big words are white on the blue background. Small text stays dark. */
+[data-colour="synapse"] .st .bright .lead,
+[data-colour="synapse"] .st .bright .k {
+  color: #ffffff;
+}

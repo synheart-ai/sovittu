@@ -1,0 +1,1342 @@
+/*
+ * The detail box: opened from a card, in that card's colour, never a dark one.
+ *   surfaces  a white pass (the summary) and a white message panel, ink text
+ *   messages  the way Slack shows them: avatar, name, time, attachments
+ *   type      Stack Sans throughout: heavy headlines, plain text, spaced small labels
+ *   shape     controls are pills, rows and tiles 10px, panels 18px, avatars 8px
+ */
+.dt {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 32px;
+  border: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c-ink) 50%, transparent);
+  text-align: left;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+.dt[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: dt-fade 0.2s ease both;
+}
+.dt::backdrop {
+  background: transparent;
+}
+/* bright cards take ink; the blue card takes white. Chips match the story's own controls. */
+.dt.on-light {
+  --on: var(--c-ink);
+  --soft: color-mix(in srgb, var(--c-ink) 76%, transparent);
+  --chip: color-mix(in srgb, var(--c-ink) 12%, transparent);
+  --chip-hover: color-mix(in srgb, var(--c-ink) 20%, transparent);
+  --tile: rgba(255, 255, 255, 0.46);
+  --tile-hover: rgba(255, 255, 255, 0.7);
+  --pick: var(--c-ink);
+  --on-pick: #ffffff;
+  --thumb: color-mix(in srgb, var(--c-ink) 26%, transparent);
+}
+.dt.on-dark {
+  --on: #ffffff;
+  --soft: rgba(255, 255, 255, 0.88);
+  --chip: rgba(255, 255, 255, 0.16);
+  --chip-hover: rgba(255, 255, 255, 0.28);
+  --tile: rgba(255, 255, 255, 0.16);
+  --tile-hover: rgba(255, 255, 255, 0.26);
+  --pick: #ffffff;
+  --on-pick: var(--c-ink);
+  --thumb: rgba(255, 255, 255, 0.45);
+}
+:where(.dt *) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+:where(.dt button) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.dt :where(button, a, input):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+/* the box: the card you came from stays visible around it */
+.dt-frame {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1080px;
+  height: 100%;
+  max-height: 760px;
+  padding: 16px 20px 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--bg);
+  color: var(--on);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--c-ink) 45%, transparent);
+  outline: none;
+}
+.dt-single .dt-frame {
+  max-width: 720px;
+  height: auto;
+  max-height: min(760px, 100%);
+}
+.dt-cols {
+  display: grid;
+  grid-template-columns: 296px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  column-gap: 20px;
+  flex: 1;
+  min-height: 0;
+}
+.dt-single .dt-cols,
+.dt-wide .dt-cols {
+  grid-template-columns: minmax(0, 1fr);
+  flex: 0 1 auto;
+}
+.dt-wide .dt-frame {
+  max-width: 900px;
+  height: auto;
+  max-height: min(760px, 100%);
+}
+
+/* ---------- top line: the card you came from, then the controls ---------- */
+.dt-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  flex: none;
+  min-width: 0;
+}
+.dt-kick {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.dt-kick b {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font: 700 10px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+}
+.dt-kick b::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 12px;
+  margin-top: -0.75px;
+  border-top: 1.5px solid currentColor;
+}
+.dt-count {
+  margin-right: 4px;
+  font: 600 11.5px/1 var(--font-geist-mono), monospace;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.dt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 13px;
+  flex: none;
+  border-radius: 16px;
+  background: var(--chip);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1;
+}
+.dt-pill.icon {
+  width: 32px;
+  padding: 0;
+}
+.dt-pill:hover:not(:disabled) {
+  background: var(--chip-hover);
+}
+.dt-pill:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.dt-pill.dt-back {
+  display: none;
+}
+
+/* ---------- the list ---------- */
+.dt-rail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.dt-title {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  flex: none;
+  font: 900 22px/1 var(--font-archivo), var(--font-geist), sans-serif;
+  font-stretch: 106%;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.dt-intro {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.dt-search {
+  width: 100%;
+  height: 32px;
+  flex: none;
+  margin-top: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 16px;
+  background: #ffffff;
+  font: 500 13px var(--font-geist), system-ui, sans-serif;
+  color: var(--c-ink);
+}
+.dt-search::placeholder {
+  color: var(--c-ink-60);
+}
+/* equal tiles, like the poster: label over a big number */
+.dt-tiles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  flex: none;
+  gap: 4px;
+  margin-top: 8px;
+}
+.dt-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 48px;
+  padding: 8px 7px 7px;
+  border-radius: 10px;
+  background: var(--tile);
+}
+.dt-tile span {
+  font: 600 9px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dt-tile b {
+  font: 900 18px/1 var(--font-archivo), var(--font-geist), sans-serif;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+}
+.dt-tile:hover {
+  background: var(--tile-hover);
+}
+.dt-tile[aria-pressed="true"] {
+  background: var(--pick);
+  color: var(--on-pick);
+}
+.dt-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 12px -10px 0 0;
+  padding-bottom: 24px;
+  scrollbar-gutter: stable;
+}
+.dt-group {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--bg);
+  font: 600 10.5px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  color: var(--soft);
+}
+.dt-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 60px;
+  column-gap: 8px;
+  align-items: center;
+  width: 100%;
+  height: 58px;
+  padding: 0 10px;
+  border-radius: 10px;
+  scroll-margin-top: 28px;
+}
+.dt-row:hover {
+  background: var(--tile);
+}
+.dt-row[aria-current="true"] {
+  background: #ffffff;
+  color: var(--c-ink);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--c-ink) 14%, transparent);
+}
+.dt-row .n {
+  font: 600 11px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--soft);
+}
+.dt-row .t {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.dt-row .m {
+  display: grid;
+  gap: 6px;
+  justify-items: end;
+}
+.dt-row .d {
+  font: 600 11px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.dt-row .s {
+  font: 600 9.5px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--soft);
+}
+.dt-row[aria-current="true"] .n {
+  color: var(--c-mid);
+}
+.dt-row[aria-current="true"] .s {
+  color: var(--c-ink-60);
+}
+.dt-row[aria-current="true"] .s.ok {
+  color: var(--c-dark-92);
+}
+.dt-row[aria-current="true"] .s.warn {
+  color: var(--c-warn-46-ink);
+}
+.dt-empty {
+  padding: 20px 10px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+/* ---------- reading column ---------- */
+.dt-read {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-right: -10px;
+  scrollbar-gutter: stable;
+}
+.dt-doc {
+  padding-bottom: 20px;
+  color: var(--c-ink);
+}
+.dt ::-webkit-scrollbar {
+  width: 10px;
+}
+.dt ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 5px;
+  background: var(--thumb) padding-box;
+}
+.dt ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dt-lab {
+  font: 600 10.5px/1.2 var(--font-geist-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-ink-60);
+}
+
+/* ---------- the pass (a decision), like the one on "Clearest trail", kept short ---------- */
+.dt-pass {
+  overflow: hidden;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--c-ink) 12%, transparent);
+}
+.dt-pass-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 20px;
+  background: var(--c-ink);
+  color: #ffffff;
+  font: 600 10.5px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dt-pass-mark {
+  width: 15px;
+  height: 17px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: url(../../assets/brand/mark-white.svg) center / contain no-repeat;
+  mask: url(../../assets/brand/mark-white.svg) center / contain no-repeat;
+}
+.dt-pass-head .what {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 16px;
+}
+.dt-pass-head .state {
+  margin-left: auto;
+  color: var(--c-ink-18);
+}
+.dt-pass-head .state.ok {
+  color: var(--c-light);
+}
+.dt-pass-head .state.warn {
+  color: var(--c-warn);
+}
+.dt-pass-head .no {
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--c-light);
+}
+.dt-pass-top {
+  padding: 12px 20px 0;
+}
+.dt-h {
+  font: 900 20px/1.22 var(--font-archivo), var(--font-geist), sans-serif;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.dt-h.long {
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+}
+/* the tear line: notches take the box's colour and sit on the dashes */
+.dt-perf {
+  position: relative;
+  height: 20px;
+}
+.dt-perf::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  top: 9px;
+  border-top: 2px dashed var(--c-dark-16);
+}
+.dt-perf i {
+  position: absolute;
+  top: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.dt-perf i:first-child {
+  left: -10px;
+}
+.dt-perf i:last-child {
+  right: -10px;
+}
+.dt-pass-bottom {
+  padding: 0 20px 12px;
+}
+.dt-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 16px;
+  align-items: start;
+}
+.dt-field {
+  display: block;
+  min-width: 0;
+}
+.dt-field .dt-lab {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dt-val {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  row-gap: 2px;
+  margin-top: 3px;
+}
+.dt-val b {
+  font: 900 17px/1.2 var(--font-archivo), var(--font-geist), sans-serif;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+  /* a long proof ("Annual-only checkout live") wraps inside its own column */
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.dt-val small {
+  font: 500 11px/1.3 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--c-ink-66);
+  overflow-wrap: anywhere;
+}
+.dt-field.ok b {
+  color: var(--c-mid);
+}
+.dt-field.warn b {
+  color: var(--c-warn-46-ink);
+}
+button.dt-field:hover small {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dt-why {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--c-ink-66);
+}
+/* a possible clash is one line that opens the other decision */
+.dt-clash {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--c-ink-8);
+  font-size: 13px;
+  line-height: 18px;
+}
+.dt-clash b {
+  flex: none;
+  font-weight: 700;
+  color: var(--c-warn-46-ink);
+}
+.dt-clash span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--c-ink-88);
+}
+.dt-clash:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* a commitment gets the striped ticket from the "Commitments" card */
+.dt-pass.promise {
+  padding: 6px;
+  background: linear-gradient(45deg, var(--c-dark) 0 10%, var(--c-mid) 10% 20%, var(--c-accent) 20% 30%, var(--c-light) 30% 40%, var(--c-soft) 40% 50%, var(--c-dark) 50% 60%, var(--c-mid) 60% 70%, var(--c-accent) 70% 80%, var(--c-light) 80% 90%, var(--c-soft) 90% 100%)
+    0 0 / 120px 120px;
+}
+.dt-pass.promise .dt-pass-in {
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.dt-pass.promise .dt-pass-head {
+  height: 28px;
+  padding: 0 14px;
+}
+.dt-pass.promise .dt-pass-top {
+  padding: 10px 14px 0;
+}
+.dt-pass.promise .dt-rule {
+  margin: 9px 14px 8px;
+  border-top: 2px dashed var(--c-dark-16);
+}
+.dt-pass.promise .dt-pass-bottom {
+  padding: 0 14px 10px;
+}
+
+/* ---------- the messages, the way Slack shows them ---------- */
+.dt-said {
+  margin-top: 12px;
+  padding-bottom: 12px;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--c-ink) 14%, transparent);
+  scroll-margin-top: 12px;
+}
+.dt-said-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--c-ink-8);
+  border-radius: 18px 18px 0 0;
+}
+.dt-said-head h3 {
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 750;
+}
+.dt-people {
+  display: flex;
+  align-items: center;
+}
+.dt-msg-count {
+  font: 600 11px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--c-ink-60);
+  white-space: nowrap;
+}
+
+/* avatars: initials on a rounded square, a colour from the name */
+.dt-av {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+.dt-people .dt-av {
+  width: 26px;
+  height: 26px;
+  margin-left: -5px;
+  border: 2px solid #ffffff;
+  font-size: 9.5px;
+}
+.dt-people .dt-av:first-child {
+  margin-left: 0;
+}
+.dt-av.c0 {
+  background: var(--c-cal-2);
+  color: #ffffff;
+}
+.dt-av.c1 {
+  background: var(--c-accent);
+  color: var(--c-ink);
+}
+.dt-av.c2 {
+  background: var(--c-light);
+  color: var(--c-ink);
+}
+.dt-av.c3 {
+  background: var(--c-cal-1);
+  color: #ffffff;
+}
+.dt-av.c4 {
+  background: var(--c-soft);
+  color: var(--c-ink);
+}
+.dt-av.c5 {
+  background: var(--c-ink-60);
+  color: #ffffff;
+}
+.dt-av.app {
+  background: var(--c-ink);
+  color: #ffffff;
+}
+.dt-av.gone,
+.dt-av.rest {
+  background: var(--c-ink-8);
+  color: var(--c-ink-78);
+}
+
+/* what changed sits in the messages, at the moment it happened */
+.dt-change {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  margin-top: 10px;
+  padding: 10px 20px;
+  background: var(--c-dark-4);
+  transition: background 0.4s;
+}
+.dt-change.flash {
+  background: var(--c-warn-52);
+}
+.dt-change > .dt-av {
+  background: var(--c-warn);
+  color: var(--c-ink);
+}
+.dt-change b {
+  display: block;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 20px;
+  color: var(--c-warn-32-ink);
+}
+.dt-change .dt-text {
+  margin-top: 0;
+  font-size: 14px;
+}
+
+.dt-day {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+.dt-day::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  border-top: 1px solid var(--c-ink-8);
+}
+.dt-day span {
+  position: relative;
+  height: 26px;
+  padding: 0 12px;
+  border: 1px solid var(--c-ink-10);
+  border-radius: 13px;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 24px;
+}
+.dt-msg {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 12px;
+  margin-top: 8px;
+  padding: 4px 20px;
+  transition: background 0.4s;
+}
+.dt-msg:hover {
+  background: #f6f9fb;
+}
+.dt-msg.flash {
+  background: var(--c-warn-42);
+}
+.dt-msg > .dt-av {
+  margin-top: 2px;
+}
+/* the next lines from the same person drop the avatar; the time shows on hover */
+.dt-msg.follow {
+  margin-top: 0;
+  padding-top: 0;
+}
+.dt-msg.follow > time {
+  visibility: hidden;
+  justify-self: center;
+  font: 500 10px/22px var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--c-ink-60);
+}
+.dt-msg.follow:hover > time {
+  visibility: visible;
+}
+.dt-msg.follow .dt-text {
+  margin-top: 0;
+}
+.dt-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 8px;
+  min-height: 20px;
+}
+.dt-who b {
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 20px;
+}
+.dt-who time,
+.dt-who .in {
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--c-ink-60);
+}
+.dt-who .in {
+  overflow-wrap: anywhere;
+}
+.dt-tag {
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font: 700 10px/18px var(--font-geist-mono), monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.dt-tag.proof {
+  background: var(--c-dark-8);
+  color: var(--c-dark-92);
+}
+.dt-tag.back,
+.dt-tag.against {
+  background: var(--c-warn-52);
+  color: var(--c-warn-32-ink);
+}
+.dt-tag.app {
+  background: var(--c-dark-6);
+  color: var(--c-ink-66);
+}
+.dt-text {
+  margin-top: 2px;
+  font-size: 14.5px;
+  line-height: 1.52;
+  letter-spacing: 0;
+  color: var(--c-ink-88);
+  overflow-wrap: anywhere;
+}
+.dt-text > * + * {
+  margin-top: 8px;
+}
+.dt-text h4 {
+  margin-top: 12px;
+  font-size: 13.5px;
+  font-weight: 750;
+  color: var(--c-ink);
+}
+.dt-text strong {
+  font-weight: 700;
+  color: var(--c-ink);
+}
+.dt-text ul,
+.dt-text ol {
+  padding-left: 18px;
+}
+.dt-text ul {
+  list-style: disc;
+}
+.dt-text ol {
+  list-style: decimal;
+}
+.dt-text li + li {
+  margin-top: 2px;
+}
+.dt-text li::marker {
+  color: var(--c-ink-60);
+}
+.dt-text code {
+  padding: 1px 5px;
+  border: 1px solid var(--c-dark-10);
+  border-radius: 4px;
+  background: #f5f8fa;
+  font: 500 0.84em var(--font-geist-mono), monospace;
+  color: var(--c-dark);
+}
+.dt-text pre {
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--c-dark-10);
+  border-radius: 8px;
+  background: #f5f8fa;
+  font: 450 12px/1.55 var(--font-geist-mono), monospace;
+  overflow-wrap: normal;
+}
+.dt-text a {
+  color: var(--c-mid);
+  text-decoration: none;
+}
+.dt-text a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dt-mention {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--c-paper);
+  color: var(--c-dark-92);
+  font-weight: 550;
+}
+.dt-text.clamp {
+  max-height: 132px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.dt-expand {
+  display: block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--c-mid);
+}
+.dt-expand:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dt-cut {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--c-ink-60);
+}
+
+/* attachments: a pull request or issue as it was written, or a run of events */
+.dt-att {
+  margin-top: 8px;
+  overflow: hidden;
+  border: 1px solid var(--c-ink-10);
+  border-radius: 10px;
+  background: #ffffff;
+}
+.dt-att.write-up {
+  padding: 12px 14px;
+}
+.dt-att-title {
+  margin-top: 5px;
+  font-size: 14.5px;
+  font-weight: 750;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.dt-att .dt-text {
+  margin-top: 6px;
+  font-size: 14px;
+}
+.dt-ev {
+  display: grid;
+  grid-template-columns: minmax(44px, max-content) minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.dt-ev + .dt-ev {
+  border-top: 1px solid var(--c-ink-6);
+}
+.dt-ev b {
+  font: 600 11px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--c-mid);
+}
+.dt-ev span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13.5px;
+  color: var(--c-ink-88);
+}
+.dt-ev small {
+  font: 500 10.5px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--c-ink-60);
+  white-space: nowrap;
+  text-align: right;
+}
+a.dt-ev:hover {
+  background: #f6f9fb;
+}
+
+/* ---------- the channels, the poster's numbers and the share image ---------- */
+.dt-panel {
+  margin-bottom: 20px;
+  padding: 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--c-ink);
+  box-shadow: 0 14px 32px color-mix(in srgb, var(--c-ink) 14%, transparent);
+}
+.dt-panel h2 {
+  font: 900 22px/1.15 var(--font-archivo), var(--font-geist), sans-serif;
+  font-stretch: 106%;
+  letter-spacing: -0.03em;
+}
+.dt-panel header p {
+  margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--c-ink-66);
+}
+.dt-panel h3 {
+  margin: 18px 0 6px;
+  font: 600 10.5px/1.2 var(--font-geist-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-ink-60);
+}
+.dt-panel ul {
+  list-style: none;
+}
+.dt-line,
+.dt-go {
+  width: 100%;
+  border-top: 1px solid var(--c-ink-8);
+}
+.dt-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.dt-line small {
+  font: 500 11.5px/1 var(--font-geist-mono), monospace;
+  letter-spacing: 0;
+  color: var(--c-ink-60);
+  white-space: nowrap;
+}
+.dt-none {
+  padding: 8px 0;
+  font-size: 13px;
+  color: var(--c-ink-60);
+}
+/* the label sits above its number, so a long one ("October", "160 made…") has room */
+.dt-go {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label go" "value go";
+  align-items: center;
+  gap: 4px 16px;
+  padding: 11px 0;
+}
+.dt-go b {
+  grid-area: value;
+  font: 900 22px/1.15 var(--font-archivo), var(--font-geist), sans-serif;
+  font-stretch: 106%;
+  letter-spacing: -0.02em;
+}
+.dt-go span {
+  grid-area: label;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--c-ink-60);
+}
+.dt-go em {
+  grid-area: go;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 650;
+  color: var(--c-mid);
+}
+.dt-go:hover em {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* ---------- share: the poster beside every card ---------- */
+.dt-share {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 16px;
+  padding-bottom: 20px;
+}
+.dt-share .dt-panel {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+}
+.dt-share canvas {
+  display: block;
+  width: 100%;
+  max-width: min(100%, 34vh);
+  height: auto;
+  margin: 16px auto 0;
+  border-radius: 12px;
+}
+.dt-share .colour-dots {
+  margin-top: 14px;
+}
+/* Both panels end in their button row, so the two rows sit on the same line. */
+.dt-share .dt-actions {
+  margin-top: auto;
+  padding-top: 14px;
+}
+/* Room for one status line under both button rows, kept even when empty,
+   so a message never moves the buttons out of line. */
+.dt-share .dt-status {
+  margin-top: 8px;
+  min-height: 1.45em;
+}
+/* the two formats, as two tiles with a small frame of their shape */
+.sh-formats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-width: 0;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+.sh-formats legend,
+.sh-what dt {
+  margin-bottom: 8px;
+  padding: 0;
+  font: 600 10.5px/1.2 var(--font-geist-mono), monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-ink-60);
+}
+.sh-format {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 2px solid var(--c-ink-8);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.sh-format:has(input:checked) {
+  border-color: var(--c-ink);
+  background: var(--c-paper);
+}
+.sh-format:has(input:focus-visible) {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 2px;
+}
+.sh-formats:disabled .sh-format {
+  opacity: 0.5;
+  cursor: default;
+}
+.sh-format input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.sh-format i {
+  grid-row: 1 / 4;
+  justify-self: center;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+.sh-format.desk i {
+  width: 40px;
+  height: 25px;
+}
+.sh-format.phone i {
+  width: 19px;
+  height: 40px;
+}
+.sh-format b {
+  font-size: 15px;
+  font-weight: 700;
+}
+.sh-format span {
+  font-size: 12.5px;
+  color: var(--c-ink-60);
+}
+.sh-format small {
+  margin-top: 3px;
+  font: 600 10.5px/1 var(--font-geist-mono), monospace;
+  color: var(--c-ink-60);
+}
+/* what the card images show, and what they hide */
+.sh-what {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+.sh-what div {
+  padding-top: 12px;
+  border-top: 1px solid var(--c-ink-8);
+}
+.sh-what dt {
+  margin-bottom: 4px;
+}
+.sh-what dd {
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+/* the button fills up as the cards are made */
+.dt-btn.sh-go {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.dt-btn.sh-go:disabled {
+  opacity: 1;
+  background: linear-gradient(90deg, var(--c-mid) var(--p, 0%), color-mix(in srgb, var(--c-ink) 55%, #ffffff) var(--p, 0%));
+}
+.dt-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dt-btn {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 18px;
+  background: var(--c-paper);
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.dt-btn.primary {
+  background: var(--c-ink);
+  color: #ffffff;
+}
+.dt-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dt-status {
+  min-height: 18px;
+  margin-top: 10px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--c-dark-92);
+}
+.dt-status.error {
+  color: var(--c-warn-46-ink);
+}
+
+/* smaller windows: less air around the box, no repo column */
+@media (max-height: 720px) {
+  .dt {
+    padding: 16px;
+  }
+}
+@media (max-width: 940px) {
+  .dt {
+    padding: 16px;
+  }
+  .dt-cols {
+    grid-template-columns: 252px minmax(0, 1fr);
+    column-gap: 16px;
+  }
+  .dt-h {
+    font-size: 18px;
+  }
+  .dt-h.long {
+    font-size: 16px;
+  }
+  .dt-val {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .dt-val b {
+    font-size: 16px;
+  }
+  .dt-pass-head .no,
+  .dt-pass-head .scope {
+    display: none;
+  }
+  .dt-ev {
+    grid-template-columns: minmax(44px, max-content) minmax(0, 1fr);
+  }
+  .dt-ev small {
+    display: none;
+  }
+}
+/* a phone has no room for a box: full screen, one column at a time */
+@media (max-width: 700px) {
+  .dt {
+    padding: 0;
+  }
+  .dt-frame,
+  .dt-single .dt-frame,
+  .dt-wide .dt-frame {
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    gap: 14px;
+    padding: 14px 14px 0;
+    border-radius: 0;
+  }
+  .dt-cols,
+  .dt-single .dt-cols,
+  .dt-wide .dt-cols {
+    grid-template-columns: minmax(0, 1fr);
+    flex: 1;
+  }
+  .dt-split:not(.reading) .dt-read {
+    display: none;
+  }
+  .dt-split.reading .dt-rail {
+    display: none;
+  }
+  .dt-split.reading .dt-pill.dt-back {
+    display: inline-flex;
+  }
+  .dt-split.reading .dt-kick span,
+  .dt-split.reading .dt-kick b::after {
+    display: none;
+  }
+  .dt-split:not(.reading) .dt-step {
+    display: none;
+  }
+  .dt-go {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "value" "go";
+  }
+  .dt-share {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dt-share canvas {
+    max-width: min(100%, 260px);
+  }
+  /* two narrow tiles: the frame sits above the words */
+  .sh-format {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+    padding: 12px;
+  }
+  .sh-format i {
+    grid-row: auto;
+    justify-self: start;
+    margin-bottom: 8px;
+  }
+  .sh-format.desk i {
+    margin-top: 7px;
+    margin-bottom: 15px;
+  }
+}
+
+@keyframes dt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt[open] {
+    animation: none;
+  }
+  .dt * {
+    transition: none !important;
+  }
+}

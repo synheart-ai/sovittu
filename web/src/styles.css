@@ -1,0 +1,43 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* The one font, for every colour set. Bundled, never loaded from the internet. Latin subset only, to keep the offline report small. */
+@font-face {
+  font-family: "Stack Sans Headline";
+  font-weight: 200 700;
+  font-display: swap;
+  src: url("@fontsource-variable/stack-sans-headline/files/stack-sans-headline-latin-wght-normal.woff2") format("woff2-variations");
+}
+
+/* The three roles (text, labels, headlines) keep their names but all use Stack Sans. */
+:root {
+  --font-geist: "Stack Sans Headline";
+  --font-geist-mono: "Stack Sans Headline";
+  --font-archivo: "Stack Sans Headline";
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-ink: var(--c-ink);
+  --color-navy: var(--c-night);
+  --color-blue: var(--c-mid);
+  --color-electric: var(--c-accent);
+  --color-aqua: var(--c-light);
+  --color-sky: var(--c-soft);
+  --color-deep: var(--c-dark);
+  --color-ice: var(--c-paper);
+  --color-amber: var(--c-warn);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--c-ink);
+  color: #ffffff;
+  font-family: var(--font-geist), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}

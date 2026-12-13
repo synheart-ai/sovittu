@@ -1,0 +1,34 @@
+/* Each dot carries its own data-colour, so it shows that set's two colours whatever the page is using. */
+.colour-dots {
+  text-align: center;
+}
+.colour-dots [role="radiogroup"] {
+  display: flex;
+  justify-content: center;
+  gap: min(12px, 2.6vw);
+}
+.colour-dots input {
+  appearance: none;
+  /* Never squeezed into ovals on a narrow phone: the gap gives way first. */
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--c-dot-a) 50%, var(--c-dot-b) 50%);
+  cursor: pointer;
+}
+.colour-dots input:checked {
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 4px var(--c-ink);
+}
+.colour-dots input:focus-visible {
+  outline: 2px solid var(--c-ink);
+  outline-offset: 5px;
+}
+.colour-dots p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
