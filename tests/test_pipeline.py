@@ -109,7 +109,7 @@ class FakeModel:
             if h:
                 conv = int(h[1])
                 continue
-            m = re.match(r"\[ts ([\d.]+)\] (P-[0-9a-f?]+|bot:\S+|unknown)[^:]*: (.*)", line)
+            m = re.match(r"\[(m\d+)\] (P-[0-9a-f?]+|bot:\S+|unknown)[^:]*: (.*)", line)
             if not m:
                 continue
             for cue, c in SCRIPT.items():
@@ -945,3 +945,51 @@ def test_shared_message_fallback_never_beats_an_exact_home_or_takes_a_weak_match
     r = results.load_review(cache)
     assert r["status"] == {"D-new": "confirmed"}  # D-zzz's exact home wins over D-aaa's one shared message
     assert set(r["orphaned"]) == {"D-aaa", "D-weak"}  # 1 of 3 and 1 of 5 shared: no majority, set aside
+
+
+def test_messages_are_cited_by_short_ids():
+    from sovittu.pipeline import extract
+
+    row = {
+        "id": "C1:1.0",
+        "channel": "eng",
+        "thread": True,
+        "start": "2026-03-04T10:00:00+00:00",
+        "end": "2026-03-04T10:06:00+00:00",
+        "messages": [
+            {
+                "ts": "1772618400.000000",
+                "who": "P-aa",
+                "reply": False,
+                "text": "we decided to use Postgres",
+                "reactions": {},
+            },
+            {"ts": "1772618760.000000", "who": "P-bb", "reply": True, "text": "ok", "reactions": {}},
+        ],
+    }
+    text = extract.render(row)
+    assert "[m1] P-aa: we decided" in text and "[m2] P-bb (reply): ok" in text
+    assert "1772618400" not in text  # long ts values are hard for small models to copy
+    assert "decision-like phrases or approval reactions: m1" in text
+    assert extract.message_ts(row, "m2") == "1772618760.000000"
+    assert extract.message_ts(row, " [M1] ") == "1772618400.000000"
+    assert extract.message_ts(row, "1772618760.000000") == "1772618760.000000"  # a ts still works
+    assert extract.message_ts(row, "m3") is None and extract.message_ts(row, "m0") is None
+    assert extract.message_ts(row, "999.0") is None
+    kept, dropped = extract.clean(
+        row,
+        [
+            {"type": "decision", "subject": "db", "statement": "Use Postgres", "sources": ["m1", "m9"]},
+            {"type": "decision", "subject": "x", "statement": "y", "sources": ["m7"]},
+        ],
+    )
+    assert [c["sources"] for c in kept] == [["1772618400.000000"]] and dropped == 1
+
+
+def test_local_models_read_fewer_conversations_a_call():
+    from sovittu.pipeline import extract
+
+    assert extract.batch_limits("local:qwen3:8b") == (extract.LOCAL_BATCH_CHARS, extract.LOCAL_BATCH_UNITS)
+    assert extract.batch_limits("anthropic:claude-opus-5-5") == (extract.BATCH_CHARS, extract.BATCH_UNITS)
+    todo = [({}, None, "x" * 100)] * 12
+    assert [len(b) for b in extract.batches(todo, *extract.batch_limits("local:m"))] == [5, 5, 2]

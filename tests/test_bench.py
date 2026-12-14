@@ -14,7 +14,7 @@ from sovittu.pipeline import model as model_mod
 from sovittu.pipeline.prepare import prepare, select_channels
 
 _CONV = re.compile(r"^### Conversation (\d+)\n", re.M)
-_TS = re.compile(r"\b\d{10}\.\d{6}\b")
+_WHERE = re.compile(r"^Channel: #(\S+).*\nFrom (\S+) ", re.M)
 
 
 @pytest.fixture
@@ -66,15 +66,25 @@ class FakeModel:
     def __init__(self, key, pick):
         self.key, self.pick = key, pick
         self.usage = model_mod.Usage()
+        # Each conversation's messages in order, found by its channel and start time,
+        # which is how the prompt shows it (messages appear as m1, m2, ...).
+        by_conv = {}
+        for ts, conv in key.conversation_of.items():
+            by_conv.setdefault(conv, []).append(ts)
+        self.order = {}
+        for conv_id, channel, start, *_ in scenario.CONVERSATIONS:
+            self.order[(channel, start.replace(" ", "T"))] = sorted(by_conv[conv_id], key=float)
 
     def complete_json(self, system, user, schema, max_tokens=8000):
         self.usage.calls += 1
         out = []
         parts = _CONV.split(user)[1:]
         for number, body in zip(parts[::2], parts[1::2], strict=True):
-            stamps = set(_TS.findall(body))
-            for c in self.pick(self.key, stamps):
-                out.append({**c, "conversation": int(number)})
+            where = _WHERE.search(body)
+            order = self.order[(where[1], where[2])]
+            ids = {ts: f"m{k}" for k, ts in enumerate(order, 1)}
+            for c in self.pick(self.key, set(order)):
+                out.append({**c, "sources": [ids[ts] for ts in c["sources"]], "conversation": int(number)})
         return {"candidates": out}
 
 
@@ -163,3 +173,12 @@ def test_an_accepted_alternative_type_counts(tmp_path):
     item = next(i for i in key.items if len(i.accepted) > 1 and i.required)
     s = score(key, [_cand(item.accepted[1], item.sources)])
     assert s.tp == 1 and s.fp == 0
+
+
+def test_lenient_score_forgives_a_wrong_message_in_the_right_conversation(tmp_path):
+    key = scenario.build(tmp_path / "e.zip")
+    item = next(i for i in key.items if i.id == "general-allhands#0")
+    thanks = {ts for ts, conv in key.conversation_of.items() if conv == "general-allhands"} - item.sources
+    s = score(key, [_cand("decision", thanks)])  # cites "Thank you!" instead of the announcement
+    assert (s.tp, s.fp, s.rescued) == (0, 1, 1)
+    assert s.lenient_recall > s.recall and s.lenient_precision == 1.0
