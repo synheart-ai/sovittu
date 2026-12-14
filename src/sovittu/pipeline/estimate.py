@@ -5,7 +5,7 @@ which conversations are sent, the same batches, the characters in each call), so
 their call counts are exact and their size is only a tokenizer away. What shipped
 is counted from the merged pull requests the same way. Grouping, labelling and
 evidence checks depend on what extraction finds, so they are scaled from a
-previous run in the cache when there is one, else from rates measured on a real run.
+previous run in the cache when there is one, else from the default rates below.
 """
 
 from __future__ import annotations
@@ -24,17 +24,19 @@ from sovittu.pipeline import shipped as shipped_mod
 from sovittu.pipeline import topics as topics_mod
 from sovittu.pipeline.prepare import CHARS_PER_TOKEN_RANGE
 
-# Rates from one real run over 16,747 conversations (12,593 sent for the full read):
-# 567 items labelled, 3,537 evidence candidates, 98 borderline pairs asked, 79 calls
-# to join shipped features (against 181 calls to read the pull requests).
+# Default rates, per conversation sent for the full read, until the cache holds a
+# previous run: items labelled, evidence candidates, borderline pairs asked, and
+# revisions matched to an earlier decision; then calls to join shipped features per
+# call reading pull requests.
+# Measured on a large, GitHub-heavy workspace; they only set a starting point.
 LABELLED_PER_UNIT = 0.034
 EVIDENCE_PER_UNIT = 0.21
 PAIRS_PER_UNIT = 0.006
 LINKS_PER_UNIT = 0.003
 JOIN_CALLS_PER_SHIPPED_CALL = 0.44
-# Characters a call carries beyond its instructions and schema, from the same run.
+# Characters each item adds to a call, beyond its instructions and schema.
 LABEL_CHARS, EVIDENCE_CHARS, PAIR_CHARS, LINK_CHARS = 240, 325, 560, 2450
-JOIN_CALL_CHARS = 9_000  # one join call: about 1,500 features over its 79 calls, each pass listing them all
+JOIN_CALL_CHARS = 9_000  # one join call, which lists every feature found so far
 LABEL_ITEMS_PER_CALL = cls_mod.BATCH
 EVIDENCE_ITEMS_PER_CALL = 35  # batches stop at BATCH_ITEMS, but whole decisions travel together
 MIN_CACHED_TOKENS = 1024  # shorter instructions aren't cached by the provider

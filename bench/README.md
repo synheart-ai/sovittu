@@ -10,9 +10,9 @@ Claude needs `ANTHROPIC_API_KEY`. A local model needs a server such as [Ollama](
 
 ## Results
 
-December 2026, 3 runs each, mean F1 (precision and recall in brackets). Local models ran on Ollama 0.40 with `OLLAMA_CONTEXT_LENGTH=32768`, at Ollama's default 4-bit quantization, on an NVIDIA H100.
+Mean of 3 runs. Local models run on Ollama with `OLLAMA_CONTEXT_LENGTH=32768`, at its default 4-bit quantization. Times are for one run of the benchmark: Claude through the API, local models on an NVIDIA H100. A laptop is several times slower.
 
-| Model | F1 | Reopenings seen | Hard negatives reported | Time a run |
+| Model | F1 (precision / recall) | Reopenings seen | Hard negatives reported | Time a run |
 |---|---|---|---|---|
 | Claude Opus 5.5 | 100% (100 / 100) | 5–6 of 6 | 0 of 11 | 32 s |
 | Claude Haiku 5.5 | 97.5% (100 / 95) | 5 of 6 | 0 of 11 | 25 s |
@@ -20,28 +20,27 @@ December 2026, 3 runs each, mean F1 (precision and recall in brackets). Local mo
 | qwen3:8b | 94.9% (92 / 98) | 2 of 6 | 3 of 11 | 79 s |
 | qwen3:14b | 92.7% (95 / 91) | 0 of 6 | 2 of 11 | 53 s |
 
-What the local models get wrong:
-- **Reopenings.** "Are we still sure about Postgres?" is found, but as a new decision, not as one questioning an earlier choice.
-- **Small talk.** They report "Team lunch on Friday: we're going with tacos", "the coffee machine is haunted" and a hypothetical as decisions.
+Every model gets commitments and their due dates right. Where local models fall short:
 
-Commitments and their due dates are right for every model.
+- **Reopenings.** They find "Are we still sure about Postgres?", but as a new decision, not as one that questions an earlier choice.
+- **Small talk.** They sometimes report "Team lunch on Friday: we're going with tacos", "the coffee machine is haunted" or a hypothetical as a decision.
 
-Two changes to how Sovittu talks to a model made local models usable. Both are in `src/sovittu/pipeline/extract.py`:
+The benchmark is near its ceiling for Claude, so it can't rank Claude models. It is meant for comparing local models, and settings for them.
 
-| | qwen3:8b F1 | qwen3:14b F1 | qwen3:32b F1 |
-|---|---|---|---|
-| Before: messages cited by Slack ts, 25 conversations a call | 69.5% | 75.0% | 91.6% |
-| Messages cited as `m1`, `m2`, … | 85.9% | 89.7% | |
-| And 5 conversations a call for local models | 94.9% | 92.7% | 98.1% |
+### Why local models get a different prompt
 
-- **Short message IDs.** Small models often cited the wrong message when copying a ts like `1772452800.000123`: a right finding, attached to "Thank you!" instead of the announcement.
-- **Fewer conversations a call.** In a call of 25, qwen3:8b found two thirds of what was in the first half and half of what was in the second.
+Two settings in `src/sovittu/pipeline/extract.py` exist for smaller models. Each was measured here, without and then with it:
 
-Claude was unchanged by both, or better.
+| Setting | qwen3:8b | qwen3:14b |
+|---|---|---|
+| Messages cited by their Slack ts, 25 conversations a call | 69.5% | 75.0% |
+| Messages cited as `m1`, `m2`, …, 25 conversations a call | 85.9% | 89.7% |
+| `m1`, `m2`, …, and 5 conversations a call (what Sovittu does) | 94.9% | 92.7% |
 
-The 8b and 14b "before" rows ran on an Apple M2 Max; every other row ran on the H100. On the M2 Max, a qwen3:8b run took about 5 minutes and qwen3:14b about 8, before the smaller batches. Smaller batches take more calls: expect about 1.6x longer.
+- **Short message IDs**, for every model. A small model copying back a ts like `1772452800.000123` often cites the wrong message: a right finding, attached to "Thank you!" instead of the announcement. The scorer's lenient match, which forgives the citation, shows the gap.
+- **Five conversations a call**, for local models only. In a call of 25, qwen3:8b finds much less in the second half than in the first. More, smaller calls take about 1.6 times as long.
 
-At 38 conversations the benchmark is near its ceiling for Claude, so it can't tell Claude models apart. It can tell local models apart, which is what it's for.
+Claude scores the same or better with short IDs, and keeps 25 conversations a call.
 
 ## The workspace
 

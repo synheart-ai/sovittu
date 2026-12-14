@@ -130,8 +130,8 @@ Write in the language of the conversation."""
 # Work records (a pull request's or issue's description, its review and merge, with no
 # discussion) are most of the text on a GitHub-heavy run and rarely hold a decision.
 # A small model first picks the ones that might; only those get the full read. It is
-# told to keep anything in doubt: on a real run it kept 56 of 60 records that held
-# something and dropped about 6 in 10 of the rest.
+# told to keep anything in doubt, so it keeps nearly every record that holds something
+# and drops most of the rest.
 TRIAGE_SYSTEM = """You sort a team's pull requests and issues before a careful reader looks at them.
 
 You get numbered conversations. List the numbers of every conversation that might
@@ -641,7 +641,7 @@ class Plan:
     triage_system_chars: int = 0
 
 
-DEFAULT_KEPT_SHARE = 0.47  # the share of work records the sorter passed on in a real run (3,393 of 7,225)
+DEFAULT_KEPT_SHARE = 0.47  # share of work records the sorter passes on, until this cache has MIN_SORTED answers
 MIN_SORTED = 50  # sorter answers needed before their kept share is trusted over the default
 
 
@@ -674,9 +674,9 @@ def plan(
             held += 1
     p.unsorted = len(unsorted)
     p.kept_share = passed / (passed + held) if passed + held >= MIN_SORTED else DEFAULT_KEPT_SHARE
-    # The share that goes on, assumed to be the longest records: the sorter passes on
-    # the ones with substance, and on a real run the 47% it kept held 72% of the text
-    # (spreading the share evenly undercounted calls by 13%; longest-first overcounts by 4%).
+    # The share that goes on is assumed to be the longest records: the sorter passes on
+    # the ones with substance, which are longer than most. This overcounts calls a
+    # little; spreading the share evenly would undercount them more.
     keep_n = round(len(unsorted) * p.kept_share)
     sent += sorted(unsorted, key=lambda item: (-item[1], item[0]))[:keep_n]
     sent.sort()
