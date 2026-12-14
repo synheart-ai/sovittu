@@ -1153,3 +1153,50 @@ def test_a_choice_on_a_later_item_does_not_move_onto_the_decision_it_joins(tmp_p
     )
     r = results.load_review(cache)
     assert r["status"] == {} and set(r["orphaned"]) == {"D-b"} and n == 1
+
+
+def test_a_choice_follows_its_messages_into_a_regrouped_item_but_not_a_revisited_one(tmp_path):
+    import json as _j
+
+    from sovittu.analysis import results
+    from sovittu.pipeline.group import Cluster
+
+    def cand(cid, srcs):
+        return {"id": cid, "subject": "s", "type": "decision", "unit": "C1:100", "sources": srcs}
+
+    def run(old_clusters, old_cands, status, new_clusters, new_cands):
+        cache = tmp_path / str(len(list(tmp_path.iterdir())))
+        cache.mkdir()
+        (cache / "units.jsonl").write_text("{}\n")
+        (cache / "results.json").write_text(
+            _j.dumps({"settings": {}, "candidates": old_cands, "clusters": old_clusters})
+        )
+        results.save_review(cache, {"status": status, "settled": {}, "ops": []})
+        results.save_results(
+            cache,
+            candidates=new_cands,
+            settings={},
+            clusters=[Cluster(id=k, type="decision", candidates=v) for k, v in new_clusters],
+        )
+        return results.load_review(cache)
+
+    x = [cand("C1:2#a", ["2.0"]), cand("C1:3#b", ["3.0"]), cand("C1:4#c", ["4.0"])]
+    y = cand("C1:1#d", ["1.0"])
+    # A re-run joins confirmed X (3 mentions) with unreviewed Y, earlier, under Y's ID:
+    # most of the item is X's, so X's choice follows it.
+    r = run(
+        [
+            {"id": "D-x", "members": [c["id"] for c in x], "conflicts": []},
+            {"id": "D-y", "members": [y["id"]], "conflicts": []},
+        ],
+        [*x, y],
+        {"D-x": "confirmed"},
+        [("D-y", [y, *x])],
+        [y, *x],
+    )
+    assert r["status"] == {"D-y": "confirmed"} and not r["orphaned"]
+    # Last run had only the later B, rejected; this run finds the earlier A it revisits
+    # and joins them under A's ID: B's "rejected" doesn't reject A.
+    a, b = cand("C1:1#a", ["1.0"]), cand("C1:5#b", ["5.0"])
+    r = run([{"id": "D-b", "members": [b["id"]], "conflicts": []}], [b], {"D-b": "rejected"}, [("D-a", [a, b])], [a, b])
+    assert r["status"] == {} and set(r["orphaned"]) == {"D-b"}

@@ -69,8 +69,9 @@ def _carry_review(cache: Path, data: dict) -> int:
     that cluster (after your merges and splits) is found again; otherwise it moves to
     the new cluster holding most of its mentions (by `anchor`), or failing that to the one
     sharing most of its source messages (a re-run may word or group a mention differently),
-    when that cluster has no choice of its own and wasn't an item of its own last run, and
-    the merges and splits naming it move along. A choice that
+    when that cluster has no choice of its own and is about the choice's mentions (its
+    first mention, or most of its source messages, are the choice's own), and the merges
+    and splits naming it move along. A choice that
     matches nothing is set aside in `orphaned`, counted nowhere, and comes back if a
     later run finds its mentions again. Returns how many are set aside."""
     review = load_review(cache)
@@ -89,11 +90,13 @@ def _carry_review(cache: Path, data: dict) -> int:
         for cid, anc in _anchors(old, ops).items():
             if cid in review["status"] or cid in review["settled"]:
                 anchors[cid] = anc
-    # Items that stood on their own last run: a choice made on another item doesn't move
-    # onto one of them (a later "new decision" joined to the decision it revisits must
-    # not hand that decision its "rejected").
-    before = set(_anchors(old, ops)) if old is not None else set()
     new = _anchors(data, ops)
+    cands = {c["id"]: c for c in data["candidates"]}
+    first = {  # each item's earliest mention, which its ID comes from
+        cl["id"]: anchor(cands.get(cl["members"][0]) or {"id": cl["members"][0]})
+        for cl in data["clusters"]
+        if cl.get("members")
+    }
     home: dict[str, list[str]] = {}
     for cid, anc in new.items():
         for a in anc:
@@ -124,8 +127,16 @@ def _carry_review(cache: Path, data: dict) -> int:
     def place(cid: str, choice: dict, target: str | None) -> bool:
         if target is None or any(target in review[k] for k in ("status", "settled")):
             return False
-        if target != cid and target in before:
-            return False
+        if target != cid:
+            # Only onto an item this choice is about: one whose first mention is among
+            # its own, or most of whose source messages are its own. A later "new
+            # decision" joined to the decision it revisits must not hand that decision
+            # its "rejected".
+            mine = {m for a in anchors.get(cid, []) for m in _messages(a)}
+            theirs = {m for a in new[target] for m in _messages(a)}
+            head = set(_messages(first.get(target, "")))
+            if theirs and not (head and head <= mine) and len(mine & theirs) * 2 <= len(theirs):
+                return False
         for key in ("status", "settled"):
             if choice[key] is not None:
                 review[key][target] = choice[key]
