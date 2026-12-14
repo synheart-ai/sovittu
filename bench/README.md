@@ -10,19 +10,19 @@ Claude needs `ANTHROPIC_API_KEY`. A local model needs a server such as [Ollama](
 
 ## Results
 
-Claude through the API, 6 runs each; local models on Ollama with `OLLAMA_CONTEXT_LENGTH=32768`, at its default 4-bit quantization, on an NVIDIA H100, 9 runs each. A laptop is several times slower. F1, hard negatives and failed calls come from every run; reopenings and time from 3 runs.
+Claude through the API, 6 runs each; local models on Ollama with `OLLAMA_CONTEXT_LENGTH=32768`, at its default 4-bit quantization, on an NVIDIA H100, 9 runs each. A laptop is several times slower. F1, hard negatives and failed calls come from every run; reopenings and time from the runs since grouping last changed, 3 for Claude and 6 for each local model.
 
 | Model | F1 (precision / recall) | Reopenings shown, of 12 | False reopenings | Hard negatives reported, of 11 | Runs with a failed call | Time a run |
 |---|---|---|---|---|---|---|
-| Claude Opus 5.5 | 98.8% (100 / 98) | 8.0 | 0.3 | 0 | 0 of 6 | 40 s |
-| Claude Haiku 5.5 | 97.4% (100 / 95) | 5.3 | 0 | 0 | 0 of 6 | 28 s |
-| qwen3:32b | 95.1% (95 / 95) | 2.0 | 3.0 | 2.1 | 0 of 9 | 153 s |
-| qwen3:14b | 94.1% (96 / 92) | 1.0 | 2.0 | 1.3 | 1 of 9 | 85 s |
-| qwen3:8b | 89.4% (91 / 88) | 3.0 | 2.3 | 3.2 | 5 of 9 | 104 s |
+| Claude Opus 5.5 | 98.8% (100 / 98) | 10.0 | 0.7 | 0 | 0 of 6 | 40 s |
+| Claude Haiku 5.5 | 97.4% (100 / 95) | 9.3 | 0.3 | 0 | 0 of 6 | 27 s |
+| qwen3:32b | 95.1% (95 / 95) | 8.7 | 1.2 | 2.1 | 0 of 9 | 168 s |
+| qwen3:14b | 94.1% (96 / 92) | 8.3 | 1.7 | 1.3 | 1 of 9 | 129 s |
+| qwen3:8b | 89.4% (91 / 88) | 7.2 | 1.2 | 3.2 | 5 of 9 | 149 s |
 
 Every model gets commitments and their due dates right. Where they fall short:
 
-- **Reopenings, for every model.** A doubt reported as a question ("are we still sure about Postgres?") never reopens the decision, and a revisit that extraction calls new joins its decision only when it's worded alike. Claude marks more revisits as revisits, so it loses fewer.
+- **Reopenings, a little, for every model.** Grouping asks the model which earlier decision a later one changes, questions or restates, so a doubt reported as a question ("are we still sure about Postgres?") still reopens its decision. What's left: a revisit that extraction folds into its reply, or worded too differently to be offered. False reopenings are mostly a commitment said again months later, and the reply to a doubt ("keep weekly until the pipeline work is done, then decide").
 - **Failed calls, for smaller local models.** Now and then a local model writes past its output limit, and the conversations in that call fail. `audit` says so, and running it again retries only those. Most of qwen3:8b's lower recall is these.
 - **Small talk, for local models.** They sometimes report "Team lunch on Friday: we're going with tacos" or a hypothetical as a decision.
 

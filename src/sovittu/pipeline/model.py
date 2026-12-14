@@ -268,6 +268,6 @@ MODELS_HELP = f"""Supported models
 
 Local models read fewer conversations per call, so they take longer. On the
 benchmark in bench/, qwen3:32b finds nearly everything Claude does and qwen3:8b
-about nine in ten; both report a little more that isn't a decision, and miss most reopenings; review
-catches false alarms, not what was missed.
+about nine in ten; both report a little more that isn't a decision, and show a few
+fewer reopenings; review catches false alarms, not what was missed.
 """

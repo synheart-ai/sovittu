@@ -736,6 +736,8 @@ def test_the_grouping_budget_is_per_run_and_what_it_leaves_is_said(monkeypatch):
 
         def complete_json(self, system, user, schema, max_tokens=8000):
             self.asked += 1
+            if "refers_to" in schema["properties"]:
+                return {"refers_to": 0, "relation": "changes"}  # which earlier decision: none
             return {"relation": "same"}
 
     def cand(n):
@@ -760,7 +762,8 @@ def test_the_grouping_budget_is_per_run_and_what_it_leaves_is_said(monkeypatch):
     old = {f"fake:asker|old{n}": "different" for n in range(50)}  # earlier runs' answers use no budget
     m = Asker()
     _clusters, gs = group.group([cand(n) for n in range(4)], m, asked=dict(old))
-    assert gs.asks == m.asked == 2 and gs.unchecked == 4  # 6 pairs: 2 asked, 4 left for the next run
+    assert gs.asks == 2 and gs.unchecked == 4  # 6 pairs: 2 asked, 4 left for the next run
+    assert m.asked == gs.asks + gs.link_asks  # revisit questions have their own budget
 
 
 def test_a_cheaper_model_can_find_the_decisions(workspace, tmp_path, monkeypatch, capsys):
@@ -801,19 +804,19 @@ def test_a_revisit_worded_differently_is_joined_to_its_decision():
     class Linker:
         name = "fake:linker"
 
-        def __init__(self, answer=1):
-            self.answer, self.seen = answer, []
+        def __init__(self, answer=1, relation="changes"):
+            self.answer, self.relation, self.seen = answer, relation, []
 
         def complete_json(self, system, user, schema, max_tokens=8000):
             self.seen.append(user)
             if "refers_to" in schema["properties"]:
-                return {"refers_to": self.answer}
+                return {"refers_to": self.answer, "relation": self.relation}
             return {"relation": "different"}
 
-    def cand(n, day, subject, systems, topic, stance):
+    def cand(n, day, subject, systems, topic, stance, type_="decision"):
         return {
             "id": f"C1:{n}#x",
-            "type": "decision",
+            "type": type_,
             "subject": subject,
             "statement": subject,
             "scope": "",
@@ -839,7 +842,7 @@ def test_a_revisit_worded_differently_is_joined_to_its_decision():
     joined = next(c for c in clusters if len(c.candidates) == 2)
     assert [c["id"] for c in joined.candidates] == ["C1:1#x", "C1:2#x"] and joined.reopenings
     assert gs.linked == 1 and gs.link_asks == 1 and len(m.seen) == 1
-    assert "Revisit:" in m.seen[0] and "job processing" in m.seen[0]
+    assert "Decision:" in m.seen[0] and "job processing" in m.seen[0]
     # cached: the next run asks nothing and joins the same way
     again = Linker(answer=0)
     clusters, gs = group.group([dict(c) for c in cands], again, asked=asked)
@@ -850,7 +853,29 @@ def test_a_revisit_worded_differently_is_joined_to_its_decision():
     # an answer out of range is not cached, so it's asked again next time
     bad: dict = {}
     group.group([dict(c) for c in cands], Linker(answer=7), asked=bad)
-    assert not any("link|" in k for k in bad)
+    assert not any("revisit|" in k for k in bad)
+
+    # Extraction calls most revisits new: it can't see earlier batches. One that shares
+    # a subject word or system is asked about, and takes the relation as its stance.
+    made = cand(1, 0, "release cadence", [], "process", "new")
+    for type_, relation, stance, reopened in (
+        ("decision", "changes", "revises", True),
+        ("decision", "restates", "restates", False),  # said again in other words: not a reopening
+        ("question", "questions", "questions", True),  # "are we still sure about weekly releases?"
+        ("question", "restates", "questions", True),  # a question can only question it
+    ):
+        later = cand(2, 40, "weekly release cadence", [], "process", "new", type_)
+        clusters, gs = group.group([dict(made), later], Linker(relation=relation), asked={})
+        (joined,) = clusters
+        assert joined.type == "decision" and later["stance"] == stance and bool(joined.reopenings) is reopened
+    # a new decision that shares only the topic isn't asked about
+    m = Linker()
+    group.group([dict(made), cand(2, 40, "hiring plan", [], "process", "new")], m, asked={})
+    assert m.seen == []
+    # a commitment is never a revisit
+    m = Linker()
+    group.group([dict(made), cand(2, 40, "release cadence doc", [], "process", "new", "commitment")], m, asked={})
+    assert m.seen == []
 
 
 def test_review_choices_follow_shared_source_messages(tmp_path):

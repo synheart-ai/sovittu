@@ -68,7 +68,7 @@ With 48 GB of memory or more, use `qwen3:32b` (about 29 GB in use) instead: it f
 On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds almost everything Claude does, and qwen3:8b about nine in ten. They also differ in four ways:
 - they report a few more things that aren't decisions, which you reject in review;
 - now and then a call fails, more often with qwen3:8b; `audit` says so, and running it again retries only those conversations;
-- they miss most reopenings, the moments a settled decision is questioned or reversed;
+- they show a few fewer reopenings, the moments a settled decision is questioned or reversed: 7 to 9 of 12 on the benchmark, against 10 for Claude Opus;
 - they are slower: several times slower than Claude on a laptop, so start a large run and come back to it.
 
 ---
