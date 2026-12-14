@@ -1072,3 +1072,84 @@ def test_odd_digits_in_a_citation_are_not_a_message():
     row = {"id": "C1:1.0", "messages": [{"ts": "1.0", "text": "x"}, {"ts": "2.0", "text": "y"}]}
     assert extract.message_ts(row, "m²") is None and extract.message_ts(row, "m٢") is None
     assert extract.message_ts(row, "m2") == "2.0"
+
+
+def test_every_question_joined_to_a_decision_doubts_it():
+    """A question group joined to a decision brings all its questions: each doubts the
+    decision. None of them restates or settles it, or says what holds now."""
+    from sovittu.outputs import agent
+    from sovittu.pipeline import group
+
+    class Model:
+        name = "fake:linker"
+
+        def complete_json(self, system, user, schema, max_tokens=8000):
+            if "refers_to" in schema["properties"]:
+                return {"refers_to": 1, "relation": "questions"}
+            return {"relation": "same" if user.count("Question") >= 2 else "different"}
+
+    def cand(n, day, subject, type_):
+        return {
+            "id": f"C1:{n}#x",
+            "type": type_,
+            "subject": subject,
+            "statement": subject,
+            "scope": "",
+            "systems": [],
+            "stance": "new",
+            "ts": f"{1767225600 + day * 86400}.0",
+            "sources": [str(n)],
+            "unit": "C1:1",
+            "channel": "eng",
+            "made_by": "",
+            "topic": "process",
+        }
+
+    cands = [
+        cand(1, 0, "weekly release cadence", "decision"),
+        cand(2, 20, "weekly release cadence still right", "question"),
+        cand(3, 25, "weekly release cadence still right", "question"),
+    ]
+    clusters, _ = group.group([dict(c) for c in cands], Model(), asked={})
+    joined = next(c for c in clusters if len(c.candidates) > 1)
+    assert joined.type == "decision" and len(joined.candidates) == 3, [len(c.candidates) for c in clusters]
+    assert [c["stance"] for c in joined.candidates[1:]] == ["questions", "questions"]
+    assert [c["id"] for c in joined.reopenings] == ["C1:2#x"] and joined.settlers == []
+    assert not joined.settled_after_last_reopening
+    assert agent._current(type("I", (), {"cluster": joined})())["id"] == "C1:1#x"
+
+
+def test_a_choice_on_a_later_item_does_not_move_onto_the_decision_it_joins(tmp_path):
+    """Linking can join a later "new decision" B to the decision A it revisits. A
+    choice made on B (say "rejected": not a decision) must not land on A, which stood
+    on its own last run: it is set aside instead."""
+    import json as _j
+
+    from sovittu.analysis import results
+    from sovittu.pipeline.group import Cluster
+
+    cache = tmp_path
+    (cache / "units.jsonl").write_text("{}\n")
+
+    def cand(cid, srcs):
+        return {"id": cid, "subject": "s", "type": "decision", "unit": "C1:100", "sources": srcs}
+
+    a, b = cand("C1:1#a", ["1.0"]), cand("C1:5#b", ["5.0"])
+    (cache / "results.json").write_text(
+        _j.dumps(
+            {
+                "settings": {},
+                "candidates": [a, b],
+                "clusters": [
+                    {"id": "D-a", "members": ["C1:1#a"], "conflicts": []},
+                    {"id": "D-b", "members": ["C1:5#b"], "conflicts": []},
+                ],
+            }
+        )
+    )
+    results.save_review(cache, {"status": {"D-b": "rejected"}, "settled": {}, "ops": []})
+    n = results.save_results(
+        cache, candidates=[a, b], settings={}, clusters=[Cluster(id="D-a", type="decision", candidates=[a, b])]
+    )
+    r = results.load_review(cache)
+    assert r["status"] == {} and set(r["orphaned"]) == {"D-b"} and n == 1
