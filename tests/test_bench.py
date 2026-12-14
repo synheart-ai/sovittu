@@ -10,6 +10,7 @@ from bench import run as bench_run
 from bench import scenario
 from bench.score import score
 from sovittu.inputs.export import SlackExport
+from sovittu.pipeline import group as group_mod
 from sovittu.pipeline import model as model_mod
 from sovittu.pipeline.prepare import prepare, select_channels
 
@@ -88,11 +89,11 @@ class FakeModel:
         return {"candidates": out}
 
 
-def _cand(type_, sources, stance="new", **extra):
+def _cand(type_, sources, stance="new", subject="a subject", statement="a statement", **extra):
     return {
         "type": type_,
-        "subject": "a subject",
-        "statement": "a statement",
+        "subject": subject,
+        "statement": statement,
         "scope": "",
         "topic": "process",
         "systems": [],
@@ -107,9 +108,21 @@ def _cand(type_, sources, stance="new", **extra):
     }
 
 
+def _subject(key, item):
+    """One subject per decision and everything that revisits it, so grouping joins them."""
+    return scenario.chain_root(key, item.reopens or item.conversation).replace("-", " ") + f" {item.kind}"
+
+
 def perfect(key, stamps):
     return [
-        _cand(i.kind, i.sources, i.stances[0] if i.stances else "new", due=i.due)
+        _cand(
+            i.kind,
+            i.sources,
+            i.stances[0] if i.stances else "new",
+            subject=_subject(key, i),
+            statement=i.id,
+            due=i.due,
+        )
         for i in key.items
         if i.kind != "none" and i.required and i.sources <= stamps
     ]
@@ -130,8 +143,66 @@ def _run(monkeypatch, tmp_path, pick):
 def test_a_perfect_model_scores_full_marks(monkeypatch, tmp_path):
     s, info = _run(monkeypatch, tmp_path, perfect)
     assert (s.precision, s.recall) == (1.0, 1.0), (s.misses, s.false_positives)
-    assert s.negatives_hit == 0 and s.stance[0] == s.stance[1] and s.reopenings[0] == s.reopenings[1]
+    assert s.negatives_hit == 0 and s.stance[0] == s.stance[1]
+    assert s.reopenings[0] == s.reopenings[1] >= 10 and not s.false_reopenings, s.false_reopenings
     assert info["calls"] >= 1 and info["failed_units"] == 0
+
+
+def _grouped(key, candidates):
+    clusters, _ = group_mod.group([dict(c, id=f"c{n}", ts=min(c["sources"])) for n, c in enumerate(candidates)], None)
+    return score(key, candidates, clusters)
+
+
+def _item(key, item_id):
+    return next(i for i in key.items if i.id == item_id)
+
+
+def test_a_revisit_counts_when_grouped_with_its_decision_whatever_its_stance(tmp_path):
+    key = scenario.build(tmp_path / "e.zip")
+    made, undone = _item(key, "eng-reviews#0"), _item(key, "eng-reviews-undo#0")
+    for stance in ("reverses", "new"):  # grouping counts a later, different "new" decision too
+        s = _grouped(
+            key,
+            [
+                _cand("decision", made.sources, subject="billing approvals", statement="two approvals"),
+                _cand("decision", undone.sources, stance, subject="billing approvals", statement="one approval"),
+            ],
+        )
+        assert s.reopenings[0] == 1 and not s.false_reopenings, stance
+
+
+def test_a_revisit_reported_as_a_question_is_not_a_reopening(tmp_path):
+    key = scenario.build(tmp_path / "e.zip")
+    made, doubt = _item(key, "eng-db#0"), _item(key, "eng-db-doubt#0")
+    s = _grouped(
+        key,
+        [
+            _cand("decision", made.sources, subject="primary database", statement="use Postgres"),
+            _cand("question", doubt.sources, subject="primary database", statement="still sure about Postgres?"),
+        ],
+    )
+    assert s.tp == 2 and s.reopenings[0] == 0  # found, but the report shows no reopening
+
+
+def test_a_reopening_of_the_wrong_decision_is_false(tmp_path):
+    key = scenario.build(tmp_path / "e.zip")
+    made, backups = _item(key, "eng-db#0"), _item(key, "eng-db-backups#0")
+    s = _grouped(
+        key,
+        [
+            _cand("decision", made.sources, subject="postgres", statement="the service uses Postgres"),
+            _cand("decision", backups.sources, subject="postgres", statement="nightly backups, kept 30 days"),
+        ],
+    )
+    assert s.false_reopenings == ["nightly backups, kept 30 days"]
+
+
+def test_every_revisit_names_an_earlier_decision(tmp_path):
+    key = scenario.build(tmp_path / "e.zip")
+    revisits = [i for i in key.items if i.reopens]
+    assert len(revisits) >= 12
+    for item in revisits:
+        assert scenario.first_decision(key, scenario.chain_root(key, item.reopens)) is not None
 
 
 def test_a_silent_model_finds_nothing_and_reports_nothing_wrong(monkeypatch, tmp_path):

@@ -4,14 +4,16 @@
 
 Each run builds the made-up Larkspur workspace (bench/scenario.py), prepares it
 with Sovittu's own code (pseudonyms included) in a fresh temporary home, runs
-the extraction step with the model, and scores what it found against the
-answer key (bench/score.py). Nothing is cached between runs, so every run asks
+the extraction step with the model, then the grouping step (which asks the same
+model about borderline pairs and revisits, as an audit does), and scores what
+they found against the answer key (bench/score.py). Nothing is cached between runs, so every run asks
 the model again. Results are printed and written as JSON to --out.
 """
 
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import sys
 import tempfile
@@ -23,8 +25,11 @@ from bench import scenario
 from bench.score import Score, mean, score
 from sovittu.inputs.export import SlackExport
 from sovittu.pipeline import extract as extract_mod
+from sovittu.pipeline import group as group_mod
 from sovittu.pipeline import model as model_mod
 from sovittu.pipeline.prepare import prepare, select_channels
+
+REOPEN_GAP = 14  # days: audit's default --reopen-gap
 
 
 def run_once(spec: str, work: Path) -> tuple[Score, dict]:
@@ -45,10 +50,14 @@ def run_once(spec: str, work: Path) -> tuple[Score, dict]:
     started = time.monotonic()
     ex = extract_mod.extract(prepared.units_path, home / "cache", model, quiet=True)
     took = time.monotonic() - started
-    s = score(key, ex.candidates)
+    started = time.monotonic()
+    clusters, _ = group_mod.group(copy.deepcopy(ex.candidates), model, gap_days=REOPEN_GAP)
+    grouping = time.monotonic() - started
+    s = score(key, ex.candidates, clusters)
     u = getattr(model, "usage", None)
     info = {
         "seconds": round(took, 1),
+        "grouping_seconds": round(grouping, 1),
         "calls": ex.calls,
         "failed_units": len(ex.failed),
         "input_tokens": getattr(u, "input_tokens", 0),
@@ -80,7 +89,15 @@ def report(spec: str, runs: list[tuple[Score, dict]]) -> str:
     for t, (found, of) in last.by_type.items():
         lines.append(f"    {t:<11} found {found}/{of}   reported as: {dict(last.confusion[t])}")
     lines.append(
-        f"    stance right {last.stance[0]}/{last.stance[1]}, reopenings seen {last.reopenings[0]}/{last.reopenings[1]}"
+        f"    stance right {last.stance[0]}/{last.stance[1]}; "
+        f"reopenings shown in the report {last.reopenings[0]}/{last.reopenings[1]}, "
+        f"{len(last.false_reopenings)} false"
+    )
+    r, f = m["reopenings_found"], m["false_reopenings"]
+    lines.insert(
+        4,
+        f"  reopenings {r['mean']:.1f}/{m['reopenings_of']} (range {r['min']}–{r['max']}), "
+        f"false reopenings {f['mean']:.1f} (range {f['min']}–{f['max']})",
     )
     lines.append(f"    due dates right {last.due[0]}/{last.due[1]}")
     lines.append(
@@ -91,6 +108,8 @@ def report(spec: str, runs: list[tuple[Score, dict]]) -> str:
         lines.append(f"    missed: {', '.join(last.misses)}")
     for statement, why in last.false_positives[:10]:
         lines.append(f"    false positive ({why}): {statement}")
+    for statement in last.false_reopenings[:10]:
+        lines.append(f"    false reopening: {statement}")
     return "\n".join(lines)
 
 

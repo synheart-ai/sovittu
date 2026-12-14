@@ -267,7 +267,7 @@ MODELS_HELP = f"""Supported models
                       OLLAMA_CONTEXT_LENGTH=32768: it shortens longer prompts silently.
 
 Local models read fewer conversations per call, so they take longer. On the
-benchmark in bench/, qwen3:32b and qwen3:8b find nearly everything Claude does but
-report a little more that isn't a decision, and miss most reopenings; review
+benchmark in bench/, qwen3:32b finds nearly everything Claude does and qwen3:8b
+about nine in ten; both report a little more that isn't a decision, and miss most reopenings; review
 catches false alarms, not what was missed.
 """

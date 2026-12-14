@@ -14,6 +14,10 @@ and labelled at the message level:
   the expected one.
 - `required=False` marks a gray-zone item: reporting it is fine, missing it is
   fine too. It never counts for or against a model.
+- `reopens` names the earlier conversation whose decision a label revisits. The
+  report should show it as a reopening of that decision, after grouping. When
+  the label also accepts the stance "new", a careful reader could call it a
+  separate decision, so showing it as a reopening is optional.
 
 `build(path)` writes the export zip and returns the answer key, with each
 label's messages turned into the Slack ts values the extraction step cites.
@@ -45,12 +49,30 @@ _LETTER = {"D": "decision", "C": "commitment", "Q": "question"}
 
 
 def L(
-    kind: str, at: list[int], *, also: str = "", stance: str = "", due: str = "", required: bool = True, note: str = ""
+    kind: str,
+    at: list[int],
+    *,
+    also: str = "",
+    stance: str = "",
+    due: str = "",
+    reopens: str = "",
+    required: bool = True,
+    note: str = "",
 ):
     """A label on messages `at` of its conversation. kind: D, C, Q or N; `also`:
     other letters a careful reader could choose; `stance`: accepted stances,
-    separated by |; `due`: YYYY-MM-DD when the commitment states a date."""
-    return {"kind": kind, "at": at, "also": also, "stance": stance, "due": due, "required": required, "note": note}
+    separated by |; `due`: YYYY-MM-DD when the commitment states a date;
+    `reopens`: the conversation whose decision this revisits."""
+    return {
+        "kind": kind,
+        "at": at,
+        "also": also,
+        "stance": stance,
+        "due": due,
+        "reopens": reopens,
+        "required": required,
+        "note": note,
+    }
 
 
 def T(who: str, text: str, **reactions: int):
@@ -140,7 +162,7 @@ CONVERSATIONS = [
             T("maya", "Let's look at the numbers on Thursday before reopening it."),
         ],
         [
-            L("D", [0], also="Q", stance="questions", note="reopens the database decision"),
+            L("D", [0], also="Q", stance="questions", reopens="eng-db"),
             L("C", [1], required=False),
         ],
     ),
@@ -188,7 +210,7 @@ CONVERSATIONS = [
             ),
             T("tomas", "Agreed, the suite catches what reviews were catching."),
         ],
-        [L("D", [0], stance="reverses|revises")],
+        [L("D", [0], stance="reverses|revises", reopens="eng-reviews")],
     ),
     (
         "eng-edge",
@@ -249,7 +271,7 @@ CONVERSATIONS = [
             T("maya", "Let's keep weekly until the pipeline work is done, then decide."),
         ],
         [
-            L("D", [0], also="Q", stance="questions"),
+            L("D", [0], also="Q", stance="questions", reopens="eng-releases"),
             L("D", [1], required=False, note="keep weekly for now"),
         ],
     ),
@@ -261,7 +283,7 @@ CONVERSATIONS = [
         [
             T("maya", "Decision: releases go to every two weeks from November 17. Weekly was more process than value."),
         ],
-        [L("D", [0], stance="reverses|revises")],
+        [L("D", [0], stance="reverses|revises", reopens="eng-releases-doubt")],
     ),
     # ---- product ---------------------------------------------------------------
     (
@@ -347,7 +369,7 @@ CONVERSATIONS = [
             T("priya", "Got it. I'll update the pricing page by May 29."),
         ],
         [
-            L("D", [0], stance="revises"),
+            L("D", [0], stance="revises", reopens="product-pricing"),
             L("C", [1], due="2026-05-29"),
         ],
     ),
@@ -477,7 +499,7 @@ CONVERSATIONS = [
             T("lin", "Yes, decided: only critical alerts page; warnings go to the ops-alerts channel."),
         ],
         [
-            L("D", [1, 0], stance="revises|new"),
+            L("D", [1, 0], stance="revises|new", reopens="ops-pagerduty"),
         ],
     ),
     (
@@ -556,6 +578,157 @@ CONVERSATIONS = [
             L("C", [1], due="2026-09-18"),
         ],
     ),
+    # ---- revisits of earlier decisions, and near-misses that aren't ------------
+    (
+        "ops-keys-doubt",
+        "ops",
+        "2026-10-12 10:00",
+        True,
+        [
+            T(
+                "lin",
+                "Is rotating every API key every 90 days still worth it? Most services are on short-lived tokens now, "
+                "and the last rotation took two days.",
+            ),
+            T("tomas", "Good question. Let's take it to Thursday's ops sync."),
+        ],
+        [
+            L("D", [0], also="Q", stance="questions", reopens="ops-keys"),
+            L("C", [1], required=False),
+        ],
+    ),
+    (
+        "general-allhands-doubt",
+        "general",
+        "2026-06-08 09:00",
+        True,
+        [
+            T(
+                "elif",
+                "The Thursday 16:00 all-hands lands on top of our US customer calls every week. "
+                "Could we look at the time again?",
+            ),
+            T("dara", "Fair. I'll put a poll out this week."),
+        ],
+        [
+            L("D", [0], also="Q", stance="questions", reopens="general-allhands"),
+            L("C", [1], required=False),
+        ],
+    ),
+    (
+        "product-ical-doubt",
+        "product",
+        "2026-08-24 14:00",
+        True,
+        [
+            T(
+                "priya",
+                "Brightwater still pulls the legacy iCal export every day. "
+                "Are we sure about turning it off at the end of September?",
+            ),
+            T("dara", "I'll check how many other accounts still use it before we confirm the date."),
+        ],
+        [
+            L("D", [0], also="Q", stance="questions", reopens="product-ical"),
+            L("C", [1], required=False),
+        ],
+    ),
+    (
+        "ops-postmortems-sev3",
+        "ops",
+        "2026-07-14 11:00",
+        True,
+        [
+            T(
+                "tomas",
+                "For SEV3 incidents, a short summary in this channel is enough from now on. "
+                "Written postmortems are for SEV1 and SEV2.",
+            ),
+            T("maya", "Makes sense, the SEV3 ones were mostly copy and paste."),
+        ],
+        [L("D", [0], stance="revises|reverses", reopens="ops-postmortems")],
+    ),
+    (
+        "general-hiring-change",
+        "general",
+        "2026-10-26 10:00",
+        True,
+        [
+            T(
+                "dara",
+                "We won't hire the second support engineer this year after all. "
+                "The budget goes to a contractor for the holiday season instead.",
+            ),
+            T("sam", "Understood, I'll archive the job description."),
+        ],
+        [
+            L("D", [0], stance="reverses|revises", reopens="general-hiring"),
+            L("C", [1], required=False),
+        ],
+    ),
+    (
+        "product-darkmode-slip",
+        "product",
+        "2026-08-11 10:00",
+        True,
+        [
+            T("dara", "Dark mode is now planned for Q1 next year. Calendar sync took the Q3 slot."),
+            T("elif", "OK, I'll update the public roadmap."),
+        ],
+        [
+            L("D", [0], also="C", stance="revises", reopens="product-darkmode"),
+            L("C", [1], required=False),
+        ],
+    ),
+    (
+        "general-pricing",
+        "general",
+        "2026-09-21 16:00",
+        True,
+        [
+            T(
+                "dara",
+                "Heads up from the leadership meeting: new Team customers go back to $12 per seat from October 1. "
+                "Existing customers keep $10.",
+            ),
+            T("jonas", "Thanks, I'll tell the sales team."),
+        ],
+        [
+            L("D", [0], stance="revises|reverses", reopens="product-pricing-change"),
+            L("C", [1], required=False),
+        ],
+    ),
+    (
+        "eng-db-backups",
+        "eng",
+        "2026-06-29 10:00",
+        True,
+        [
+            T(
+                "jonas",
+                "Decided: Postgres backups run nightly, are kept for 30 days, and we test a restore every month.",
+            ),
+            T("maya", "+1"),
+        ],
+        [L("D", [0], stance="new", note="a new decision about Postgres, not a revisit of choosing it")],
+    ),
+    (
+        "ops-postmortem-reminder",
+        "ops",
+        "2026-04-20 09:00",
+        True,
+        [
+            T(
+                "maya",
+                "Reminder: the postmortem for last Tuesday's outage is due Friday, five business days as agreed.",
+            ),
+            T("lin", "On it, the draft is almost done."),
+        ],
+        [
+            L("D", [0], stance="restates|settles", required=False, note="the postmortem rule said again"),
+            L("C", [1], required=False),
+        ],
+    ),
     # ---- random ----------------------------------------------------------------
     (
         "random-coffee",
@@ -593,6 +766,7 @@ class Item:
     sources: frozenset[str]  # Slack ts values of its messages
     stances: tuple[str, ...] = ()
     due: str = ""
+    reopens: str = ""  # the conversation whose decision this revisits
     required: bool = True
     note: str = ""
 
@@ -603,6 +777,18 @@ class Key:
     conversation_of: dict[str, str] = field(default_factory=dict)  # ts → conversation id
     messages: int = 0
     conversations: int = 0
+
+
+def first_decision(key: Key, conversation: str) -> Item | None:
+    """The decision a conversation is known for: its first labelled decision."""
+    return next((i for i in key.items if i.conversation == conversation and i.kind == "decision"), None)
+
+
+def chain_root(key: Key, conversation: str) -> str:
+    """The conversation where the decision a revisit is about was first made."""
+    while (d := first_decision(key, conversation)) is not None and d.reopens:
+        conversation = d.reopens
+    return conversation
 
 
 def _ts(when: datetime, serial: int) -> str:
@@ -660,10 +846,16 @@ def build(path: Path) -> Key:
                     sources=frozenset(stamps[i] for i in lab["at"]),
                     stances=tuple(s for s in lab["stance"].split("|") if s),
                     due=lab["due"],
+                    reopens=lab["reopens"],
                     required=lab["required"] and lab["kind"] != "N",
                     note=lab["note"],
                 )
             )
+    starts = {conv_id: start for conv_id, _, start, *_ in CONVERSATIONS}
+    for item in key.items:
+        if item.reopens:
+            assert item.kind == "decision" and starts[item.reopens] < starts[item.conversation], item.id
+            assert first_decision(key, item.reopens), item.id
     users = [
         {
             "id": uid,

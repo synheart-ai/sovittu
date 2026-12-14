@@ -63,10 +63,11 @@ ollama pull qwen3:8b               # about 10 GB in use: fits a 16 GB laptop
 sovittu run --model local:qwen3:8b
 ```
 
-With 48 GB of memory or more, use `qwen3:32b` (about 29 GB in use) instead: it reports fewer things that aren't decisions.
+With 48 GB of memory or more, use `qwen3:32b` (about 29 GB in use) instead: it finds more, reports fewer things that aren't decisions, and its calls rarely fail.
 
-On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), both find almost everything Claude does. They differ in three ways:
+On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds almost everything Claude does, and qwen3:8b about nine in ten. They also differ in four ways:
 - they report a few more things that aren't decisions, which you reject in review;
+- now and then a call fails, more often with qwen3:8b; `audit` says so, and running it again retries only those conversations;
 - they miss most reopenings, the moments a settled decision is questioned or reversed;
 - they are slower: several times slower than Claude on a laptop, so start a large run and come back to it.
 
@@ -196,7 +197,7 @@ Why a Slack app: Slack's API only accepts tokens issued to an app. One made in y
 |---|---|---|
 | Claude (default) | `export ANTHROPIC_API_KEY=…`, from a [Claude Console](https://platform.claude.com) account (a Claude chat plan doesn't include API access) | The numbers you'll share |
 | Claude Haiku | add `--model anthropic:claude-haiku-5-5` | Trying the flow; costs a few cents for a year of a busy channel |
-| A local model | `ollama pull qwen3:32b`, then `--model local:qwen3:32b` (48 GB of memory); `qwen3:8b` on a 16 GB laptop | Nothing may leave your machine. On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds 99% of what Claude Opus finds and qwen3:8b 98%, with a few more false alarms; both are slower |
+| A local model | `ollama pull qwen3:32b`, then `--model local:qwen3:32b` (48 GB of memory); `qwen3:8b` on a 16 GB laptop | Nothing may leave your machine. On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds 97% of what Claude Opus finds and qwen3:8b 90%, with a few more false alarms; both are slower |
 
 With Ollama, start the server with a larger context window, `OLLAMA_CONTEXT_LENGTH=32768 ollama serve` (or set it in the Ollama app's settings). Ollama shortens a longer prompt without an error, and the model then misses whatever was cut.
 
