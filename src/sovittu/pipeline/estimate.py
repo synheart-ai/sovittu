@@ -26,13 +26,15 @@ from sovittu.pipeline.prepare import CHARS_PER_TOKEN_RANGE
 
 # Default rates, per conversation sent for the full read, until the cache holds a
 # previous run: items labelled, evidence candidates, borderline pairs asked, and
-# revisions matched to an earlier decision; then calls to join shipped features per
-# call reading pull requests.
+# decisions and questions offered to the earlier decision they may revisit; then
+# calls to join shipped features per call reading pull requests.
 # Measured on a large, GitHub-heavy workspace; they only set a starting point.
 LABELLED_PER_UNIT = 0.034
 EVIDENCE_PER_UNIT = 0.21
 PAIRS_PER_UNIT = 0.006
-LINKS_PER_UNIT = 0.003
+# Revisits extraction marked (0.003), plus about one in six other decisions and
+# questions, which share a subject word or system with an earlier decision.
+LINKS_PER_UNIT = 0.003 + LABELLED_PER_UNIT / 6
 JOIN_CALLS_PER_SHIPPED_CALL = 0.44
 # Characters each item adds to a call, beyond its instructions and schema.
 LABEL_CHARS, EVIDENCE_CHARS, PAIR_CHARS, LINK_CHARS = 240, 325, 560, 2450

@@ -5,11 +5,17 @@ and scope. Pairs that clearly match are merged; borderline pairs are asked of th
 model as one question each ("same decision, a conflict, or different?"), never
 more than MAX_ASKS. One cluster is one decision.
 
+A later decision or question worded too differently to be grouped by words is
+offered, with the closest earlier decisions, to the model, which says which one
+it changes, questions or restates, if any. Extraction reads a few conversations
+at a time and can't know an earlier decision exists, so this step, not the
+extracted stance, finds most revisits.
+
 A later candidate in a cluster is a reopening when its stance revisits the
 decision (revises, reverses, questions, or decides it again as new) and it comes
 at least `gap` days after the previous mention, or after a message that settled
 the matter. Every rule here is deterministic; the model only answers the
-borderline questions.
+borderline questions and which decision a revisit is about.
 """
 
 from __future__ import annotations
@@ -149,17 +155,29 @@ ASK_SCHEMA = {
 }
 
 
-LINK_SYSTEM = """A decision found in a team's chat history says it revisits an earlier
-decision: it revises, reverses, questions, restates or settles one. You get it and
-a numbered list of earlier decisions. People appear as pseudonyms. Answer with the
-number of the earlier decision it is about, or 0 when none of them is: a decision
-on the same subject in the same area, even if worded differently. When unsure, 0."""
+LINK_SYSTEM = """You get a decision or open question found in a team's chat history, and a
+numbered list of decisions made before it. People appear as pseudonyms.
+
+Answer with the number of the earlier decision it is about, and how:
+- changes: it changes, reverses or replaces that decision, or narrows or widens it;
+- questions: it asks to reconsider that decision, or doubts it still holds;
+- restates: it repeats or confirms that decision.
+
+Answer 0 when it is about none of them: a separate decision, even one that
+builds on an earlier one or involves the same system (a caching layer for a
+service built earlier is a separate decision from building it), or a question
+about how to carry a decision out. When unsure, 0, with any relation."""
 LINK_SCHEMA = {
     "type": "object",
-    "properties": {"refers_to": {"type": "integer"}},
-    "required": ["refers_to"],
+    "properties": {
+        "refers_to": {"type": "integer"},
+        "relation": {"type": "string", "enum": ["changes", "questions", "restates"]},
+    },
+    "required": ["refers_to", "relation"],
     "additionalProperties": False,
 }
+# The stance a linked candidate takes when extraction couldn't know what it revisits.
+LINKED_STANCE = {"changes": "revises", "questions": "questions", "restates": "restates"}
 
 
 @dataclass
@@ -304,21 +322,26 @@ def group(
 def _link_revisits(
     candidates: list[dict], find, union, model: Model, asked: dict[str, str], prefix: str, stats: GroupStats
 ) -> None:
-    """A decision that says it revisits an earlier one ("switching back to Redis") is
-    often worded too differently to be grouped with it by subject words. For each such
-    revisit with nothing earlier in its group, offer the model the closest earlier
-    decisions (sharing a subject word, a system or the topic) and join it to the one
-    it names. Cached by the revisit and the list offered."""
+    """A revisit of an earlier decision ("switching back to Redis", "are we still sure
+    about Postgres?") is often worded too differently to be grouped with it by subject
+    words, and extraction, which reads a few conversations at a time, usually calls it
+    new. For each decision or question with nothing earlier in its group, offer the
+    model the closest earlier decisions and join it to the one it names, taking the
+    stance the model gives when extraction's was "new". Earlier decisions qualify by
+    a shared subject word or system; for a candidate extraction already marked as a
+    revisit, a shared topic is enough. Cached by the candidate and the list offered."""
     dec = [i for i, c in enumerate(candidates) if c["type"] == "decision"]
+    asks = [i for i, c in enumerate(candidates) if c["type"] in ("decision", "question")]
     earliest: dict[int, float] = {}
-    for i in dec:
+    for i in asks:
         r = find(i)
         earliest[r] = min(earliest.get(r, float("inf")), float(candidates[i]["ts"]))
     todo = []
-    for i in dec:
+    for i in asks:
         c = candidates[i]
-        if c["stance"] not in LINK_STANCES or float(c["ts"]) > earliest[find(i)]:
-            continue  # not a revisit, or already grouped with something earlier
+        if float(c["ts"]) > earliest[find(i)]:
+            continue  # already grouped with something earlier
+        marked = c["type"] == "decision" and c["stance"] in LINK_STANCES
         ts, root = float(c["ts"]), find(i)
         scored = []
         for j in dec:
@@ -327,7 +350,7 @@ def _link_revisits(
                 continue
             same_topic = bool(c.get("topic")) and c.get("topic") == o.get("topic")
             shares = c["_words"] & o["_words"] or c["_systems"] & o["_systems"]
-            if not (shares or same_topic):
+            if not (shares or (marked and same_topic)):
                 continue
             scored.append((similarity(c, o) + (0.1 if same_topic else 0.0), -float(o["ts"]), j))
         if not scored:
@@ -340,7 +363,7 @@ def _link_revisits(
         offered = list(best.values())
         key = (
             prefix
-            + "link|"
+            + "revisit|"
             + c["id"]
             + "|"
             + hashlib.sha256("\0".join(sorted(candidates[j]["id"] for j in offered)).encode()).hexdigest()[:12]
@@ -353,17 +376,23 @@ def _link_revisits(
         try:
             got = model.complete_json(
                 LINK_SYSTEM,
-                f"Revisit:\n{_describe(candidates[i])}\n\nEarlier decisions:\n\n" + listing,
+                f"{candidates[i]['type'].capitalize()}:\n{_describe(candidates[i])}\n\n"
+                "Earlier decisions:\n\n" + listing,
                 LINK_SCHEMA,
                 max_tokens=500,
-            ).get("refers_to")
+            )
         except ModelError as e:
             if e.fatal:
                 raise
             return key, None
-        if not isinstance(got, int) or isinstance(got, bool) or not 0 <= got <= len(offered):
+        n, rel = got.get("refers_to"), got.get("relation")
+        if not isinstance(n, int) or isinstance(n, bool) or not 0 <= n <= len(offered):
             return key, None
-        return key, candidates[offered[got - 1]]["id"] if got else ""
+        if not n:
+            return key, ""
+        if rel not in LINKED_STANCE:
+            return key, None
+        return key, candidates[offered[n - 1]]["id"] + "|" + rel
 
     new = [t for t in todo if t[0] not in asked]
     stats.links_unchecked = max(0, len(new) - MAX_LINKS)
@@ -377,10 +406,14 @@ def _link_revisits(
                     stats.links_unchecked += 1
     by_id = {c["id"]: n for n, c in enumerate(candidates)}
     for key, i, _ in todo:
-        j = by_id.get(asked.get(key) or "")
+        target, _, rel = (asked.get(key) or "").partition("|")
+        j = by_id.get(target)
         if j is not None and find(i) != find(j):
             union(i, j)
             stats.linked += 1
+            c = candidates[i]
+            if c["type"] == "question" or c["stance"] == "new":
+                c["stance"] = "questions" if c["type"] == "question" else LINKED_STANCE[rel]
 
 
 def cluster_id(cs: list[dict], salt: str = "") -> str:

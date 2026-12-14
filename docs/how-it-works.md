@@ -55,7 +55,7 @@ A candidate with no source message is discarded.
 Teams state the same decision many times, in different channels and words. Candidates about the same decision are grouped into one **cluster**:
 - grouping uses subject similarity together with overlap of named systems and scope;
 - borderline pairs can be confirmed by the model (at most 400 new questions a run; the rest are asked on the next run);
-- a candidate that says it revises, reverses, questions, restates or settles an earlier decision, with nothing earlier in its cluster, is offered to the model with the 8 closest earlier decisions (sharing a subject word, a system or the topic); the model names the one it's about, or none, and the two are joined. Without this, "switching back to Redis" and "use SQS for jobs" share no words and the reopening is never seen;
+- a decision or open question with nothing earlier in its cluster is offered to the model with the 8 closest earlier decisions: those sharing a subject word or a named system, or also the topic when extraction already marked it as revising, reversing, questioning, restating or settling something. The model names the one it changes, questions or restates, or none, and the two are joined. Extraction reads a few conversations at a time and can't know an earlier decision exists, so it calls most revisits new: then the model's answer gives the stance. Without this step, "switching back to Redis" and "use SQS for jobs" share no words, and "are we still sure about Postgres?" stays an open question; neither reopening is seen. A separate decision that only builds on an earlier one, like a caching layer for a service built before, is left apart (at most 300 new questions a run; the rest are asked on the next run);
 - within a cluster, candidates are ordered by time.
 
 **One cluster is one decision.** "Decisions made" counts clusters, never candidates.
@@ -65,6 +65,8 @@ Teams state the same decision many times, in different channels and words. Candi
 Within a cluster, a later candidate counts as a **reopening** when it revisits, revises, reverses or questions the earlier decision, or decides it again. It must also come either:
 - at least `--reopen-gap` days (default 14) after the decision as it last stood: when it was first made, last reopened, or last settled; or
 - after a message that treated the matter as settled ("final call: …", or a restatement like "as we decided").
+
+A question joined to a decision this way, one that doubts it still holds, counts as questioning it.
 
 After a reopening, a restatement or a new decision on the subject settles it again; a question doesn't.
 
