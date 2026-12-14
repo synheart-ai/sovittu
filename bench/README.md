@@ -10,26 +10,27 @@ Claude needs `ANTHROPIC_API_KEY`. A local model needs a server such as [Ollama](
 
 ## Results
 
-Mean of 3 runs. Local models run on Ollama with `OLLAMA_CONTEXT_LENGTH=32768`, at its default 4-bit quantization. Times are for one run of the benchmark: Claude through the API, local models on an NVIDIA H100. A laptop is several times slower.
+Claude through the API, 6 runs each; local models on Ollama with `OLLAMA_CONTEXT_LENGTH=32768`, at its default 4-bit quantization, on an NVIDIA H100, 9 runs each. A laptop is several times slower. F1, hard negatives and failed calls come from every run; reopenings and time from 3 runs.
 
-| Model | F1 (precision / recall) | Reopenings seen | Hard negatives reported | Time a run |
-|---|---|---|---|---|
-| Claude Opus 5.5 | 100% (100 / 100) | 5–6 of 6 | 0 of 11 | 32 s |
-| Claude Haiku 5.5 | 97.5% (100 / 95) | 5 of 6 | 0 of 11 | 25 s |
-| qwen3:32b | 98.1% (97 / 99) | 1 of 6 | 2 of 11 | 91 s |
-| qwen3:8b | 94.9% (92 / 98) | 2 of 6 | 3 of 11 | 79 s |
-| qwen3:14b | 92.7% (95 / 91) | 0 of 6 | 2 of 11 | 53 s |
+| Model | F1 (precision / recall) | Reopenings shown, of 12 | False reopenings | Hard negatives reported, of 11 | Runs with a failed call | Time a run |
+|---|---|---|---|---|---|---|
+| Claude Opus 5.5 | 98.8% (100 / 98) | 8.0 | 0.3 | 0 | 0 of 6 | 40 s |
+| Claude Haiku 5.5 | 97.4% (100 / 95) | 5.3 | 0 | 0 | 0 of 6 | 28 s |
+| qwen3:32b | 95.1% (95 / 95) | 2.0 | 3.0 | 2.1 | 0 of 9 | 153 s |
+| qwen3:14b | 94.1% (96 / 92) | 1.0 | 2.0 | 1.3 | 1 of 9 | 85 s |
+| qwen3:8b | 89.4% (91 / 88) | 3.0 | 2.3 | 3.2 | 5 of 9 | 104 s |
 
-Every model gets commitments and their due dates right. Where local models fall short:
+Every model gets commitments and their due dates right. Where they fall short:
 
-- **Reopenings.** They find "Are we still sure about Postgres?", but as a new decision, not as one that questions an earlier choice.
-- **Small talk.** They sometimes report "Team lunch on Friday: we're going with tacos", "the coffee machine is haunted" or a hypothetical as a decision.
+- **Reopenings, for every model.** A doubt reported as a question ("are we still sure about Postgres?") never reopens the decision, and a revisit that extraction calls new joins its decision only when it's worded alike. Claude marks more revisits as revisits, so it loses fewer.
+- **Failed calls, for smaller local models.** Now and then a local model writes past its output limit, and the conversations in that call fail. `audit` says so, and running it again retries only those. Most of qwen3:8b's lower recall is these.
+- **Small talk, for local models.** They sometimes report "Team lunch on Friday: we're going with tacos" or a hypothetical as a decision.
 
-The benchmark is near its ceiling for Claude, so it can't rank Claude models. It is meant for comparing local models, and settings for them.
+Runs vary, qwen3:14b by as much as 12 points of F1: read the ranges in the JSON, not only the means.
 
 ### Why local models get a different prompt
 
-Two settings in `src/sovittu/pipeline/extract.py` exist for smaller models. Each was measured here, without and then with it:
+Two settings in `src/sovittu/pipeline/extract.py` exist for smaller models. Each was measured on the first 38 conversations of the scenario, without and then with it:
 
 | Setting | qwen3:8b | qwen3:14b |
 |---|---|---|
