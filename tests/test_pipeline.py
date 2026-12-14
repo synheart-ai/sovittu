@@ -1018,3 +1018,51 @@ def test_local_models_read_fewer_conversations_a_call():
     assert extract.batch_limits("anthropic:claude-opus-5-5") == (extract.BATCH_CHARS, extract.BATCH_UNITS)
     todo = [({}, None, "x" * 100)] * 12
     assert [len(b) for b in extract.batches(todo, *extract.batch_limits("local:m"))] == [5, 5, 2]
+
+
+def test_a_candidate_given_the_wrong_conversation_number_follows_its_messages():
+    from sovittu.pipeline import extract
+
+    def row(cid, msgs):
+        return {"id": cid, "messages": [{"ts": f"{n}.0", "who": w, "text": t} for n, (w, t) in enumerate(msgs, 1)]}
+
+    def cand(conv, statement, by, src="m3"):
+        return {
+            "conversation": conv,
+            "type": "decision",
+            "subject": "database",
+            "statement": statement,
+            "made_by": by,
+            "sources": [src],
+        }
+
+    lunch = row("C1:1.0", [("P-a", "pizza on friday?"), ("P-b", "sure"), ("P-c", "great")])
+    db = row("C1:2.0", [("P-a", "context"), ("P-b", "which database?"), ("P-d", "we decided to use Postgres")])
+    other = row("C1:3.0", [("P-a", "standup moved"), ("P-b", "ok"), ("P-c", "fine")])
+    wrong = cand(1, "Use Postgres", "P-d")
+    right = cand(2, "Use Postgres", "P-d")
+    vague = cand(1, "Lunch is set", "P-x", "m1")
+    by_conv, dropped = extract.route([lunch, db, other], [wrong, right, vague, {"conversation": 9}, "junk"])
+    assert by_conv[2] == [wrong, right]  # its author and its words are only in conversation 2's m3
+    assert by_conv[1] == [vague]  # fits nowhere: left where the model put it
+    assert by_conv[3] == [] and dropped == 2
+    # Words alone don't move it: a revisit repeats the words of the decision it revisits.
+    revisit = row("C1:4.0", [("P-e", "x"), ("P-e", "y"), ("P-e", "still sure about Postgres?")])
+    q = cand(2, "Reconsider Postgres", "P-e")
+    by_conv, _ = extract.route([revisit, db], [dict(q, conversation=1)])
+    assert by_conv[1] == [dict(q, conversation=1)]
+    # Two other conversations fit: ambiguous, left alone.
+    twin = row("C1:5.0", [("P-a", "a"), ("P-b", "b"), ("P-d", "Postgres it is")])
+    by_conv, _ = extract.route([lunch, db, twin], [wrong])
+    assert by_conv[1] == [wrong]
+    # One conversation a call: nothing to confuse it with.
+    by_conv, _ = extract.route([lunch], [dict(wrong, conversation=None)])
+    assert by_conv[1] == [dict(wrong, conversation=None)]
+
+
+def test_odd_digits_in_a_citation_are_not_a_message():
+    from sovittu.pipeline import extract
+
+    row = {"id": "C1:1.0", "messages": [{"ts": "1.0", "text": "x"}, {"ts": "2.0", "text": "y"}]}
+    assert extract.message_ts(row, "m²") is None and extract.message_ts(row, "m٢") is None
+    assert extract.message_ts(row, "m2") == "2.0"
