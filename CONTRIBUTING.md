@@ -22,8 +22,8 @@ uv run sovittu --help
 
 # 3. Test and lint (the same checks CI runs)
 uv run pytest -q
-uvx ruff@0.17.7 check src tests
-uvx ruff@0.17.7 format --check src tests
+uvx ruff@0.17.7 check src tests bench
+uvx ruff@0.17.7 format --check src tests bench
 ```
 
 The report pages live in `web/` and are packaged as one file, `src/sovittu/web/story.html`:

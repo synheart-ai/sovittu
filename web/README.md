@@ -63,7 +63,7 @@ node scripts/embed-report.ts fixtures/sample-report.json out.html
 - No people: no names, counts or scores per person.
 - "No evidence found" is its own state, never a failure.
 
-For now the types are written by hand. When the Python side exists, its Pydantic models become the source: export the JSON Schema and generate this file from it.
+The types are written by hand to match what `src/sovittu/outputs/web_report.py` writes. `tests/test_short_forms.py` checks that their length limits agree with the Python side.
 
 `fixtures/sample-report.json` is a made-up company ("Northwind"). Rebuild it with `node scripts/make-sample.ts`.
 
@@ -113,7 +113,7 @@ src/
 | 09 | Still open | Open decisions, oldest open |
 | 10 | Commitments | Commitments made |
 | 11 | Three to settle | Three to settle |
-| 12 | Next | Review and cards. Export to Synapse comes after v0.1 |
+| 12 | Next | Review and cards. Export to Synapse is planned |
 | 13 | Poster | Summary, share image, sources |
 
 To make something on a card clickable, give its item in `model.ts` an `open` value (a key and a label for screen readers). Then add `{...opens(item.open)}` to the element. Do it on both the phone card and the desktop card. `detailSources()` in `sources.ts` turns the key into what the detail box shows:

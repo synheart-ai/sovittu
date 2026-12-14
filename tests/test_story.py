@@ -89,7 +89,7 @@ class StoryModel:
             if h:
                 conv = int(h[1])
                 continue
-            m = re.match(r"\[ts ([\d.]+)\] (P-[0-9a-f?]+)[^:]*: (.*)", line)
+            m = re.match(r"\[(m\d+)\] (P-[0-9a-f?]+)[^:]*: (.*)", line)
             if not m:
                 continue
             for cue, c in SCRIPT.items():

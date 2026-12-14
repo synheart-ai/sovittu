@@ -4,6 +4,10 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## Unreleased
 
+- Local models are much more accurate: on the new benchmark (`bench/`), qwen3:8b goes from an F1 of 70% to 95%, and qwen3:32b from 92% to 98%. Messages are now cited as `m1`, `m2`, … instead of Slack timestamps, and local models read 5 conversations per call instead of 25. The first audit after upgrading asks the model again, because the prompt changed.
+- The docs say to start Ollama with `OLLAMA_CONTEXT_LENGTH=32768`. With a smaller context window, Ollama shortens prompts without an error.
+- `bench/`: a made-up workspace with an answer key, to measure any model, Claude or local.
+
 ## 0.1.0 — 2026-12-13
 
 The first release. It is alpha: expect rough edges.

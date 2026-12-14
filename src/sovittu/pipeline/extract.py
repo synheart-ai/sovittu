@@ -23,7 +23,7 @@ from sovittu.inputs import emoji as emoji_mod
 from sovittu.pipeline.cues import may_match
 from sovittu.pipeline.model import Model, ModelError
 
-PROMPT_VERSION = "6"
+PROMPT_VERSION = "7"
 WORKERS = 8
 TRIAGE_VERSION = "1"
 TRIAGE_UNITS = 20  # work records read in one triage call
@@ -31,6 +31,10 @@ TRIAGE_CHARS = 60_000
 # Small conversations share a call: the instructions are paid once per batch.
 BATCH_CHARS = 24_000  # about 11k tokens of conversation text (see prepare.CHARS_PER_TOKEN)
 BATCH_UNITS = 25
+# A model on your own machine reads fewer conversations at a time: small models
+# lose track of the later ones in a long call (measured with bench/).
+LOCAL_BATCH_CHARS = 8_000
+LOCAL_BATCH_UNITS = 5
 # Phrases and reactions passed to the model as hints, never used to decide alone.
 CUES = re.compile(
     r"\b(we decided|decided to|decision|let'?s go with|going with|agreed|we'll use|we will use|"
@@ -111,8 +115,8 @@ For each candidate give:
   Reactions show their meaning in brackets, e.g. ":white_check_mark:×2 (done)":
   "agreed" on a proposal supports a decision; "done" or "blocked" on a request
   says how it ended.
-- sources: the ts values of the messages that show it. Only ts values that
-  appear in the conversation. At least one.
+- sources: the ids of the messages that show it (m1, m2, ...), from the same
+  conversation. Only ids that appear in it. At least one.
 - For commitments only: debtor (who owes the work), creditor (who it's owed
   to), owed (the work), due (YYYY-MM-DD or a condition); "" when not stated.
   For decisions and questions, leave these "".
@@ -126,8 +130,8 @@ Write in the language of the conversation."""
 # Work records (a pull request's or issue's description, its review and merge, with no
 # discussion) are most of the text on a GitHub-heavy run and rarely hold a decision.
 # A small model first picks the ones that might; only those get the full read. It is
-# told to keep anything in doubt: on a real run it kept 56 of 60 records that held
-# something and dropped about 6 in 10 of the rest.
+# told to keep anything in doubt, so it keeps nearly every record that holds something
+# and drops most of the rest.
 TRIAGE_SYSTEM = """You sort a team's pull requests and issues before a careful reader looks at them.
 
 You get numbered conversations. List the numbers of every conversation that might
@@ -237,19 +241,19 @@ def render(row: dict, emoji_table: dict[str, str] | None = None) -> str:
             + (f" It was: {row['subject']}" if row.get("subject") else "")
         )
     hints = []
-    for m in row["messages"]:
+    for n, m in enumerate(row["messages"], 1):
         react = " ".join(
             f":{k}:×{v}" + (f" ({emoji_mod.meaning(k, emoji_table)})" if emoji_mod.meaning(k, emoji_table) else "")
             for k, v in m["reactions"].items()
         )
         lines.append(
-            f"[ts {m['ts']}] {m['who']}{' (reply)' if m['reply'] else ''}: {m['text']}"
+            f"[m{n}] {m['who']}{' (reply)' if m['reply'] else ''}: {m['text']}"
             + (f"   [reactions {react}]" if react else "")
         )
         if (_MAY_CUE(m["text"]) and CUES.search(m["text"])) or any(
             emoji_mod.meaning(k, emoji_table) in ("agreed", "done", "blocked") for k in m["reactions"]
         ):
-            hints.append(m["ts"])
+            hints.append(f"m{n}")
     if hints:
         lines.append("\nHint: these messages contain decision-like phrases or approval reactions: " + ", ".join(hints))
     return "\n".join(lines)
@@ -344,6 +348,22 @@ def triage(todo: list, store: Path, model: Model, result: ExtractResult, progres
     return keep
 
 
+def batch_limits(model_name: str) -> tuple[int, int]:
+    """(characters, conversations) in one extraction call for this model."""
+    if model_name.startswith("local:"):
+        return LOCAL_BATCH_CHARS, LOCAL_BATCH_UNITS
+    return BATCH_CHARS, BATCH_UNITS
+
+
+def message_ts(row: dict, ref) -> str | None:
+    """The ts of the message the model cited as m<n> (or by its ts), if it's in the unit."""
+    ref = str(ref).strip().strip("[]").strip()
+    if ref[:1] in ("m", "M") and ref[1:].isdigit():
+        k = int(ref[1:])
+        return row["messages"][k - 1]["ts"] if 1 <= k <= len(row["messages"]) else None
+    return ref if any(m["ts"] == ref for m in row["messages"]) else None
+
+
 def unit_key(rendered: str, model: Model | str) -> str:
     """From exactly what the model would read, so a change that doesn't touch this
     conversation (another emoji meaning, another channel) doesn't re-send it."""
@@ -365,7 +385,7 @@ def clean(row: dict, raw: list) -> tuple[list[dict], int]:
         if not isinstance(c, dict):
             dropped += 1
             continue
-        sources = [s for s in (str(x).strip() for x in _list(c.get("sources"))) if s in by_ts]
+        sources = [s for s in (message_ts(row, x) for x in _list(c.get("sources"))) if s]
         statement = _text(c.get("statement"))
         subject = _text(c.get("subject"))
         if not sources or not statement or not subject or c.get("type") not in TYPES:
@@ -548,7 +568,7 @@ def extract(
             out.append((row["id"], kept))
         return out, dropped
 
-    groups = batches(todo)
+    groups = batches(todo, *batch_limits(model.name))
     done = 0
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         futures = {pool.submit(run, b): b for b in groups}
@@ -621,7 +641,7 @@ class Plan:
     triage_system_chars: int = 0
 
 
-DEFAULT_KEPT_SHARE = 0.47  # the share of work records the sorter passed on in a real run (3,393 of 7,225)
+DEFAULT_KEPT_SHARE = 0.47  # share of work records the sorter passes on, until this cache has MIN_SORTED answers
 MIN_SORTED = 50  # sorter answers needed before their kept share is trusted over the default
 
 
@@ -654,15 +674,15 @@ def plan(
             held += 1
     p.unsorted = len(unsorted)
     p.kept_share = passed / (passed + held) if passed + held >= MIN_SORTED else DEFAULT_KEPT_SHARE
-    # The share that goes on, assumed to be the longest records: the sorter passes on
-    # the ones with substance, and on a real run the 47% it kept held 72% of the text
-    # (spreading the share evenly undercounted calls by 13%; longest-first overcounts by 4%).
+    # The share that goes on is assumed to be the longest records: the sorter passes on
+    # the ones with substance, which are longer than most. This overcounts calls a
+    # little; spreading the share evenly would undercount them more.
     keep_n = round(len(unsorted) * p.kept_share)
     sent += sorted(unsorted, key=lambda item: (-item[1], item[0]))[:keep_n]
     sent.sort()
     p.units = len(sent)
     p.system_chars = len(SYSTEM) + len(json.dumps(SCHEMA))
-    for group in batches([n for _, n in sent], size=lambda n: n):
+    for group in batches([n for _, n in sent], *batch_limits(model_name), size=lambda n: n):
         fixed, text = request_chars(group, SYSTEM, SCHEMA)
         p.calls += 1
         p.chars += fixed + text
