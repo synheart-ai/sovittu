@@ -11,6 +11,13 @@ candidate per item, preferring a candidate of a type the key accepts. Then:
 Gray-zone items (`required=False`) and further candidates for an item already
 matched (the grouping step merges those) count neither way.
 
+Reopenings are scored as the report shows them, after Sovittu's grouping step:
+a revisit counts when its decision group lists it as a reopening and that group
+holds the decision it revisits. A reopening shown for anything else is a false
+reopening. The extraction step's stance alone doesn't decide this: grouping
+can join a revisit labelled "new" to its decision, and a revisit reported as a
+question never joins one.
+
 The lenient score forgives citations: a false positive of an accepted type, in
 the same conversation as a required item still unmatched, is counted as finding
 it. The gap between the two scores is the share of right findings that cite the
@@ -22,9 +29,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field
 
-from bench.scenario import TYPES, Item, Key
-
-REOPENING = {"questions", "revises", "reverses"}
+from bench.scenario import TYPES, Item, Key, chain_root, first_decision
 
 
 @dataclass
@@ -41,7 +46,8 @@ class Score:
     by_type: dict = field(default_factory=dict)  # expected type → [found, of]
     confusion: dict = field(default_factory=dict)  # expected type → Counter of what was reported
     stance: list = field(default_factory=lambda: [0, 0])  # right, of
-    reopenings: list = field(default_factory=lambda: [0, 0])  # seen as reopening, of
+    reopenings: list = field(default_factory=lambda: [0, 0])  # shown as a reopening of the right decision, of
+    false_reopenings: list = field(default_factory=list)  # statements shown as reopenings that aren't
     due: list = field(default_factory=lambda: [0, 0])  # right date, of
     misses: list = field(default_factory=list)  # item ids
     false_positives: list = field(default_factory=list)  # (statement, why)
@@ -95,14 +101,17 @@ class Score:
             "recall_by_type": {t: {"found": f, "of": n} for t, (f, n) in self.by_type.items()},
             "confusion": {t: dict(c) for t, c in self.confusion.items()},
             "stance": {"right": self.stance[0], "of": self.stance[1]},
-            "reopenings": {"seen": self.reopenings[0], "of": self.reopenings[1]},
+            "reopenings": {"found": self.reopenings[0], "of": self.reopenings[1]},
+            "false_reopenings": self.false_reopenings,
             "due": {"right": self.due[0], "of": self.due[1]},
             "misses": self.misses,
             "false_positives": [{"statement": s, "why": w} for s, w in self.false_positives],
         }
 
 
-def score(key: Key, candidates: list[dict]) -> Score:
+def score(key: Key, candidates: list[dict], clusters: list | None = None) -> Score:
+    """`clusters` is what the grouping step made of `candidates`; without it,
+    reopenings aren't scored."""
     positives = [i for i in key.items if i.kind != "none"]
     negatives = [i for i in key.items if i.kind == "none"]
     s = Score(candidates=len(candidates), negatives=len(negatives))
@@ -174,6 +183,8 @@ def score(key: Key, candidates: list[dict]) -> Score:
         if hit is not None:
             open_items.remove(hit)
             s.rescued += 1
+    if clusters is not None:
+        _reopenings(s, key, clusters)
     return s
 
 
@@ -182,14 +193,29 @@ def _details(s: Score, item: Item, c: dict | None, right: bool) -> None:
         s.stance[1] += 1
         if right and c.get("stance") in item.stances:
             s.stance[0] += 1
-    if REOPENING & set(item.stances):
-        s.reopenings[1] += 1
-        if c and (c.get("stance") in REOPENING or (c.get("type") == "question" and "question" in item.accepted)):
-            s.reopenings[0] += 1
     if item.kind == "commitment" and item.due:
         s.due[1] += 1
         if right and c.get("due") == item.due:
             s.due[0] += 1
+
+
+def _reopenings(s: Score, key: Key, clusters: list) -> None:
+    revisits = [i for i in key.items if i.reopens]
+    for item in revisits:
+        if "new" in item.stances or not item.required:
+            continue  # optional: showing it as a reopening is fine, and so is not
+        s.reopenings[1] += 1
+        decision = first_decision(key, chain_root(key, item.reopens))
+        if any(
+            set(r["sources"]) & item.sources and any(set(c["sources"]) & decision.sources for c in cl.candidates)
+            for cl in clusters
+            for r in cl.reopenings
+        ):
+            s.reopenings[0] += 1
+    for cl in clusters:
+        for r in cl.reopenings:
+            if not any(set(r["sources"]) & i.sources for i in revisits):
+                s.false_reopenings.append(r.get("statement", ""))
 
 
 def mean(scores: list[Score]) -> dict:
@@ -198,4 +224,10 @@ def mean(scores: list[Score]) -> dict:
     for name in ("precision", "recall", "f1", "lenient_precision", "lenient_recall", "lenient_f1"):
         vals = [getattr(x, name) for x in scores]
         out[name] = {"mean": round(sum(vals) / len(vals), 3), "min": round(min(vals), 3), "max": round(max(vals), 3)}
+    for name, vals in (
+        ("reopenings_found", [x.reopenings[0] for x in scores]),
+        ("false_reopenings", [len(x.false_reopenings) for x in scores]),
+    ):
+        out[name] = {"mean": round(sum(vals) / len(vals), 2), "min": min(vals), "max": max(vals)}
+    out["reopenings_of"] = scores[0].reopenings[1]
     return out
