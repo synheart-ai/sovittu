@@ -25,10 +25,10 @@ from sovittu.privacy import leaks
 from sovittu.privacy.pseudonyms import Pseudonymizer, load_extra_names, load_key
 
 _MENTION = re.compile(r"<@([UW][A-Z0-9]+)")
-# Characters per token of what is sent: chat lines with ids, timestamps, URLs and a JSON
-# schema, not prose (English prose is about 4). Measured on one 16.7k-conversation
-# GitHub, Linear and Slack workspace: 29M characters over every step came to 13.6M
-# input tokens (cached reads counted), 2.15. The range is what other text could be.
+# Characters per token of what is sent: chat lines with ids, URLs and a JSON schema
+# are denser than prose (English prose is about 4). 2.2 is what a full audit of a
+# GitHub, Linear and Slack workspace measured, cached reads counted; the range covers
+# text that tokenizes better or worse.
 CHARS_PER_TOKEN = 2.2
 CHARS_PER_TOKEN_RANGE = (3.0, 2.0)  # (fewest tokens, most tokens) for the same characters
 
