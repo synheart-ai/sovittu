@@ -1051,6 +1051,12 @@ def test_a_candidate_given_the_wrong_conversation_number_follows_its_messages():
     q = cand(2, "Reconsider Postgres", "P-e")
     by_conv, _ = extract.route([revisit, db], [dict(q, conversation=1)])
     assert by_conv[1] == [dict(q, conversation=1)]
+    # Its author wrote in the conversation it named: the model had it right, whatever it cited.
+    kafka = row("C1:6.0", [("P-a", "shall we move the queue to Kafka?"), ("P-b", "ok, let's do it")])
+    late = row("C1:7.0", [("P-x", "hi"), ("P-a", "I will be late, the Kafka migration docs wait")])
+    agreed = cand(1, "We will use Kafka for the queue", "P-a", "m2")
+    by_conv, _ = extract.route([kafka, late], [agreed])
+    assert by_conv[1] == [agreed]
     # Two other conversations fit: ambiguous, left alone.
     twin = row("C1:5.0", [("P-a", "a"), ("P-b", "b"), ("P-d", "Postgres it is")])
     by_conv, _ = extract.route([lunch, db, twin], [wrong])

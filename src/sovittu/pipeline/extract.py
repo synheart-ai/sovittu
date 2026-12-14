@@ -21,6 +21,7 @@ from sovittu.files import write_private
 from sovittu.inputs import dates
 from sovittu.inputs import emoji as emoji_mod
 from sovittu.pipeline.cues import may_match
+from sovittu.pipeline.group import words
 from sovittu.pipeline.model import Model, ModelError
 
 PROMPT_VERSION = "7"
@@ -364,21 +365,14 @@ def message_ts(row: dict, ref) -> str | None:
     return ref if any(m["ts"] == ref for m in row["messages"]) else None
 
 
-_WORD = re.compile(r"\w{4,}")
-
-
-def _words(s: str) -> set[str]:
-    return {w.casefold() for w in _WORD.findall(s)}
-
-
 def _fits(row: dict, c: dict) -> tuple[bool, bool]:
     """Whether the messages a candidate cites in `row` were written by the person it
     names, and whether they hold any of its subject's or statement's words."""
     cited = {message_ts(row, x) for x in _list(c.get("sources"))}
     msgs = [m for m in row["messages"] if m["ts"] in cited]
     by = _text(c.get("made_by"))
-    said = _words(f"{_text(c.get('subject'))} {_text(c.get('statement'))}")
-    return bool(by) and any(m.get("who") == by for m in msgs), bool(said & _words(" ".join(m["text"] for m in msgs)))
+    said = words(f"{_text(c.get('subject'))} {_text(c.get('statement'))}")  # stopwords left out
+    return bool(by) and any(m.get("who") == by for m in msgs), bool(said & words(" ".join(m["text"] for m in msgs)))
 
 
 def route(rows: list[dict], raw) -> tuple[dict[int, list], int]:
@@ -386,8 +380,8 @@ def route(rows: list[dict], raw) -> tuple[dict[int, list], int]:
 
     Messages are cited as m1, m2… within each conversation, so a candidate given the
     wrong conversation number cites that conversation's messages instead. It is moved
-    only on two signs together: the messages it cites in the conversation it named
-    neither come from the person it names nor hold any of its words, and the
+    only when the person it names wrote nothing in the conversation it named, the
+    messages it cites there hold none of its words (stopwords aside), and the
     same-numbered messages of exactly one other conversation of the call do both.
     Words alone aren't enough: a revisit repeats the words of the decision it revisits."""
     by_conv: dict[int, list] = {k: [] for k in range(1, len(rows) + 1)}
@@ -399,7 +393,9 @@ def route(rows: list[dict], raw) -> tuple[dict[int, list], int]:
         if not (isinstance(k, int) and not isinstance(k, bool) and k in by_conv):
             dropped += 1
             continue
-        if len(rows) > 1 and not any(_fits(rows[k - 1], c)):
+        named = rows[k - 1]
+        by = _text(c.get("made_by"))
+        if len(rows) > 1 and not any(m.get("who") == by for m in named["messages"]) and not any(_fits(named, c)):
             fits = [j for j in by_conv if j != k and all(_fits(rows[j - 1], c))]
             if len(fits) == 1:
                 k = fits[0]
