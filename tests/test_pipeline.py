@@ -1200,3 +1200,16 @@ def test_a_choice_follows_its_messages_into_a_regrouped_item_but_not_a_revisited
     a, b = cand("C1:1#a", ["1.0"]), cand("C1:5#b", ["5.0"])
     r = run([{"id": "D-b", "members": [b["id"]], "conflicts": []}], [b], {"D-b": "rejected"}, [("D-a", [a, b])], [a, b])
     assert r["status"] == {} and set(r["orphaned"]) == {"D-b"}
+    # Even when the rejected revisit has more mentions than the decision it joins.
+    b2 = [cand("C1:5#b", ["5.0"]), cand("C1:6#c", ["6.0"])]
+    r = run(
+        [
+            {"id": "D-a", "members": [a["id"]], "conflicts": []},
+            {"id": "D-b", "members": [c["id"] for c in b2], "conflicts": []},
+        ],
+        [a, *b2],
+        {"D-b": "rejected"},
+        [("D-a", [a, *b2])],
+        [a, *b2],
+    )
+    assert r["status"] == {} and set(r["orphaned"]) == {"D-b"}

@@ -92,7 +92,7 @@ def _carry_review(cache: Path, data: dict) -> int:
                 anchors[cid] = anc
     new = _anchors(data, ops)
     cands = {c["id"]: c for c in data["candidates"]}
-    first = {  # each item's earliest mention, which its ID comes from
+    first = {  # each item's earliest mention, which its ID comes from (members are in time order)
         cl["id"]: anchor(cands.get(cl["members"][0]) or {"id": cl["members"][0]})
         for cl in data["clusters"]
         if cl.get("members")
@@ -135,8 +135,11 @@ def _carry_review(cache: Path, data: dict) -> int:
             mine = {m for a in anchors.get(cid, []) for m in _messages(a)}
             theirs = {m for a in new[target] for m in _messages(a)}
             head = set(_messages(first.get(target, "")))
-            if theirs and not (head and head <= mine) and len(mine & theirs) * 2 <= len(theirs):
+            owns_head = bool(head) and head <= mine
+            if theirs and not owns_head and len(mine & theirs) * 2 <= len(theirs):
                 return False
+            if choice["status"] == "rejected" and not owns_head:
+                return False  # a rejected revisit, however long, never rejects the decision it revisits
         for key in ("status", "settled"):
             if choice[key] is not None:
                 review[key][target] = choice[key]
