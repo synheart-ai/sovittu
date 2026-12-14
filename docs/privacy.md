@@ -28,7 +28,7 @@ Message text can still contain names nobody listed, misspellings, lowercase name
 ## Choosing a model
 
 - **Hosted model, your key.** Text goes to that provider under your account and their terms. Check your provider's data retention settings; many offer zero data retention for API traffic.
-- **Local model.** Run `--model local:<name>` against a model served on your own machine by Ollama, LM Studio or any OpenAI-compatible server. Nothing leaves your machine. It is slower, and a little less accurate: on the [benchmark](../bench/README.md), qwen3:32b scores an F1 of 95% and qwen3:8b 89%, against 99% for Claude Opus. Local models also miss most reopenings (a decision questioned or reversed later), which Claude finds. With Ollama, set `OLLAMA_CONTEXT_LENGTH=32768`: by default it may shorten Sovittu's prompts without an error.
+- **Local model.** Run `--model local:<name>` against a model served on your own machine by Ollama, LM Studio or any OpenAI-compatible server. Nothing leaves your machine. It is slower, and a little less accurate: on the [benchmark](../bench/README.md), qwen3:32b scores an F1 of 95% and qwen3:8b 89%, against 99% for Claude Opus. They also show a few fewer reopenings (a decision questioned or reversed later): 7 to 9 of 12, against 10 for Claude Opus. With Ollama, set `OLLAMA_CONTEXT_LENGTH=32768`: by default it may shorten Sovittu's prompts without an error.
 
 Run `sovittu models` to see what's supported.
 

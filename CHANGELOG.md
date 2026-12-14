@@ -7,7 +7,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - Local models are much more accurate: on the new benchmark (`bench/`), qwen3:8b goes from an F1 of 70% to 95%, and qwen3:32b from 92% to 98%. Messages are now cited as `m1`, `m2`, … instead of Slack timestamps, and local models read 5 conversations per call instead of 25. The first audit after upgrading asks the model again, because the prompt changed.
 - The docs say to start Ollama with `OLLAMA_CONTEXT_LENGTH=32768`. With a smaller context window, Ollama shortens prompts without an error.
 - `bench/`: a made-up workspace with an answer key, to measure any model, Claude or local.
-- More reopenings are found. A later decision that changes an earlier one without saying so, and a question that doubts a decision ("are we still sure about Postgres?"), are now joined to that decision and shown as reopenings. On the benchmark, Claude Opus shows 10 of 12 reopenings instead of 8, and Haiku 9 instead of 5. Grouping asks the model a few more small questions, and the first audit after upgrading asks them all once.
+- More reopenings are found. A later decision that changes an earlier one without saying so, and a question that doubts a decision ("are we still sure about Postgres?"), are now joined to that decision and shown as reopenings. On the benchmark, Claude Opus shows 10 of 12 reopenings instead of 8, Haiku 9 instead of 5, and the qwen3 models 7 to 9 instead of 1 to 3. Grouping asks the model a few more small questions, and the first audit after upgrading asks them all once.
 - The benchmark scores reopenings as the report shows them, after grouping.
 
 ## 0.1.0 — 2026-12-13
