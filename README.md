@@ -50,7 +50,25 @@ sovittu review
 
 The [usage guide](#usage) walks through a whole run.
 
-Your export stays on your machine. Sovittu sends message text only to the model provider you choose, using your own API key, after pseudonymizing workspace identities and checking for potential leaks. It can also use a local model, so that nothing leaves your machine at all.
+Your export stays on your machine. Sovittu sends message text only to the model provider you choose, using your own API key, after pseudonymizing workspace identities and checking for potential leaks. Or [run it fully locally](#nothing-has-to-leave-your-machine), so that nothing leaves your machine at all.
+
+## Nothing has to leave your machine
+
+With a model running on your own computer, no message text goes to a model provider. The only network calls left are `sovittu fetch` reading your own Slack, GitHub, Linear and Notion; with a Slack export you already have, there are none.
+
+```bash
+# Ollama serves the model: install it from ollama.com, then
+OLLAMA_CONTEXT_LENGTH=32768 ollama serve   # a smaller window cuts long prompts silently
+ollama pull qwen3:8b               # about 10 GB in use: fits a 16 GB laptop
+sovittu run --model local:qwen3:8b
+```
+
+With 48 GB of memory or more, use `qwen3:32b` (about 29 GB in use) instead: it reports fewer things that aren't decisions.
+
+On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), both find almost everything Claude does. They differ in three ways:
+- they report a few more things that aren't decisions, which you reject in review;
+- they miss most reopenings, the moments a settled decision is questioned or reversed;
+- they are slower: several times slower than Claude on a laptop, so start a large run and come back to it.
 
 ---
 
@@ -178,7 +196,7 @@ Why a Slack app: Slack's API only accepts tokens issued to an app. One made in y
 |---|---|---|
 | Claude (default) | `export ANTHROPIC_API_KEY=…`, from a [Claude Console](https://platform.claude.com) account (a Claude chat plan doesn't include API access) | The numbers you'll share |
 | Claude Haiku | add `--model anthropic:claude-haiku-5-5` | Trying the flow; costs a few cents for a year of a busy channel |
-| A local model | `ollama pull qwen3:32b`, then `--model local:qwen3:32b`; `qwen3:8b` on a 16 GB laptop | Nothing may leave your machine. On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds 99% of what Claude Opus finds and qwen3:8b 98%, with a few more false alarms; both are slower |
+| A local model | `ollama pull qwen3:32b`, then `--model local:qwen3:32b` (48 GB of memory); `qwen3:8b` on a 16 GB laptop | Nothing may leave your machine. On [the benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds 99% of what Claude Opus finds and qwen3:8b 98%, with a few more false alarms; both are slower |
 
 With Ollama, start the server with a larger context window, `OLLAMA_CONTEXT_LENGTH=32768 ollama serve` (or set it in the Ollama app's settings). Ollama shortens a longer prompt without an error, and the model then misses whatever was cut.
 
