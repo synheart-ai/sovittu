@@ -263,7 +263,11 @@ MODELS_HELP = f"""Supported models
                       or any OpenAI-compatible server. Nothing leaves your machine.
                       Endpoint: SOVITTU_LOCAL_URL (default {DEFAULT_LOCAL_URL}).
                       Example: ollama pull qwen3:32b, then --model local:qwen3:32b
+                      (qwen3:8b on a 16 GB machine). With Ollama, start it with
+                      OLLAMA_CONTEXT_LENGTH=32768: it shortens longer prompts silently.
 
-Smaller local models find fewer decisions and make more mistakes; review catches
-the mistakes, not what was missed.
+Local models read fewer conversations per call, so they take longer. On the
+benchmark in bench/, qwen3:32b and qwen3:8b find nearly everything Claude does but
+report a little more that isn't a decision, and miss most reopenings; review
+catches false alarms, not what was missed.
 """

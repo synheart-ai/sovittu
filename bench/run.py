@@ -56,6 +56,7 @@ def run_once(spec: str, work: Path) -> tuple[Score, dict]:
         "cost_usd": model_mod.cost(model.name, u) if u is not None else None,
         "units": prepared.units,
         "messages": prepared.messages,
+        "candidates": ex.candidates,  # what the model reported, to rescore without asking again
     }
     return s, info
 
@@ -70,9 +71,9 @@ def report(spec: str, runs: list[tuple[Score, dict]]) -> str:
     last, info = runs[-1]
     lines = [f"\n{spec}  ({len(runs)} run{'s' if len(runs) != 1 else ''})"]
     for name in ("precision", "recall", "f1"):
-        v = m[name]
+        v, w = m[name], m[f"lenient_{name}"]
         spread = f"  (range {_pct(v['min']).strip()}–{_pct(v['max']).strip()})" if len(runs) > 1 else ""
-        lines.append(f"  {name:<10}{_pct(v['mean'])}{spread}")
+        lines.append(f"  {name:<10}{_pct(v['mean'])}{spread}   lenient {_pct(w['mean']).strip()}")
     secs = sum(i["seconds"] for _, i in runs) / len(runs)
     lines.append(f"  time      {secs:6.1f}s a run, {info['calls']} calls, {info['failed_units']} units failed")
     lines.append("  Last run:")

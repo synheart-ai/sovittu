@@ -600,6 +600,7 @@ class Item:
 @dataclass
 class Key:
     items: list[Item] = field(default_factory=list)
+    conversation_of: dict[str, str] = field(default_factory=dict)  # ts → conversation id
     messages: int = 0
     conversations: int = 0
 
@@ -628,6 +629,7 @@ def build(path: Path) -> Key:
             when = t0 + timedelta(minutes=3 * k)
             ts = _ts(when, serial)
             stamps.append(ts)
+            key.conversation_of[ts] = conv_id
             out = {"type": "message", "user": ids[m["who"]], "ts": ts, "text": m["text"]}
             if thread:
                 out["thread_ts"] = stamps[0]

@@ -10,6 +10,11 @@ candidate per item, preferring a candidate of a type the key accepts. Then:
 
 Gray-zone items (`required=False`) and further candidates for an item already
 matched (the grouping step merges those) count neither way.
+
+The lenient score forgives citations: a false positive of an accepted type, in
+the same conversation as a required item still unmatched, is counted as finding
+it. The gap between the two scores is the share of right findings that cite the
+wrong message, which matters because Sovittu links every item to its sources.
 """
 
 from __future__ import annotations
@@ -30,6 +35,7 @@ class Score:
     candidates: int = 0
     duplicates: int = 0
     gray: int = 0
+    rescued: int = 0  # false positives the lenient score counts as found (right type, wrong message)
     negatives_hit: int = 0  # hard negatives with a candidate on them
     negatives: int = 0
     by_type: dict = field(default_factory=dict)  # expected type → [found, of]
@@ -53,11 +59,31 @@ class Score:
         p, r = self.precision, self.recall
         return 2 * p * r / (p + r) if p + r else 0.0
 
+    @property
+    def lenient_precision(self) -> float:
+        tp = self.tp + self.rescued
+        return tp / (tp + self.fp - self.rescued) if tp + self.fp - self.rescued else 0.0
+
+    @property
+    def lenient_recall(self) -> float:
+        return (self.tp + self.rescued) / (self.tp + self.fn) if self.tp + self.fn else 0.0
+
+    @property
+    def lenient_f1(self) -> float:
+        p, r = self.lenient_precision, self.lenient_recall
+        return 2 * p * r / (p + r) if p + r else 0.0
+
     def as_dict(self) -> dict:
         return {
             "precision": round(self.precision, 3),
             "recall": round(self.recall, 3),
             "f1": round(self.f1, 3),
+            "lenient": {
+                "precision": round(self.lenient_precision, 3),
+                "recall": round(self.lenient_recall, 3),
+                "f1": round(self.lenient_f1, 3),
+                "rescued": self.rescued,
+            },
             "tp": self.tp,
             "fp": self.fp,
             "fn": self.fn,
@@ -95,6 +121,7 @@ def score(key: Key, candidates: list[dict]) -> Score:
         if ci not in item_of and ii not in cand_of:
             item_of[ci], cand_of[ii] = ii, ci
 
+    wrong: list[int] = []  # candidates counted as false positives
     for ci, c in enumerate(candidates):
         if ci in item_of:
             item = positives[item_of[ci]]
@@ -102,12 +129,14 @@ def score(key: Key, candidates: list[dict]) -> Score:
                 s.gray += 1
             elif c.get("type") not in item.accepted:
                 s.fp += 1
+                wrong.append(ci)
                 s.false_positives.append((c.get("statement", ""), f"type {c.get('type')}, expected {item.kind}"))
             continue
         if any(srcs[ci] & i.sources for i in positives):
             s.duplicates += 1
             continue
         s.fp += 1
+        wrong.append(ci)
         on = [i for i in negatives if srcs[ci] & i.sources]
         s.false_positives.append((c.get("statement", ""), f"hard negative: {on[0].note}" if on else "unlabelled"))
     s.negatives_hit = sum(1 for i in negatives if any(src & i.sources for src in srcs))
@@ -129,6 +158,22 @@ def score(key: Key, candidates: list[dict]) -> Score:
             s.fn += 1
             s.misses.append(item.id)
         _details(s, item, c, right)
+
+    # Lenient: each false positive may stand for one unmatched required item of an
+    # accepted type in its conversation.
+    open_items = [
+        i
+        for ii, i in enumerate(positives)
+        if i.required and not (ii in cand_of and candidates[cand_of[ii]].get("type") in i.accepted)
+    ]
+    for ci in wrong:
+        convs = {key.conversation_of.get(ts) for ts in srcs[ci]}
+        hit = next(
+            (i for i in open_items if i.conversation in convs and candidates[ci].get("type") in i.accepted), None
+        )
+        if hit is not None:
+            open_items.remove(hit)
+            s.rescued += 1
     return s
 
 
@@ -150,7 +195,7 @@ def _details(s: Score, item: Item, c: dict | None, right: bool) -> None:
 def mean(scores: list[Score]) -> dict:
     """Averages over runs, with the range, for the summary table."""
     out = {}
-    for name in ("precision", "recall", "f1"):
+    for name in ("precision", "recall", "f1", "lenient_precision", "lenient_recall", "lenient_f1"):
         vals = [getattr(x, name) for x in scores]
         out[name] = {"mean": round(sum(vals) / len(vals), 3), "min": round(min(vals), 3), "max": round(max(vals), 3)}
     return out

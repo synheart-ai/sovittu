@@ -178,7 +178,9 @@ Why a Slack app: Slack's API only accepts tokens issued to an app. One made in y
 |---|---|---|
 | Claude (default) | `export ANTHROPIC_API_KEY=…`, from a [Claude Console](https://platform.claude.com) account (a Claude chat plan doesn't include API access) | The numbers you'll share |
 | Claude Haiku | add `--model anthropic:claude-haiku-5-5` | Trying the flow; costs a few cents for a year of a busy channel |
-| A local model | `ollama pull qwen3:32b`, then `--model local:qwen3:32b` | Nothing may leave your machine; slower and finds less |
+| A local model | `ollama pull qwen3:32b`, then `--model local:qwen3:32b`; `qwen3:8b` on a 16 GB laptop | Nothing may leave your machine. On [our benchmark](https://github.com/synheart-ai/sovittu/blob/main/bench/README.md), qwen3:32b finds 99% of what Claude Opus finds and qwen3:8b 98%, with a few more false alarms; both are slower |
+
+With Ollama, start the server with a larger context window, `OLLAMA_CONTEXT_LENGTH=32768 ollama serve` (or set it in the Ollama app's settings). Ollama shortens a longer prompt without an error, and the model then misses whatever was cut.
 
 To get an Anthropic key: create a Claude Console account at [platform.claude.com](https://platform.claude.com), open **Settings → API keys**, choose **Create key**, and copy it. Then set it the same way as the Slack token, so it stays out of your shell history:
 
