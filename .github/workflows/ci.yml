@@ -82,3 +82,4 @@ jobs:
           uv pip install --python /tmp/smoke dist/*.whl
           /tmp/smoke/bin/sovittu --help >/dev/null
           /tmp/smoke/bin/python -m sovittu --version
+          (cd "$RUNNER_TEMP" && /tmp/smoke/bin/sovittu sample --no-review && test -s sovittu-sample/index.html)  # the sample ships in the wheel

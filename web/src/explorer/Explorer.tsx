@@ -93,6 +93,12 @@ export function Explorer({ report }: { report: Report }) {
 
   return (
     <div class="ex" ref={root}>
+      {report.workspace.sample && (
+        <p class="ex-sample">
+          <strong>Sample report.</strong> {report.workspace.name} is a made-up company: everything here is what Sovittu
+          found in its made-up Slack messages.
+        </p>
+      )}
       <header class="ex-hero">
         <div class="ex-wrap">
           <div class="ex-top">
@@ -118,7 +124,8 @@ export function Explorer({ report }: { report: Report }) {
               ? `Of the ${n(checkable)} decisions whose proof could be checked, ${n(ev.found)} were carried out. `
               : ""}
             {report.review && report.review.notReviewed > 0
-              ? `${n(report.review.notReviewed)} items aren’t reviewed yet: run sovittu review to confirm them.`
+              ? `${n(report.review.notReviewed)} items aren’t reviewed yet` +
+                (report.workspace.sample ? ": this is what the model found." : ": run sovittu review to confirm them.")
               : "Every item here was confirmed in review."}
           </p>
           <div class="ex-stats">

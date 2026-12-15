@@ -77,3 +77,7 @@ Models aren't deterministic: use `--runs 3` or more and read the range, not just
 ## Adding to it
 
 Add conversations to `CONVERSATIONS` in `scenario.py` with their labels. Use only invented people and companies, never anything from a real workspace. A revisit names the conversation it revisits with `reopens=`. `tests/test_bench.py` checks that every label stays inside one conversation, that names are pseudonymized, that every revisit names an earlier decision, and that a perfect answer scores 100% with every reopening shown.
+
+## The sample
+
+`sovittu sample` ships Larkspur too, with the follow-ups a real workspace has: messages saying work shipped, and done reactions. They live in [`sample.py`](sample.py), not in the benchmark, so they never change its score. `uv run python -m bench.sample` writes the sample's export and runs a real audit of it with Claude Opus (about half a dollar). Run it after changing `scenario.py` or the follow-ups: `tests/test_sample.py` fails until you do.

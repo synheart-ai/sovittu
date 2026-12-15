@@ -7,6 +7,13 @@
 
 **What we agreed. What we promised. What happened next.**
 
+**[See a sample report](https://synheart-ai.github.io/sovittu/)** of Larkspur, a made-up company, or open it on your machine in a minute, with no Slack and no API key:
+
+```bash
+uv tool install sovittu    # or: pipx install sovittu
+sovittu sample
+```
+
 A choice gets made in one thread. Someone takes the next step in another. A month later, the same question comes back—and the reasoning is buried somewhere between them.
 
 Sovittu follows that history. It turns the Slack channels you choose into a source-linked record of decisions, commitments, and the moments a settled question became open again. You review the findings before they count.
