@@ -424,8 +424,8 @@ def run_model_steps(args, prepared, channel_names: list[str], home: Path) -> int
     )
     if set_aside:
         print(
-            f"    {plural(set_aside, 'earlier review choice')} match nothing found this time: set aside, "
-            "not counted (they come back if a later run finds those messages again)"
+            f"    {plural(set_aside, 'earlier review choice')} set aside, not counted: what they were about "
+            "isn't found this time, or is now part of another item (they come back if a later run finds it again)"
         )
     clock.lap("topics and grouping")
     from sovittu.pipeline import shipped as shipped_mod
