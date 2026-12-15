@@ -4,6 +4,8 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 
 ## Unreleased
 
+- The story's "settle these first" card shows a decision's short title when its line doesn't fit, instead of cutting it off, and the share card names the right command, `sovittu share`.
+
 ## 0.1.1 — 2026-12-15
 
 - `sovittu sample` opens Larkspur, a made-up company, without your own Slack: its report and the review page, from results shipped with Sovittu, so no model or key is needed. `--live` audits it with your own model instead. The same report is [online](https://synheart-ai.github.io/sovittu/).
