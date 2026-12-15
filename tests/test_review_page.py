@@ -306,3 +306,39 @@ def test_build_opens_the_report_in_a_new_tab(browsing_server, tmp_path):
     report = tmp_path / "out" / "index.html"
     assert got == {"report": str(report.resolve()), "opened": True}
     assert opened[0].startswith(server) and opened[1:] == [report.resolve().as_uri()]
+
+
+def test_a_taken_port_moves_to_the_next_free_one():
+    with ThreadingHTTPServer(("127.0.0.1", 0), review.BaseHTTPRequestHandler) as taken:
+        port = taken.server_address[1]
+        httpd = review._bind(review.BaseHTTPRequestHandler, port)
+        try:
+            assert httpd.server_address[1] != port
+            assert port < httpd.server_address[1] <= port + 19
+        finally:
+            httpd.server_close()
+
+
+def test_every_port_taken_says_to_pick_one(monkeypatch):
+    def busy(self, *a, **k):
+        raise OSError(review.errno.EADDRINUSE, "Address already in use")
+
+    monkeypatch.setattr(ThreadingHTTPServer, "__init__", busy)
+    with pytest.raises(review.ReviewError, match=r"ports 7337-7356 are all in use .*--port"):
+        review._bind(review.BaseHTTPRequestHandler, 7337)
+
+
+def test_review_command_prints_one_line_when_it_cannot_listen(monkeypatch, capsys):
+    from sovittu.cli import main
+
+    def fail(*a, **k):
+        raise review.ReviewError(
+            "ports 7337-7356 are all in use (is another `sovittu review` running?); pick one with --port"
+        )
+
+    monkeypatch.setattr(review, "serve", fail)
+    assert main(["review", "--no-open"]) == 2
+    err = capsys.readouterr().err
+    assert err.strip().splitlines() == [
+        "sovittu: ports 7337-7356 are all in use (is another `sovittu review` running?); pick one with --port"
+    ]

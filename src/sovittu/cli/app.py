@@ -589,7 +589,7 @@ def review(args) -> int:
 
     try:
         review_mod.serve(home_dir() / "cache", Path(args.out), port=args.port, open_browser=not args.no_open)
-    except FileNotFoundError as e:
+    except (FileNotFoundError, review_mod.ReviewError) as e:
         raise ExportError(str(e)) from e
     return 0
 
