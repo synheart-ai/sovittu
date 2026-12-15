@@ -68,13 +68,13 @@ Shows what the leak check found in the last `audit`, with the text around each h
 
 ## `sovittu review`
 
-Opens the local review page (`http://127.0.0.1:7337`, with a one-time token in the link; other sites in your browser can't read it). It has the look of the report: decisions, commitments and questions in tabs, a list on the left and the item you're reading on the right, with every place it was said. For each one you **Confirm** or **Reject** it (left out of every number), say whether a decision is settled or a question answered (or leave it to Sovittu), merge items that are one, or move mentions that aren't into a new item. Each item shows its state, an item you act on stays in the list until you change the view, and every choice can be undone while the page is open. Choices are saved as you make them. Click **Build report**, or stop the command with Ctrl+C, to rebuild the report from them.
+Opens the local review page (`http://127.0.0.1:7337`, with a one-time token in the link; other sites in your browser can't read it). It has the look of the report: decisions, commitments and questions in tabs, a list on the left and the item you're reading on the right, with every place it was said. For each one you **Confirm** or **Reject** it (left out of every number), say whether a decision is settled or a question answered (or leave it to Sovittu), merge items that are one, or move mentions that aren't into a new item. Messages show their Slack formatting (bold, italic, strike, code, lists, emoji and mentions); their text is never run as HTML. Each item shows its state, an item you act on stays in the list, dimmed, until you change the view or click **Hide**, and every choice can be undone while the page is open. Choices are saved as you make them. Click **Build report**, or stop the command with Ctrl+C, to rebuild the report from them; Build report also opens it in a new tab, unless you passed `--no-open`.
 
 Keys: `j`/`k` move, `y` confirms, `n` rejects, `s` cycles settled, `x` picks an item to merge, `u` undoes, `/` searches. **Confirm the rest…** confirms every item not reviewed yet, of every type, after asking; it can be undone too.
 
 | Option | Default | Description |
 |---|---|---|
-| `--port <n>` | `7337` | Local port. |
+| `--port <n>` | `7337` | Local port. When it is taken (say, by another review), the next free one is used and printed. |
 | `--no-open` | off | Don't open the browser automatically. |
 | `--out <dir>` | `./sovittu-report` | Where Build report writes the report. |
 

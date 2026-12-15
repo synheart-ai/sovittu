@@ -9,6 +9,7 @@ All notable changes to this project are documented here, in [Keep a Changelog](h
 - `bench/`: a made-up workspace with an answer key, to measure any model, Claude or local.
 - More reopenings are found. A later decision that changes an earlier one without saying so, and a question that doubts a decision ("are we still sure about Postgres?"), are now joined to that decision and shown as reopenings. On the benchmark, Claude Opus shows 10 of 12 reopenings instead of 8, Haiku 9 instead of 5, and the qwen3 models 7 to 9 instead of 1 to 3. Grouping asks the model a few more small questions, and the first audit after upgrading asks them all once.
 - The benchmark scores reopenings as the report shows them, after grouping.
+- `sovittu review`: **Build report** opens the report in a new tab. Messages show their Slack formatting (bold, italic, strike, code, lists, emoji, mentions) instead of the raw marks. The Confirm / Reject / Next bar no longer covers the end of an item. Items you just reviewed stay in the list, dimmed, with a note saying why. When port 7337 is taken, review uses the next free port instead of stopping with a traceback.
 
 ## 0.1.0 — 2026-12-13
 
