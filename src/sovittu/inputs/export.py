@@ -161,6 +161,74 @@ _ORG_FILLER = frozenset(
         "official",
     ]
 )
+# Words that, beside the organization's name, show an account is the organization's
+# own ("Acme Support", `acme-ops`, `admin@`), not a person's. Words that are also
+# common given names or surnames (Dev, Main, Sales…) are left out.
+ROLE_WORDS = frozenset(
+    [
+        "admin",
+        "admins",
+        "support",
+        "team",
+        "research",
+        "design",
+        "engineering",
+        "ops",
+        "operations",
+        "info",
+        "hello",
+        "devops",
+        "bot",
+        "bots",
+        "hr",
+        "people",
+        "marketing",
+        "platform",
+        "product",
+        "products",
+        "finance",
+        "legal",
+        "security",
+        "office",
+        "billing",
+        "accounts",
+        "account",
+        "notifications",
+        "notify",
+        "noreply",
+        "ci",
+        "test",
+        "testing",
+        "qa",
+        "data",
+        "infra",
+        "mobile",
+        "web",
+        "app",
+        "apps",
+        "cloud",
+        "labs",
+        "lab",
+        "studio",
+        "official",
+        "community",
+        "help",
+        "contact",
+        "jobs",
+        "careers",
+        "news",
+        "service",
+        "services",
+        "system",
+        "systems",
+        "shared",
+        "workspace",
+        "org",
+        "core",
+        "internal",
+        "external",
+    ]
+)
 _SECOND_LEVEL = frozenset({"co", "com", "org", "net", "ac", "gov", "edu", "ne", "or"})
 
 
@@ -224,6 +292,13 @@ class SlackExport:
             if isinstance(uid, str) and isinstance(logins, list):
                 self.handles[uid] = {x for x in logins if isinstance(x, str) and x}
         self.org_words = org_words(self._emails())
+        # Accounts whose address says they are the organization's own: admin@, acme@.
+        self.org_evidence: set[str] = {
+            uid
+            for uid, e in self._emails_by_user().items()
+            if (local := [w for w in re.split(r"[-_.+]+", e.split("@", 1)[0].casefold()) if w])
+            and all(w in ROLE_WORDS or w in self.org_words for w in local)
+        }
 
     def __enter__(self) -> SlackExport:
         return self
@@ -341,13 +416,16 @@ class SlackExport:
             )
         return out
 
-    def _emails(self) -> list[str]:
-        out = []
+    def _emails_by_user(self) -> dict[str, str]:
+        out = {}
         for u in _list(self._json("users.json", [])):
             p = u.get("profile") if isinstance(u, dict) and isinstance(u.get("profile"), dict) else {}
-            if isinstance(p.get("email"), str):
-                out.append(p["email"])
+            if isinstance(p.get("email"), str) and isinstance(u.get("id"), str):
+                out[u["id"]] = p["email"]
         return out
+
+    def _emails(self) -> list[str]:
+        return list(self._emails_by_user().values())
 
     def day_files(self, channel: Channel) -> list[tuple[date, str]]:
         """The channel's day files, oldest first."""

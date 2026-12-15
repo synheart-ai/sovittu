@@ -182,6 +182,7 @@ def audit(args) -> int:
             home_dir(),
             read_images=not args.no_ocr,
             emoji_table=emoji_mod.table(home_dir(), args.done_emoji),
+            name=getattr(args, "name", ""),
         )
 
     span = f"{day_words(args.since)} – {day_words(args.until)}"
@@ -206,9 +207,10 @@ def audit(args) -> int:
         f"(names of all {prepared.people:,} people known are replaced wherever they appear)"
     )
     if prepared.org_accounts:
+        shown = ", ".join(prepared.org_accounts[:5]) + (" …" if len(prepared.org_accounts) > 5 else "")
         print(
-            f"    {plural(prepared.org_accounts, 'account')} named after the organization: its name stays readable. "
-            "If one is a person, list that name in .sovittu/names.txt"
+            f"    Named after the organization, so its name stays readable: {shown}. "
+            "If one is a person, list their name in .sovittu/names.txt"
         )
     print(
         f"  {prepared.messages:,} messages · {prepared.units:,} conversations · "

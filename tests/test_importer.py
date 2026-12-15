@@ -571,14 +571,22 @@ def test_the_organizations_name_is_not_a_persons():
 
     admin = user("U2", "acme", "Acme")  # the shared admin login
     sarah = user("U1", "sarah", "Sarah Lee", "Sarah", "Lee")
+    # A name alone could be a person's ("Ada" at ada.com): it takes more to call it the organization's.
     p = Pseudonymizer(b"k" * 32, {"U1": sarah, "U2": admin}, org_words=words, handles={"GH9": {"acme"}})
-    out = p.text("Sarah ships Acme Cloud")
-    assert "Acme Cloud" in out and "Sarah" not in out and "acme" not in p.spellings
-    assert p.org_accounts == {"U2", "GH9"}  # said in the dry run, so a person among them can be listed
-    # A team account: the organization's name and a role.
+    assert "Acme Cloud" not in p.text("Acme Cloud") and not p.org_accounts
+    # Your --name says so, or its address (admin@, acme@), or a role word in its name.
+    for kw in ({"org_name": "Acme"}, {"org_evidence": {"U2", "GH9"}}):
+        p = Pseudonymizer(b"k" * 32, {"U1": sarah, "U2": admin}, org_words=words, handles={"GH9": {"acme"}}, **kw)
+        out = p.text("Sarah ships Acme Cloud")
+        assert "Acme Cloud" in out and "Sarah" not in out and "acme" not in p.spellings, kw
+        assert p.org_accounts == {"U2", "GH9"}  # listed in the dry run, so a person among them can be spotted
     team = user("L1", "acme-support", "Acme Support")
     p = Pseudonymizer(b"k" * 32, {"U1": sarah, "L1": team}, org_words=words)
     assert "Acme Cloud" in p.text("Acme Cloud") and "Acme Support" not in p.text("ask Acme Support")
+    # Words that are also people's names aren't roles: Dev Kumar at kumar.com is a person.
+    dev = user("U7", "dev.kumar", "Dev Kumar", "Dev", "Kumar")
+    p = Pseudonymizer(b"k" * 32, {"U7": dev}, org_words={"kumar"})
+    assert "Kumar" not in p.text("Kumar approved") and not p.org_accounts
     # Someone whose name it is: a person beats the organization, in every form.
     jo = user("U3", "jo", "Jo Acme", "Jo", "Acme")
     p = Pseudonymizer(b"k" * 32, {"U1": sarah, "U2": admin, "U3": jo}, org_words=words)
@@ -588,10 +596,10 @@ def test_the_organizations_name_is_not_a_persons():
     p = Pseudonymizer(b"k" * 32, {"U4": harvey, "U5": user("U5", "harvey-ai", "Harvey")}, org_words={"harvey"})
     assert "Harvey" not in p.text("Harvey is out today")
     # Accents: either spelling of the organization's account is exempt, and only that.
-    p = Pseudonymizer(b"k" * 32, {"U6": user("U6", "muller", "Müller")}, org_words={"müller"})
+    p = Pseudonymizer(b"k" * 32, {"U6": user("U6", "muller", "Müller")}, org_words={"müller"}, org_name="Müller")
     assert "Muller" in p.text("Muller Cloud") and "Müller" in p.text("Müller Cloud")
     # A name you list is replaced whatever the organization is called.
-    p = Pseudonymizer(b"k" * 32, {"U2": admin}, org_words=words, extra_names=["Acme"])
+    p = Pseudonymizer(b"k" * 32, {"U2": admin}, org_words=words, org_name="Acme", extra_names=["Acme"])
     assert "Acme" not in p.text("Acme Cloud")
     # Without organization words, the shared login's name is a name, as before.
     assert "Acme Cloud" not in Pseudonymizer(b"k" * 32, {"U2": admin}).text("Acme Cloud")
