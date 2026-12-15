@@ -580,6 +580,11 @@ def test_the_organizations_name_is_not_a_persons():
         out = p.text("Sarah ships Acme Cloud")
         assert "Acme Cloud" in out and "Sarah" not in out and "acme" not in p.spellings, kw
         assert p.org_accounts == {"U2", "GH9"}  # listed in the dry run, so a person among them can be spotted
+    # Neither a first-name address nor a --name that isn't the domain's: Ada at ada.com, "Kim's team".
+    ada = user("U8", "ada", "Ada")
+    assert "Ada" not in Pseudonymizer(b"k" * 32, {"U8": ada}, org_words={"ada"}).text("Ada is late")
+    kim = user("U9", "kim", "Kim")
+    assert "Kim" not in Pseudonymizer(b"k" * 32, {"U9": kim}, org_name="Kim's team").text("Kim is late")
     team = user("L1", "acme-support", "Acme Support")
     p = Pseudonymizer(b"k" * 32, {"U1": sarah, "L1": team}, org_words=words)
     assert "Acme Cloud" in p.text("Acme Cloud") and "Acme Support" not in p.text("ask Acme Support")
@@ -603,3 +608,21 @@ def test_the_organizations_name_is_not_a_persons():
     assert "Acme" not in p.text("Acme Cloud")
     # Without organization words, the shared login's name is a name, as before.
     assert "Acme Cloud" not in Pseudonymizer(b"k" * 32, {"U2": admin}).text("Acme Cloud")
+
+
+def test_only_role_addresses_say_an_account_is_the_organizations(tmp_path):
+    import zipfile
+
+    from sovittu.inputs.export import SlackExport
+
+    users = [
+        {"id": "U1", "name": "admin", "profile": {"real_name": "Acme", "email": "admin@acme.com"}},
+        {"id": "U2", "name": "ada", "profile": {"real_name": "Ada", "email": "ada@acme.com"}},
+        {"id": "U3", "name": "ops", "profile": {"real_name": "Acme Ops", "email": "ops.kim@acme.com"}},
+    ]
+    z = tmp_path / "e.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("channels.json", "[]")
+        f.writestr("users.json", __import__("json").dumps(users))
+    with SlackExport(str(z)) as e:
+        assert e.org_words == {"acme"} and e.org_evidence == {"U1"}

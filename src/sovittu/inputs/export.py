@@ -292,12 +292,13 @@ class SlackExport:
             if isinstance(uid, str) and isinstance(logins, list):
                 self.handles[uid] = {x for x in logins if isinstance(x, str) and x}
         self.org_words = org_words(self._emails())
-        # Accounts whose address says they are the organization's own: admin@, acme@.
+        # Accounts whose address says they are the organization's own: admin@, support@.
+        # Not acme@: Ada at ada.com may well be ada@ada.com.
         self.org_evidence: set[str] = {
             uid
             for uid, e in self._emails_by_user().items()
             if (local := [w for w in re.split(r"[-_.+]+", e.split("@", 1)[0].casefold()) if w])
-            and all(w in ROLE_WORDS or w in self.org_words for w in local)
+            and all(w in ROLE_WORDS for w in local)
         }
 
     def __enter__(self) -> SlackExport:

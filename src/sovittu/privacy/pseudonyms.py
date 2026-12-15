@@ -413,7 +413,8 @@ class Pseudonymizer:
         words naming the organization (see `export.org_words`): not names when only
         accounts named after the organization go by them. org_evidence: accounts
         whose address says they are the organization's (`admin@`). org_name: the
-        name you gave with `--name`, whose words are the organization's too."""
+        name you gave with `--name`: its words that are also the email domain's say an
+        account named after them is the organization's ("Kim's team" says nothing)."""
         self._key = key
         self._users = users
         self._ids = _unique_pseudonyms(key, set(users) | set(aliases or ()) | set(extra_ids) | set(handles or ()))
@@ -430,10 +431,10 @@ class Pseudonymizer:
             aliases or {},
             self._ids,
             handles or {},
-            frozenset(map(_key, org_words)) | declared,
+            frozenset(map(_key, org_words)),
             self.org_accounts,
             set(org_evidence),
-            declared,
+            declared & {k for w in org_words for k in (_key(w), _key(_strip_accents(w)))},
         )
         self._forced: set[str] = set()
         for name in extra_names:
@@ -722,8 +723,8 @@ def _org_only_words(
     """The organization's words that only accounts named after it go by, and those
     accounts. An account is the organization's own when every word of its names is
     the organization's or a role, and something says so beyond its name: a role word
-    in it ("Acme Support", `acme-ops`), an address like `admin@` or `acme@` (`evidence`),
-    or a name you gave with `--name` (`declared`). An account named only "Ada" at
+    in it ("Acme Support", `acme-ops`), an address like `admin@` (`evidence`), or a
+    word of both your `--name` and the email domain (`declared`). An account named only "Ada" at
     ada.com could be Ada, so without that it is a person. A word any person goes by
     stays a name: a person beats the organization, so "Harvey" at harvey.ai is still
     replaced."""
