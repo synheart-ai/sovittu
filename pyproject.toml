@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sovittu"
-version = "0.1.0"
+version = "0.1.1"
 description = "What we agreed. What we promised. What happened next."
 readme = "README.md"
 license = "Apache-2.0"
