@@ -164,31 +164,29 @@ _ORG_FILLER = frozenset(
 _SECOND_LEVEL = frozenset({"co", "com", "org", "net", "ac", "gov", "edu", "ne", "or"})
 
 
-def org_words(emails, channels, people=()) -> frozenset[str]:
-    """Words naming the organization itself, from what the export says about it: the
-    email domain at least two accounts share (free mail providers aside), and the
-    owners of GitHub repositories fetched (`gh.<owner>.<repo>` channels), unless the
-    owner is a person (a personal repository: `people` holds the known logins). A person's
-    name rarely is one of them, and an account named after the organization (a shared
-    login, an org-wide GitHub account) would otherwise make the organization's name
-    count as someone's."""
+def org_words(emails) -> frozenset[str]:
+    """Words naming the organization: those of the email domain most accounts use
+    (free mail providers aside), when it is at least a quarter of the distinct
+    addresses and two or more of them. Guests', clients' and ISP domains are a
+    minority; only the organization's own is shared that widely. The pseudonymizer
+    still replaces these words in anyone's name but an account named after the
+    organization (see `Pseudonymizer`)."""
+    addresses = {e.strip().casefold() for e in emails if "@" in e}
     domains: dict[str, int] = {}
-    for e in emails:
-        if "@" in e:
-            labels = e.rsplit("@", 1)[1].casefold().strip(".").split(".")
-            if len(labels) > 1:
-                labels = labels[:-1]  # the top-level domain
-            if len(labels) > 1 and labels[-1] in _SECOND_LEVEL:
-                labels = labels[:-1]  # acme.co.uk
-            domains[labels[-1]] = domains.get(labels[-1], 0) + 1
-    names = [d for d, n in domains.items() if n >= 2 and d not in PUBLIC_MAIL]
-    known = {p.casefold() for p in people}
-    names += [
-        o
-        for c in channels
-        if c.startswith("gh.") and c.count(".") >= 2 and (o := c.split(".")[1]).casefold() not in known
-    ]
-    words = {w for n in names for w in re.split(r"[-_]+", n)}
+    for e in addresses:
+        labels = e.rsplit("@", 1)[1].strip(".").split(".")
+        if len(labels) > 1:
+            labels = labels[:-1]  # the top-level domain
+        if len(labels) > 1 and labels[-1] in _SECOND_LEVEL:
+            labels = labels[:-1]  # acme.co.uk
+        domains[labels[-1]] = domains.get(labels[-1], 0) + 1
+    shared = [(n, d) for d, n in domains.items() if d not in PUBLIC_MAIL]
+    if not shared:
+        return frozenset()
+    n, top = max(shared)
+    if n < 2 or n * 4 < len(addresses):
+        return frozenset()
+    words = re.split(r"[-_]+", top)
     return frozenset(w for w in words if len(w) >= 3 and w.isalpha() and w not in _ORG_FILLER)
 
 
@@ -225,8 +223,7 @@ class SlackExport:
         ):
             if isinstance(uid, str) and isinstance(logins, list):
                 self.handles[uid] = {x for x in logins if isinstance(x, str) and x}
-        logins = {u.handle for u in self.users.values() if u.handle} | {x for v in self.handles.values() for x in v}
-        self.org_words = org_words(self._emails(), self.channels, people=logins)
+        self.org_words = org_words(self._emails())
 
     def __enter__(self) -> SlackExport:
         return self

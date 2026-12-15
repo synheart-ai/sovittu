@@ -55,6 +55,7 @@ class Prepared:
     chars: int = 0
     units_path: Path | None = None
     leaks: leaks.LeakReport | None = None
+    org_accounts: int = 0  # accounts named after the organization: their name isn't a person's
 
 
 def select_channels(export: SlackExport, wanted: list[str], exclude: list[str]) -> list[Channel]:
@@ -109,6 +110,7 @@ def prepare(
         until=until,
         people=pseudo.people + len(export.unknown_authors),
         people_here=len(here),
+        org_accounts=len(pseudo.org_accounts),
         units_path=cache / "units.jsonl",
         images=len(image_ids),
         images_read=len(texts),

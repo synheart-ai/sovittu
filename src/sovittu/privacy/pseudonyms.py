@@ -18,9 +18,9 @@ NFKC-normalized (fullwidth `＠` becomes `@`):
   Korean, Thai and others) are matched anywhere. Names that are also common
   words, and two-letter names, are replaced only when capitalized; one-letter
   names and two-letter English words never. A name two people share becomes `P-?`.
-  A word naming the organization (its shared email domain, the owner of its GitHub
-  repositories) isn't a name on its own, even when an account is named after it;
-  a full name holding it still is;
+  An account named after the organization (its email domain most accounts share)
+  doesn't make the organization's name a person's; a word anyone else goes by
+  stays a name;
 - extra names you list in `.sovittu/names.txt` (nicknames, clients, people
   outside the workspace) become `[name]` in any case;
 - email addresses, including URL-encoded ones and ones on hosts without a dot
@@ -408,13 +408,15 @@ class Pseudonymizer:
         pseudonyms under the same collision rule. extra_names: more names to replace
         with `[name]`, whatever their case. handles: more handles per user ID
         (GitHub logins), replaced whole like Slack handles, never split. org_words:
-        words naming the organization (see `export.org_words`), not replaced when one
-        stands alone as a name: a full name that holds one still is."""
+        words naming the organization (see `export.org_words`): not names when only
+        accounts named after the organization go by them."""
         self._key = key
         self._users = users
         self._ids = _unique_pseudonyms(key, set(users) | set(aliases or ()) | set(extra_ids) | set(handles or ()))
+        # Accounts named after the organization, whose names aren't treated as a person's.
+        self.org_accounts: set[str] = set()
         self._names_map, spellings = _names_to_pseudonyms(
-            users, aliases or {}, self._ids, handles or {}, frozenset(map(_key, org_words))
+            users, aliases or {}, self._ids, handles or {}, frozenset(map(_key, org_words)), self.org_accounts
         )
         self._forced: set[str] = set()
         for name in extra_names:
@@ -656,11 +658,13 @@ def _names_to_pseudonyms(
     ids: dict[str, str],
     handles: dict[str, set[str]] | None = None,
     org_words: frozenset[str] = frozenset(),
+    org_accounts: set[str] | None = None,
 ) -> tuple[dict[str, str], set[str]]:
     """casefolded name → pseudonym (AMBIGUOUS when two people share it), and every
     spelling to search for: NFKC as written, and casefolded ("Gaßner", "gassner")."""
     out: dict[str, str] = {}
     spellings: set[str] = set()
+    org_accounts = org_accounts if org_accounts is not None else set()
     people = {uid: _user_names(u) for uid, u in users.items() if not u.is_bot}
     for uid, extra in aliases.items():
         if uid in users and users[uid].is_bot:
@@ -671,12 +675,14 @@ def _names_to_pseudonyms(
     for uid, logins in (handles or {}).items():
         if not (uid in users and users[uid].is_bot):
             people.setdefault(uid, set()).update(logins)
+    exempt, accounts = _org_only_words(people, org_words)
+    org_accounts.update(accounts)
     for uid, names in people.items():
         names = names | {_strip_accents(n) for n in names}  # "José" is often typed "Jose"
         names = {f for n in names for f in _apostrophe_forms(n)}
         for name in names:
             key = _key(name)
-            if len(key) < 2 or key in TWO_LETTER_WORDS or key in org_words:
+            if len(key) < 2 or key in TWO_LETTER_WORDS or key in exempt:
                 continue
             spellings.add(key)
             spellings.add(unicodedata.normalize("NFKC", name).strip())
@@ -685,6 +691,119 @@ def _names_to_pseudonyms(
             else:
                 out[key] = ids[uid]
     return out, spellings
+
+
+# Words that, beside the organization's name, make an account the organization's own
+# ("Acme Support", "Acme Platform"), not a person's.
+ROLE_WORDS = frozenset(
+    [
+        "admin",
+        "admins",
+        "support",
+        "team",
+        "research",
+        "design",
+        "engineering",
+        "eng",
+        "ops",
+        "operations",
+        "info",
+        "hello",
+        "dev",
+        "devs",
+        "bot",
+        "bots",
+        "hr",
+        "people",
+        "sales",
+        "marketing",
+        "platform",
+        "product",
+        "products",
+        "finance",
+        "legal",
+        "security",
+        "office",
+        "billing",
+        "accounts",
+        "account",
+        "notifications",
+        "notify",
+        "ci",
+        "test",
+        "testing",
+        "qa",
+        "data",
+        "infra",
+        "mobile",
+        "web",
+        "app",
+        "apps",
+        "cloud",
+        "labs",
+        "lab",
+        "studio",
+        "official",
+        "community",
+        "help",
+        "contact",
+        "jobs",
+        "careers",
+        "news",
+        "press",
+        "media",
+        "service",
+        "services",
+        "system",
+        "systems",
+        "shared",
+        "general",
+        "workspace",
+        "org",
+        "main",
+        "core",
+        "internal",
+        "external",
+        "partners",
+        "partner",
+        "store",
+        "shop",
+    ]
+)
+
+
+def _single_words(names: set[str]) -> set[str]:
+    return {k for n in names for k in {_key(n), _key(_strip_accents(n))} if len(k) >= 2 and " " not in k}
+
+
+def _org_only_words(people: dict[str, set[str]], org_words: frozenset[str]) -> tuple[frozenset[str], set[str]]:
+    """The organization's words that are only the names of accounts named after it
+    (a shared admin login, an org-wide GitHub or Linear account, "Acme Support": every
+    word of their names is the organization's or a role), and those accounts. A word
+    any other person goes by stays a name: a person beats the organization, so
+    "Harvey" at harvey.ai is still replaced."""
+    if not org_words:
+        return frozenset(), set()
+    org = org_words | {_key(_strip_accents(w)) for w in org_words}
+
+    own = org | ROLE_WORDS
+
+    def glued(word: str) -> bool:  # "acme", "support", or glued: "acmesupport"
+        return word in own or any(word[:i] in own and word[i:] in own for i in range(2, len(word) - 1))
+
+    def organizational(word: str) -> bool:  # and handles: "acme-support", "acme_ops"
+        return all(map(glued, filter(None, re.split(r"[-_.]+", word))))
+
+    taken: set[str] = set()
+    accounts = set()
+    for uid, names in people.items():
+        mine = _single_words(names)
+        if mine & org and all(map(organizational, mine)):
+            accounts.add(uid)
+        else:  # a person, not the organization's own account
+            taken |= mine
+    exempt = frozenset(org - taken)
+    return exempt, {uid for uid in accounts if _single_words(people[uid]) & exempt}
 
 
 def possessive_names(spellings) -> set[str]:

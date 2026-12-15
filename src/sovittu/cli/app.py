@@ -205,6 +205,11 @@ def audit(args) -> int:
         f"  {prepared.people_here:,} people in these messages, pseudonymized "
         f"(names of all {prepared.people:,} people known are replaced wherever they appear)"
     )
+    if prepared.org_accounts:
+        print(
+            f"    {plural(prepared.org_accounts, 'account')} named after the organization: its name stays readable. "
+            "If one is a person, list that name in .sovittu/names.txt"
+        )
     print(
         f"  {prepared.messages:,} messages · {prepared.units:,} conversations · "
         f"{prepared.chars / 1e6:,.1f}M characters of message text"

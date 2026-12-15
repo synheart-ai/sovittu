@@ -554,27 +554,44 @@ def test_possessive_names_are_pseudonymized_and_placeholders_are_not_names():
 def test_the_organizations_name_is_not_a_persons():
     """An account named after the organization (a shared login, an org-wide GitHub
     account) must not make the organization's name count as someone's: "Acme Cloud"
-    stays readable. People's names, full names holding the word, and names you list
-    are still replaced."""
+    stays readable. A word any person goes by stays a name, in every form."""
     from sovittu.inputs.export import User, org_words
     from sovittu.privacy.pseudonyms import Pseudonymizer
 
-    emails = ["sarah@acme-corp.co.uk", "will@acme-corp.co.uk", "x@gmail.com", "y@gmail.com", "z@solo.io"]
-    words = org_words(emails, ["eng", "gh.acme.api", "gh.acme-labs.web", "gh.x", "gh.kmoss.tool"], people={"KMoss"})
-    assert words == {
-        "acme"
-    }  # shared domain and org repo owners; free mail, one-off domains, a person's repo, "corp", "labs" left out
-    users = {
-        "U1": User("U1", "sarah", "Sarah Lee", "Sarah", "Sarah", False, "Lee"),
-        "U2": User("U2", "acme", "Acme", "", "Acme", False, ""),  # the shared admin login
-        "U3": User("U3", "jo", "Jo Acme", "Jo", "Jo", False, "Acme"),  # someone whose surname it is
-    }
-    p = Pseudonymizer(b"k" * 32, users, org_words=words, handles={"GH9": {"acme"}})
-    out = p.text("Sarah ships Acme Cloud; Jo Acme agrees")
-    assert "Acme Cloud" in out and "Sarah" not in out and "Jo Acme" not in out
-    assert "acme" not in p.spellings and "jo acme" in p.spellings
+    staff = [f"p{i}@acme-corp.co.uk" for i in range(4)]
+    assert org_words([*staff, "x@gmail.com", "y@gmail.com", "z@solo.io"]) == {"acme"}  # "corp" is filler
+    # Only the domain most people use: guests' universities and ISPs are a minority.
+    assert org_words([*staff, "a@brown.edu", "b@brown.edu"]) == {"acme"}
+    assert org_words(["a@brown.edu", "b@brown.edu", *[f"u{i}@gmail.com" for i in range(9)]]) == frozenset()
+    assert org_words(["k@kowalski.dev", "K@kowalski.dev "]) == frozenset()  # one person, two accounts
+    words = frozenset({"acme"})
+
+    def user(uid, handle, real, first="", last=""):
+        return User(uid, handle, real, "", first, False, last)
+
+    admin = user("U2", "acme", "Acme")  # the shared admin login
+    sarah = user("U1", "sarah", "Sarah Lee", "Sarah", "Lee")
+    p = Pseudonymizer(b"k" * 32, {"U1": sarah, "U2": admin}, org_words=words, handles={"GH9": {"acme"}})
+    out = p.text("Sarah ships Acme Cloud")
+    assert "Acme Cloud" in out and "Sarah" not in out and "acme" not in p.spellings
+    assert p.org_accounts == {"U2", "GH9"}  # said in the dry run, so a person among them can be listed
+    # A team account: the organization's name and a role.
+    team = user("L1", "acme-support", "Acme Support")
+    p = Pseudonymizer(b"k" * 32, {"U1": sarah, "L1": team}, org_words=words)
+    assert "Acme Cloud" in p.text("Acme Cloud") and "Acme Support" not in p.text("ask Acme Support")
+    # Someone whose name it is: a person beats the organization, in every form.
+    jo = user("U3", "jo", "Jo Acme", "Jo", "Acme")
+    p = Pseudonymizer(b"k" * 32, {"U1": sarah, "U2": admin, "U3": jo}, org_words=words)
+    for text in ("Acme said no", "Acme, Jo", "Acme's call", "ask acme"):
+        assert "acme" not in p.text(text).casefold(), text
+    harvey = user("U4", "harvey", "Harvey", "Harvey")  # one name, the company's
+    p = Pseudonymizer(b"k" * 32, {"U4": harvey, "U5": user("U5", "harvey-ai", "Harvey")}, org_words={"harvey"})
+    assert "Harvey" not in p.text("Harvey is out today")
+    # Accents: either spelling of the organization's account is exempt, and only that.
+    p = Pseudonymizer(b"k" * 32, {"U6": user("U6", "muller", "Müller")}, org_words={"müller"})
+    assert "Muller" in p.text("Muller Cloud") and "Müller" in p.text("Müller Cloud")
     # A name you list is replaced whatever the organization is called.
-    p = Pseudonymizer(b"k" * 32, users, org_words=words, extra_names=["Acme"])
+    p = Pseudonymizer(b"k" * 32, {"U2": admin}, org_words=words, extra_names=["Acme"])
     assert "Acme" not in p.text("Acme Cloud")
     # Without organization words, the shared login's name is a name, as before.
-    assert "Acme Cloud" not in Pseudonymizer(b"k" * 32, users).text("Acme Cloud")
+    assert "Acme Cloud" not in Pseudonymizer(b"k" * 32, {"U2": admin}).text("Acme Cloud")
