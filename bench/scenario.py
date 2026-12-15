@@ -796,15 +796,17 @@ def _ts(when: datetime, serial: int) -> str:
     return f"{int(when.timestamp())}.{serial:06d}"
 
 
-def build(path: Path) -> Key:
-    """Write the export zip at `path` and return its answer key."""
+def build(path: Path, conversations: list | None = None) -> Key:
+    """Write the export zip at `path` and return its answer key. `conversations`
+    replaces CONVERSATIONS (the sample adds follow-ups to them: bench/sample.py)."""
+    conversations = CONVERSATIONS if conversations is None else conversations
     ids = {handle: uid for uid, handle, _ in PEOPLE}
     chan_ids = {name: cid for cid, name in CHANNELS}
     files: dict[str, list[dict]] = {}
-    key = Key(conversations=len(CONVERSATIONS))
+    key = Key(conversations=len(conversations))
     serial = 0
     seen = set()
-    for conv_id, channel, start, thread, msgs, labels in CONVERSATIONS:
+    for conv_id, channel, start, thread, msgs, labels in conversations:
         assert conv_id not in seen, conv_id
         seen.add(conv_id)
         assert channel in chan_ids, channel
@@ -851,7 +853,7 @@ def build(path: Path) -> Key:
                     note=lab["note"],
                 )
             )
-    starts = {conv_id: start for conv_id, _, start, *_ in CONVERSATIONS}
+    starts = {conv_id: start for conv_id, _, start, *_ in conversations}
     for item in key.items:
         if item.reopens:
             assert item.kind == "decision" and starts[item.reopens] < starts[item.conversation], item.id

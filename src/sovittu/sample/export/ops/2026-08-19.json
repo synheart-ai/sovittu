@@ -1,0 +1,1 @@
+[{"type": "message", "user": "U05", "ts": "1787133600.000069", "text": "We will rotate all API keys every 90 days from now on.", "thread_ts": "1787133600.000069", "reply_count": 1}, {"type": "message", "user": "U05", "ts": "1787133780.000070", "text": "I'll rotate the current production keys this Friday.", "thread_ts": "1787133600.000069", "parent_user_id": "U05"}]

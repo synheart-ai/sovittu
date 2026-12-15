@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
+import os
 import shlex
 import shutil
 import sys
@@ -79,6 +81,21 @@ def build_parser() -> argparse.ArgumentParser:
     rn.add_argument("--no-review", action="store_true", help="stop after audit; don't open review")
     rn.add_argument("--port", type=int, default=7337, help="review's local port")
 
+    sp = sub.add_parser(
+        "sample",
+        help="try Sovittu on Larkspur, a made-up company: opens its report and review "
+        "with results that ship with Sovittu, so no model or key is needed",
+    )
+    sp.add_argument(
+        "--live",
+        action="store_true",
+        help="audit the sample with your own model instead (the estimate and a yes come first, as in audit)",
+    )
+    add_model_options(sp)
+    sp.add_argument("--out", default="sovittu-sample", help="where to write the report (default sovittu-sample)")
+    sp.add_argument("--no-review", action="store_true", help="write the report; don't open review")
+    sp.add_argument("--port", type=int, default=7337, help="review's local port")
+
     lk = sub.add_parser("leaks", help="show what the leak check found (prints message text)")
     lk.add_argument("--words", action="store_true", help="also list capitalized words to look over for names")
     lk.add_argument("--accept", action="store_true", help="approve every current hit so extraction can run")
@@ -108,7 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
     ex.add_argument("--confirmed-only", action="store_true", help="only what you confirmed in review")
     sub.add_parser("models", help="list supported model providers")
 
-    c = sub.add_parser("clean", help="delete the working cache and the report")
+    c = sub.add_parser("clean", help="delete the working cache and the report, and the sample's")
     c.add_argument("--all", action="store_true", help="also delete the pseudonym key")
     c.add_argument("--out", default="sovittu-report", help=argparse.SUPPRESS)
     return p
@@ -119,6 +136,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "audit":
             return audit(args)
+        if args.command == "sample":
+            return sample_cmd(args)
         if args.command == "leaks":
             return show_leaks(args)
         if args.command == "fetch":
@@ -427,6 +446,7 @@ def run_model_steps(args, prepared, channel_names: list[str], home: Path) -> int
             "model": model.name,
             "emoji": table,
             "name": args.name,
+            **({"sample": True} if getattr(args, "sample", False) else {}),
         },
     )
     if set_aside:
@@ -591,6 +611,76 @@ def run(args) -> int:
     return review(argparse.Namespace(port=args.port, no_open=False, out=args.out))
 
 
+def sample_cmd(args) -> int:
+    """Larkspur, in a home of its own (.sovittu/sample), so it never mixes with your
+    own audit: the shipped results, or with --live a real audit of its export."""
+    from sovittu import sample as sample_mod
+    from sovittu.pipeline.prepare import private_dir
+
+    home = private_dir(home_dir() / "sample")
+    out = Path(args.out)
+    print(f"  {sample_mod.NAME} is a made-up company: a year of five Slack channels, January to November 2026.")
+    if args.live:
+        if (home / "cache").exists():  # a live run asks the model for everything, shipped answers or not
+            shutil.rmtree(home / "cache")
+        a = argparse.Namespace(
+            **{
+                k: getattr(args, k)
+                for k in (
+                    "model",
+                    "extract_model",
+                    "triage_model",
+                    "no_triage",
+                    "reopen_gap",
+                    "evidence_horizon",
+                    "done_emoji",
+                    "yes",
+                    "out",
+                )
+            },
+            export=str(sample_mod.write_export(home / "larkspur.zip")),
+            channels=["all"],
+            exclude=[],
+            since=date.fromisoformat(sample_mod.SINCE),
+            until=date.fromisoformat(sample_mod.UNTIL),
+            name=sample_mod.NAME,
+            sample=True,
+            dry_run=False,
+            preview=False,
+            no_ocr=True,
+        )
+        with _home(home):
+            done = audit(a)
+        if done != 0 or args.no_review or not getattr(a, "sent", False):
+            return done
+    else:
+        from sovittu.outputs import report as report_mod
+
+        sample_mod.install(home / "cache")
+        path = report_mod.build(home / "cache", out)
+        print("  Opening what an audit with Claude Opus found in it: no model is asked, nothing is sent.")
+        print(f"  Report: {path}  (the explorer; the story is story.html beside it)")
+        if args.no_review:
+            return 0
+    print("  Your own workspace next: sovittu run, or sovittu audit with a Slack export")
+    with _home(home):
+        return review(argparse.Namespace(port=args.port, no_open=False, out=args.out))
+
+
+@contextlib.contextmanager
+def _home(home: Path):
+    """Run a command with `home` as Sovittu's home (every step finds it through SOVITTU_HOME)."""
+    before = os.environ.get("SOVITTU_HOME")
+    os.environ["SOVITTU_HOME"] = str(home)
+    try:
+        yield
+    finally:
+        if before is None:
+            del os.environ["SOVITTU_HOME"]
+        else:
+            os.environ["SOVITTU_HOME"] = before
+
+
 def review(args) -> int:
     from sovittu import review as review_mod
 
@@ -658,7 +748,7 @@ def preview(path: Path, n: int = 1) -> None:
 
 def clean(args) -> int:
     home = home_dir()
-    targets = [home / "cache", Path(args.out)]
+    targets = [home / "cache", Path(args.out), home / "sample", Path("sovittu-sample")]
     for t in targets:
         if t.exists():
             shutil.rmtree(t)
