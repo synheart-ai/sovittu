@@ -36,6 +36,19 @@ Re-running `audit` reuses the cache and your review choices. Only conversations 
 
 `fetch`, then `audit` on the zip it wrote (every channel and the period fetched; the estimate, then a yes before anything is sent), then `review`. It takes fetch's options (`--channels`, `--repos`, `--linear`, `--notion`, `--exclude`, `--since`, `--until`, `--images`, `--full`) and audit's model options (`--model`, `--extract-model`, `--triage-model`, `--no-triage`, `--yes`, ...), plus `--zip` (default `sovittu-export.zip`), `--out`, `--no-review` and `--port`. With no source flag, it opens fetch's picker.
 
+## `sovittu sample`
+
+Opens Larkspur, a made-up company, so you can see what Sovittu finds without your own Slack: its report (`sovittu-sample/`) and the review page. Larkspur's 113 messages in five Slack channels were written by hand for the [benchmark](../bench/README.md). What the report shows is what an audit of them with Claude Opus found, shipped with Sovittu, so no model or key is needed and nothing is sent.
+
+The sample has its own home, `.sovittu/sample/`, apart from your own audits. It starts fresh each time, so review choices made in it are not kept.
+
+| Option | Default | Description |
+|---|---|---|
+| `--live` | off | Audit the sample with your own model instead, as `audit` would: the estimate, then a yes before anything is sent. It takes audit's model options (`--model`, `--extract-model`, `--yes`, ...). |
+| `--out <dir>` | `./sovittu-sample` | Where to write the report. |
+| `--no-review` | off | Write the report; don't open review. |
+| `--port <n>` | `7337` | Review's local port. |
+
 ## `sovittu fetch`
 
 Reads Slack channels (private ones included), GitHub pull requests and issues, Linear issues and projects, and Notion pages into one zip with the same layout as a Slack export, so `audit` reads it like one. Slack's token comes from `SLACK_TOKEN`; GitHub's from `GITHUB_TOKEN` or the GitHub CLI; Linear's from `LINEAR_API_KEY`; Notion's from `NOTION_TOKEN`. Direct messages and group DMs are never requested. See [Getting a Slack export](slack-export.md#private-channels-through-the-api) for the Slack app, [GitHub](github.md), [Linear](linear.md) and [Notion](notion.md) for the others.
@@ -117,7 +130,7 @@ Lists the supported model providers, the environment variable each one needs, an
 
 ## `sovittu clean`
 
-Deletes `.sovittu/cache/` and `sovittu-report/`. Add `--all` to delete the pseudonym key too.
+Deletes `.sovittu/cache/` and `sovittu-report/`, and the sample's `.sovittu/sample/` and `sovittu-sample/`. Add `--all` to delete the pseudonym key too.
 
 ## Environment
 

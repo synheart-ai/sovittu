@@ -265,7 +265,7 @@ def build(
     out = {
         "schemaVersion": SCHEMA_VERSION,
         "generatedAt": generated_at or datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "workspace": {"name": name, "sample": False},
+        "workspace": {"name": name, "sample": bool(settings.get("sample"))},
         "period": {"since": settings["since"], "until": settings["until"]},
         "input": {
             "source": "slack_export",
