@@ -108,6 +108,156 @@ def ts_time(ts: str) -> datetime:
     return datetime.fromtimestamp(float(ts), tz=timezone.utc)
 
 
+# Free mail providers: a domain many people share there says nothing about their organization.
+PUBLIC_MAIL = frozenset(
+    [
+        "gmail",
+        "googlemail",
+        "outlook",
+        "hotmail",
+        "live",
+        "msn",
+        "yahoo",
+        "ymail",
+        "icloud",
+        "me",
+        "mac",
+        "aol",
+        "proton",
+        "protonmail",
+        "pm",
+        "gmx",
+        "web",
+        "mail",
+        "yandex",
+        "zoho",
+        "fastmail",
+        "hey",
+        "qq",
+        "163",
+        "126",
+        "naver",
+    ]
+)
+# Words often in an organization's name or domain that are no one's name either way.
+_ORG_FILLER = frozenset(
+    [
+        "inc",
+        "llc",
+        "ltd",
+        "gmbh",
+        "corp",
+        "company",
+        "group",
+        "labs",
+        "lab",
+        "hq",
+        "app",
+        "apps",
+        "dev",
+        "team",
+        "tech",
+        "the",
+        "official",
+    ]
+)
+# Words that, beside the organization's name, show an account is the organization's
+# own ("Acme Support", `acme-ops`, `admin@`), not a person's. Words that are also
+# common given names or surnames (Dev, Main, Sales…) are left out.
+ROLE_WORDS = frozenset(
+    [
+        "admin",
+        "admins",
+        "support",
+        "team",
+        "research",
+        "design",
+        "engineering",
+        "ops",
+        "operations",
+        "info",
+        "hello",
+        "devops",
+        "bot",
+        "bots",
+        "hr",
+        "people",
+        "marketing",
+        "platform",
+        "product",
+        "products",
+        "finance",
+        "legal",
+        "security",
+        "office",
+        "billing",
+        "accounts",
+        "account",
+        "notifications",
+        "notify",
+        "noreply",
+        "ci",
+        "test",
+        "testing",
+        "qa",
+        "data",
+        "infra",
+        "mobile",
+        "web",
+        "app",
+        "apps",
+        "cloud",
+        "labs",
+        "lab",
+        "studio",
+        "official",
+        "community",
+        "help",
+        "contact",
+        "jobs",
+        "careers",
+        "news",
+        "service",
+        "services",
+        "system",
+        "systems",
+        "shared",
+        "workspace",
+        "org",
+        "core",
+        "internal",
+        "external",
+    ]
+)
+_SECOND_LEVEL = frozenset({"co", "com", "org", "net", "ac", "gov", "edu", "ne", "or"})
+
+
+def org_words(emails) -> frozenset[str]:
+    """Words naming the organization: those of the email domain most accounts use
+    (free mail providers aside), when it is at least a quarter of the distinct
+    addresses and two or more of them. Guests', clients' and ISP domains are a
+    minority; only the organization's own is shared that widely. The pseudonymizer
+    still replaces these words in anyone's name but an account named after the
+    organization (see `Pseudonymizer`)."""
+    addresses = {e.strip().casefold() for e in emails if "@" in e}
+    domains: dict[str, int] = {}
+    for e in addresses:
+        labels = e.rsplit("@", 1)[1].strip(".").split(".")
+        if len(labels) > 1:
+            labels = labels[:-1]  # the top-level domain
+        if len(labels) > 1 and labels[-1] in _SECOND_LEVEL:
+            labels = labels[:-1]  # acme.co.uk
+        domains[labels[-1]] = domains.get(labels[-1], 0) + 1
+    shared = [(n, d) for d, n in domains.items() if d not in PUBLIC_MAIL]
+    if not shared:
+        return frozenset()
+    n, top = max(shared)
+    if n < 2 or n * 4 < len(addresses):
+        return frozenset()
+    words = re.split(r"[-_]+", top)
+    return frozenset(w for w in words if len(w) >= 3 and w.isalpha() and w not in _ORG_FILLER)
+
+
 class SlackExport:
     """An open export. Use as a context manager, or call close()."""
 
@@ -141,6 +291,15 @@ class SlackExport:
         ):
             if isinstance(uid, str) and isinstance(logins, list):
                 self.handles[uid] = {x for x in logins if isinstance(x, str) and x}
+        self.org_words = org_words(self._emails())
+        # Accounts whose address says they are the organization's own: admin@, support@.
+        # Not acme@: Ada at ada.com may well be ada@ada.com.
+        self.org_evidence: set[str] = {
+            uid
+            for uid, e in self._emails_by_user().items()
+            if (local := [w for w in re.split(r"[-_.+]+", e.split("@", 1)[0].casefold()) if w])
+            and all(w in ROLE_WORDS for w in local)
+        }
 
     def __enter__(self) -> SlackExport:
         return self
@@ -257,6 +416,17 @@ class SlackExport:
                 is_bot=bool(u.get("is_bot")) or u["id"] == "USLACKBOT",
             )
         return out
+
+    def _emails_by_user(self) -> dict[str, str]:
+        out = {}
+        for u in _list(self._json("users.json", [])):
+            p = u.get("profile") if isinstance(u, dict) and isinstance(u.get("profile"), dict) else {}
+            if isinstance(p.get("email"), str) and isinstance(u.get("id"), str):
+                out[u["id"]] = p["email"]
+        return out
+
+    def _emails(self) -> list[str]:
+        return list(self._emails_by_user().values())
 
     def day_files(self, channel: Channel) -> list[tuple[date, str]]:
         """The channel's day files, oldest first."""

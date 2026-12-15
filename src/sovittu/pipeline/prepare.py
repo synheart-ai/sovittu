@@ -55,6 +55,7 @@ class Prepared:
     chars: int = 0
     units_path: Path | None = None
     leaks: leaks.LeakReport | None = None
+    org_accounts: list[str] = field(default_factory=list)  # named after the organization: not a person's name
 
 
 def select_channels(export: SlackExport, wanted: list[str], exclude: list[str]) -> list[Channel]:
@@ -66,6 +67,14 @@ def select_channels(export: SlackExport, wanted: list[str], exclude: list[str]) 
     return [export.channels[n] for n in names]
 
 
+def _account_label(export: SlackExport, uid: str) -> str:
+    """How an account is shown on your screen: its name, or its login."""
+    u = export.users.get(uid)
+    if u is not None:
+        return u.real_name or u.display_name or u.handle or uid
+    return min(export.handles.get(uid) or {uid})
+
+
 def prepare(
     export: SlackExport,
     channels: list[Channel],
@@ -74,6 +83,7 @@ def prepare(
     home: Path,
     read_images: bool = True,
     emoji_table: dict[str, str] | None = None,
+    name: str = "",
 ) -> Prepared:
     emoji_table = emoji_table if emoji_table is not None else emoji_mod.table(home)
     if until < since:
@@ -95,6 +105,9 @@ def prepare(
         handles=export.handles,
         extra_ids=export.unknown_authors,
         extra_names=load_extra_names(home),
+        org_words=export.org_words,
+        org_evidence=export.org_evidence,
+        org_name=name,
     )
     cache = private_dir(home / "cache")
     here = set()
@@ -108,6 +121,7 @@ def prepare(
         until=until,
         people=pseudo.people + len(export.unknown_authors),
         people_here=len(here),
+        org_accounts=sorted(_account_label(export, uid) for uid in pseudo.org_accounts),
         units_path=cache / "units.jsonl",
         images=len(image_ids),
         images_read=len(texts),

@@ -182,6 +182,7 @@ def audit(args) -> int:
             home_dir(),
             read_images=not args.no_ocr,
             emoji_table=emoji_mod.table(home_dir(), args.done_emoji),
+            name=getattr(args, "name", ""),
         )
 
     span = f"{day_words(args.since)} – {day_words(args.until)}"
@@ -205,6 +206,12 @@ def audit(args) -> int:
         f"  {prepared.people_here:,} people in these messages, pseudonymized "
         f"(names of all {prepared.people:,} people known are replaced wherever they appear)"
     )
+    if prepared.org_accounts:
+        shown = ", ".join(prepared.org_accounts[:5]) + (" …" if len(prepared.org_accounts) > 5 else "")
+        print(
+            f"    Named after the organization, so its name stays readable: {shown}. "
+            "If one is a person, list their name in .sovittu/names.txt"
+        )
     print(
         f"  {prepared.messages:,} messages · {prepared.units:,} conversations · "
         f"{prepared.chars / 1e6:,.1f}M characters of message text"
@@ -424,8 +431,8 @@ def run_model_steps(args, prepared, channel_names: list[str], home: Path) -> int
     )
     if set_aside:
         print(
-            f"    {plural(set_aside, 'earlier review choice')} match nothing found this time: set aside, "
-            "not counted (they come back if a later run finds those messages again)"
+            f"    {plural(set_aside, 'earlier review choice')} set aside, not counted: what they were about "
+            "isn't found this time, or is now part of another item (they come back if a later run finds it again)"
         )
     clock.lap("topics and grouping")
     from sovittu.pipeline import shipped as shipped_mod
@@ -589,7 +596,7 @@ def review(args) -> int:
 
     try:
         review_mod.serve(home_dir() / "cache", Path(args.out), port=args.port, open_browser=not args.no_open)
-    except FileNotFoundError as e:
+    except (FileNotFoundError, review_mod.ReviewError) as e:
         raise ExportError(str(e)) from e
     return 0
 
