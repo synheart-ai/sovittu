@@ -224,7 +224,9 @@ def serve(cache: Path, out_dir: Path, port: int = 7337, open_browser: bool = Tru
                     with _lock:
                         out = report_mod.build(cache, out_dir)
                         _refresh_export(cache)  # the agent files follow your review too
-                    return self._json({"report": str(out.resolve())})
+                    # A page served over http can't open a file:// link, so the server opens it.
+                    opened = open_browser and _open(out.resolve().as_uri())
+                    return self._json({"report": str(out.resolve()), "opened": opened})
             except FileNotFoundError as e:
                 return self._json({"error": str(e)}, 409)
             except ValueError as e:
@@ -248,6 +250,14 @@ def serve(cache: Path, out_dir: Path, port: int = 7337, open_browser: bool = Tru
     out = report_mod.build(cache, out_dir)
     _refresh_export(cache)  # the agent files follow your review too
     print(f"\n  Report: {out}")
+
+
+def _open(url: str) -> bool:
+    """Open `url` in a new browser tab; False when no browser could be started."""
+    try:
+        return webbrowser.open_new_tab(url)
+    except webbrowser.Error:
+        return False
 
 
 def page(token: str) -> str:

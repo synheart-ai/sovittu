@@ -255,3 +255,54 @@ def test_served_api_returns_the_new_fields(server):
     req = urllib.request.Request(server + "/api/items", headers={"X-Sovittu-Token": "tok"})
     got = json.loads(urllib.request.urlopen(req).read())["items"]
     assert got and all({"proof", "title", "line", "area", "kind"} <= set(i) for i in got)
+
+
+def _post(server, path, body):
+    req = urllib.request.Request(
+        server + path,
+        data=json.dumps(body).encode(),
+        headers={"X-Sovittu-Token": "tok", "Content-Type": "application/json"},
+        method="POST",
+    )
+    return json.loads(urllib.request.urlopen(req).read())
+
+
+def test_build_without_browser_opening_opens_nothing(server, monkeypatch):
+    opened = []
+    monkeypatch.setattr(review.webbrowser, "open_new_tab", lambda url: opened.append(url) or True)
+    got = _post(server, "/api/build", {})
+    assert got["opened"] is False and got["report"].endswith("index.html")
+    assert opened == []
+
+
+@pytest.fixture
+def browsing_server(cache, tmp_path, monkeypatch):
+    """A server started with browser opening on; no real browser is started."""
+    opened: list[str] = []
+    monkeypatch.setattr(review.webbrowser, "open", lambda url: opened.append(url) or True)
+    monkeypatch.setattr(review.webbrowser, "open_new_tab", lambda url: opened.append(url) or True)
+    servers = []
+    real = ThreadingHTTPServer.__init__
+
+    def capture(self, *a, **k):
+        real(self, *a, **k)
+        servers.append(self)
+
+    monkeypatch.setattr(ThreadingHTTPServer, "__init__", capture)
+    monkeypatch.setattr(review.secrets, "token_urlsafe", lambda n: "tok")
+    th = threading.Thread(target=review.serve, args=(cache, tmp_path / "out", 0, True), daemon=True)
+    th.start()
+    deadline = time.time() + 5
+    while not servers and time.time() < deadline:
+        time.sleep(0.01)
+    assert servers
+    yield f"http://127.0.0.1:{servers[0].server_address[1]}", opened
+    servers[0].shutdown()
+
+
+def test_build_opens_the_report_in_a_new_tab(browsing_server, tmp_path):
+    server, opened = browsing_server
+    got = _post(server, "/api/build", {})
+    report = tmp_path / "out" / "index.html"
+    assert got == {"report": str(report.resolve()), "opened": True}
+    assert opened[0].startswith(server) and opened[1:] == [report.resolve().as_uri()]
