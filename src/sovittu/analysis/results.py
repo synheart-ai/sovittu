@@ -69,9 +69,8 @@ def _carry_review(cache: Path, data: dict) -> int:
     that cluster (after your merges and splits) is found again; otherwise it moves to
     the new cluster holding most of its mentions (by `anchor`), or failing that to the one
     sharing most of its source messages (a re-run may word or group a mention differently),
-    when that cluster has no choice of its own and is about the choice's mentions (its
-    first mention, or most of its source messages, are the choice's own), and the merges
-    and splits naming it move along. A choice that
+    when that cluster has no choice of its own (and, for a rejection, its first mention is
+    the choice's own), and the merges and splits naming it move along. A choice that
     matches nothing is set aside in `orphaned`, counted nowhere, and comes back if a
     later run finds its mentions again. Returns how many are set aside."""
     review = load_review(cache)
@@ -127,19 +126,14 @@ def _carry_review(cache: Path, data: dict) -> int:
     def place(cid: str, choice: dict, target: str | None) -> bool:
         if target is None or any(target in review[k] for k in ("status", "settled")):
             return False
-        if target != cid:
-            # Only onto an item this choice is about: one whose first mention is among
-            # its own, or most of whose source messages are its own. A later "new
-            # decision" joined to the decision it revisits must not hand that decision
-            # its "rejected".
+        if target != cid and choice["status"] == "rejected":
+            # A rejection moves only onto an item whose first mention is its own: a later
+            # "new decision" joined to the decision it revisits must not hand that
+            # decision its "rejected". A confirmation can follow its mentions anywhere.
             mine = {m for a in anchors.get(cid, []) for m in _messages(a)}
-            theirs = {m for a in new[target] for m in _messages(a)}
             head = set(_messages(first.get(target, "")))
-            owns_head = bool(head) and head <= mine
-            if theirs and not owns_head and len(mine & theirs) * 2 <= len(theirs):
+            if not (head and head <= mine):
                 return False
-            if choice["status"] == "rejected" and not owns_head:
-                return False  # a rejected revisit, however long, never rejects the decision it revisits
         for key in ("status", "settled"):
             if choice[key] is not None:
                 review[key][target] = choice[key]
