@@ -35,10 +35,13 @@ describe("short forms in the story model", () => {
     for (const t of s.evidenceTickets) expect(t.text).toBe(`T ${t.id}`);
   });
 
-  it("falls back to the statement clipped when the short forms are absent", () => {
+  it("falls back to a short statement, else the subject, when the short forms are absent", () => {
     for (const t of plain.evidenceTickets) {
       const d = get(base, t.id);
-      expect(t.text.endsWith("…") ? d.statement.startsWith(t.text.slice(0, -1)) : t.text === d.statement.replace(/[.!?\s]+$/, "")).toBe(true);
+      const statement = d.statement.replace(/[.!?\s]+$/, "");
+      const subject = /^[a-z]+(?![\w.])/.test(d.subject) ? d.subject[0].toUpperCase() + d.subject.slice(1) : d.subject;
+      if (statement.length <= 28) expect(t.text).toBe(statement);
+      else expect(t.text.endsWith("…") ? subject.startsWith(t.text.slice(0, -1)) : t.text === subject).toBe(true);
       expect(t.text.length).toBeLessThanOrEqual(29);
     }
   });
