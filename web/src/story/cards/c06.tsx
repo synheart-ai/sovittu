@@ -1,4 +1,5 @@
 import { bandType, headType } from "../model";
+import { useFitWidth } from "../Fit";
 import { opens } from "../open";
 import type { CardProps } from "../types";
 
@@ -7,6 +8,7 @@ export default function Card06({ v, m }: CardProps) {
   const tracks = m.repeat?.tracks ?? [];
   // The headline wraps to two lines before it shrinks; it must end above the record (top 152).
   const head = headType(m.repeat?.subject ?? "", " was", 354, 44, 84, 24);
+  const [headRef, headSize] = useFitWidth(head.size, 24, head.lines.join("\n"));
   // A long scope name takes two lines on the cover rather than shrinking to nothing.
   const cover = bandType(m.repeat?.word ?? "", 198, 45, 46, 16);
   // With few tracks there is room for each title to wrap onto a second line.
@@ -17,10 +19,10 @@ export default function Card06({ v, m }: CardProps) {
       {" "}
       <section class={`slide in-iris ${v.c6}`} aria-label={`${m.repeat?.subject ?? ""} was on repeat`} style="background: var(--c-mid); color: #ffffff">
         {" "}
-        <h2 class="k" style={`position: absolute; left: 18px; right: 18px; top: 56px; font-size: ${head.size}px; line-height: .92`}>
+        <h2 ref={headRef} class="k" style={`position: absolute; left: 18px; right: 18px; top: 56px; font-size: ${headSize}px; line-height: .92`}>
           {head.lines.map((l, k) => (
             <span class="rm" key={k}>
-              <span style={`--d: ${(0.65 + k * 0.1).toFixed(2)}s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis`}>
+              <span class="fit-line" style={`--d: ${(0.65 + k * 0.1).toFixed(2)}s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis`}>
                 {l}
               </span>
             </span>

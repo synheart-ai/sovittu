@@ -14,6 +14,10 @@ const spans = (xs: Span[]): ComponentChildren =>
       </a>
     ) : s.kind === "strong" ? (
       <strong key={i}>{spans(s.spans)}</strong>
+    ) : s.kind === "em" ? (
+      <em key={i}>{spans(s.spans)}</em>
+    ) : s.kind === "del" ? (
+      <del key={i}>{spans(s.spans)}</del>
     ) : (
       <span key={i} class="dt-mention">
         {s.text}

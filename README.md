@@ -335,7 +335,7 @@ Every command and option: [CLI reference](https://github.com/synheart-ai/sovittu
 
 `sovittu export` writes what you found as files a coding agent reads cheaply: a short `AGENTS.md`, what isn't settled in `open.md`, one file per area and per item, and JSON Lines for tools. Each decision shows what holds now, so an agent doesn't act on a choice the team has since changed (see [the CLI reference](https://github.com/synheart-ai/sovittu/blob/main/docs/cli.md#sovittu-export)).
 
-Sovittu looks backward. If you'd rather your team, and your coding agents, stop reopening settled decisions, [Synapse](https://synapse.work) keeps the decisions you confirm and brings them back when a related change comes up. A planned `sovittu export --synapse` will send your confirmed decisions there as proposals, which only become binding once someone on your team approves them. Using Sovittu doesn't require Synapse.
+Sovittu looks backward. If you'd rather your team, and your coding agents, stop reopening settled decisions, [Synapse](https://synapse.work/?utm_source=producthunt&utm_campaign=sovittu) keeps the decisions you confirm and brings them back when a related change comes up. A planned `sovittu export --synapse` will send your confirmed decisions there as proposals, which only become binding once someone on your team approves them. Using Sovittu doesn't require Synapse.
 
 Questions? Write to opensource@synheart.ai.
 

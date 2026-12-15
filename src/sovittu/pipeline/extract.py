@@ -21,6 +21,7 @@ from sovittu.files import write_private
 from sovittu.inputs import dates
 from sovittu.inputs import emoji as emoji_mod
 from sovittu.pipeline.cues import may_match
+from sovittu.pipeline.group import words
 from sovittu.pipeline.model import Model, ModelError
 
 PROMPT_VERSION = "7"
@@ -358,10 +359,48 @@ def batch_limits(model_name: str) -> tuple[int, int]:
 def message_ts(row: dict, ref) -> str | None:
     """The ts of the message the model cited as m<n> (or by its ts), if it's in the unit."""
     ref = str(ref).strip().strip("[]").strip()
-    if ref[:1] in ("m", "M") and ref[1:].isdigit():
+    if ref[:1] in ("m", "M") and ref[1:].isascii() and ref[1:].isdigit():
         k = int(ref[1:])
         return row["messages"][k - 1]["ts"] if 1 <= k <= len(row["messages"]) else None
     return ref if any(m["ts"] == ref for m in row["messages"]) else None
+
+
+def _fits(row: dict, c: dict) -> tuple[bool, bool]:
+    """Whether the messages a candidate cites in `row` were written by the person it
+    names, and whether they hold any of its subject's or statement's words."""
+    cited = {message_ts(row, x) for x in _list(c.get("sources"))}
+    msgs = [m for m in row["messages"] if m["ts"] in cited]
+    by = _text(c.get("made_by"))
+    said = words(f"{_text(c.get('subject'))} {_text(c.get('statement'))}")  # stopwords left out
+    return bool(by) and any(m.get("who") == by for m in msgs), bool(said & words(" ".join(m["text"] for m in msgs)))
+
+
+def route(rows: list[dict], raw) -> tuple[dict[int, list], int]:
+    """The model's candidates by conversation number (1-based), and how many were dropped.
+
+    Messages are cited as m1, m2… within each conversation, so a candidate given the
+    wrong conversation number cites that conversation's messages instead. It is moved
+    only when the person it names wrote nothing in the conversation it named, the
+    messages it cites there hold none of its words (stopwords aside), and the
+    same-numbered messages of exactly one other conversation of the call do both.
+    Words alone aren't enough: a revisit repeats the words of the decision it revisits."""
+    by_conv: dict[int, list] = {k: [] for k in range(1, len(rows) + 1)}
+    dropped = 0
+    for c in raw if isinstance(raw, list) else []:
+        k = c.get("conversation") if isinstance(c, dict) else None
+        if len(rows) == 1 and not isinstance(k, int):
+            k = 1
+        if not (isinstance(k, int) and not isinstance(k, bool) and k in by_conv):
+            dropped += 1
+            continue
+        named = rows[k - 1]
+        by = _text(c.get("made_by"))
+        if len(rows) > 1 and not any(m.get("who") == by for m in named["messages"]) and not any(_fits(named, c)):
+            fits = [j for j in by_conv if j != k and all(_fits(rows[j - 1], c))]
+            if len(fits) == 1:
+                k = fits[0]
+        by_conv[k].append(c)
+    return by_conv, dropped
 
 
 def unit_key(rendered: str, model: Model | str) -> str:
@@ -549,17 +588,7 @@ def extract(
     def run(batch):
         text = "\n\n".join(f"### Conversation {k}\n{rendered}" for k, (_, _, rendered) in enumerate(batch, 1))
         answer = model.complete_json(SYSTEM, text, SCHEMA, max_tokens=16000)
-        raw = answer.get("candidates")
-        by_conv: dict[int, list] = {k: [] for k in range(1, len(batch) + 1)}
-        dropped = 0
-        for c in raw if isinstance(raw, list) else []:
-            k = c.get("conversation") if isinstance(c, dict) else None
-            if len(batch) == 1 and not isinstance(k, int):
-                k = 1
-            if isinstance(k, int) and not isinstance(k, bool) and k in by_conv:
-                by_conv[k].append(c)
-            else:
-                dropped += 1
+        by_conv, dropped = route([row for row, _, _ in batch], answer.get("candidates"))
         out = []
         for k, (row, path, _) in enumerate(batch, 1):
             kept, d = clean(row, by_conv[k])

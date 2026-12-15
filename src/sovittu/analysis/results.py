@@ -69,7 +69,8 @@ def _carry_review(cache: Path, data: dict) -> int:
     that cluster (after your merges and splits) is found again; otherwise it moves to
     the new cluster holding most of its mentions (by `anchor`), or failing that to the one
     sharing most of its source messages (a re-run may word or group a mention differently),
-    when that cluster has no choice of its own, and the merges and splits naming it move along. A choice that
+    when that cluster has no choice of its own (and, for a rejection, its first mention is
+    the choice's own), and the merges and splits naming it move along. A choice that
     matches nothing is set aside in `orphaned`, counted nowhere, and comes back if a
     later run finds its mentions again. Returns how many are set aside."""
     review = load_review(cache)
@@ -89,6 +90,12 @@ def _carry_review(cache: Path, data: dict) -> int:
             if cid in review["status"] or cid in review["settled"]:
                 anchors[cid] = anc
     new = _anchors(data, ops)
+    cands = {c["id"]: c for c in data["candidates"]}
+    first = {  # each item's earliest mention, which its ID comes from (members are in time order)
+        cl["id"]: anchor(cands.get(cl["members"][0]) or {"id": cl["members"][0]})
+        for cl in data["clusters"]
+        if cl.get("members")
+    }
     home: dict[str, list[str]] = {}
     for cid, anc in new.items():
         for a in anc:
@@ -119,6 +126,14 @@ def _carry_review(cache: Path, data: dict) -> int:
     def place(cid: str, choice: dict, target: str | None) -> bool:
         if target is None or any(target in review[k] for k in ("status", "settled")):
             return False
+        if target != cid and choice["status"] == "rejected":
+            # A rejection moves only onto an item whose first mention is its own: a later
+            # "new decision" joined to the decision it revisits must not hand that
+            # decision its "rejected". A confirmation can follow its mentions anywhere.
+            mine = {m for a in anchors.get(cid, []) for m in _messages(a)}
+            head = set(_messages(first.get(target, "")))
+            if not (head and head <= mine):
+                return False
         for key in ("status", "settled"):
             if choice[key] is not None:
                 review[key][target] = choice[key]

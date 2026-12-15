@@ -302,6 +302,10 @@ def group(
     by_member: dict[int, Cluster] = {}
     for root in sorted(members):
         cs = sorted((candidates[i] for i in members[root]), key=lambda c: (float(c["ts"]), c["id"]))
+        if cs[0]["type"] == "decision":
+            for c in cs[1:]:
+                if c["type"] == "question":  # a question about a decision doubts it, however it was found
+                    c["stance"] = "questions"
         cl = Cluster(id=cluster_id(cs), type=cs[0]["type"], candidates=cs)
         find_reopenings(cl, gap_days)
         clusters.append(cl)
