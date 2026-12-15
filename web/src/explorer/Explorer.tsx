@@ -28,6 +28,9 @@ const asEntry = (q: Question): Decision => ({
 
 export function Explorer({ report }: { report: Report }) {
   const [q, setQ] = useState<Query>(() => fromHash(location.hash));
+  const tabsRef = useScrollHint<HTMLDivElement>();
+  // Narrow phones share the search row with sort: "Search", since the tab above says what is searched.
+  const narrow = useMedia("(max-width: 560px)");
   const [open, setOpen] = useState<Row | null>(null);
   const search = useRef<HTMLInputElement>(null);
   const all = useMemo(() => rowsOf(report), [report]);
@@ -106,7 +109,9 @@ export function Explorer({ report }: { report: Report }) {
               {report.workspace.name} · {day(report.period.since)} – {day(report.period.until)} {report.period.until.slice(0, 4)}
             </p>
             <a class="ex-play" href="story.html">
-              <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor" /></svg>
+              <i aria-hidden="true">
+                <svg viewBox="0 0 12 12" width="12" height="12"><path d="M3.4 1.8v8.4L10.4 6z" fill="currentColor" /></svg>
+              </i>
               Play the story
             </a>
           </div>
@@ -164,7 +169,7 @@ export function Explorer({ report }: { report: Report }) {
 
       <main id="ex-list" class="ex-wrap ex-main">
         <div class="ex-bar" ref={bar}>
-          <div class="ex-tabs" role="tablist" aria-label="What to list">
+          <div class="ex-tabs" ref={tabsRef} role="tablist" aria-label="What to list">
             {TABS.filter((t) => counts[t] > 0 || t === "decisions").map((t) => (
               <button key={t} type="button" role="tab" aria-selected={tab === t} class={tab === t ? "on" : undefined} onClick={() => setQ({ ...EMPTY, tab: t, q: q.q })}>
                 {TAB_TITLE[t]} <span>{n(counts[t])}</span>
@@ -173,14 +178,17 @@ export function Explorer({ report }: { report: Report }) {
           </div>
           <label class="ex-search">
             <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.8" /><path d="m10.6 10.6 3.2 3.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg>
-            <input ref={search} type="search" placeholder={`Search ${TAB_TITLE[tab].toLowerCase()}`} value={q.q} onInput={(e) => set({ q: e.currentTarget.value })} aria-label="Search" />
+            <input ref={search} type="search" placeholder={narrow ? "Search" : `Search ${TAB_TITLE[tab].toLowerCase()}`} value={q.q} onInput={(e) => set({ q: e.currentTarget.value })} aria-label="Search" />
             {!q.q && <kbd aria-hidden="true">/</kbd>}
           </label>
-          <select class="ex-sort" value={q.sort} aria-label="Sort" onChange={(e) => set({ sort: e.currentTarget.value as Query["sort"] })}>
-            <option value="new">Newest first</option>
-            <option value="old">Oldest first</option>
-            {(tab === "decisions" || tab === "questions") && <option value="reopened">{tab === "questions" ? "Most asked" : "Most reopened"}</option>}
-          </select>
+          <span class="ex-sort">
+            <select value={q.sort} aria-label="Sort" onChange={(e) => set({ sort: e.currentTarget.value as Query["sort"] })}>
+              <option value="new">Newest first</option>
+              <option value="old">Oldest first</option>
+              {(tab === "decisions" || tab === "questions") && <option value="reopened">{tab === "questions" ? "Most asked" : "Most reopened"}</option>}
+            </select>
+            <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </span>
         </div>
 
         <div class="ex-months" role="group" aria-label="By month">
@@ -269,11 +277,50 @@ function Stat({ label, value, onClick }: { label: string; value: number; onClick
   );
 }
 
+/** Whether a media query matches, kept current as the window changes. */
+function useMedia(query: string) {
+  const [on, setOn] = useState(() => matchMedia(query).matches);
+  useEffect(() => {
+    const mq = matchMedia(query);
+    const change = () => setOn(mq.matches);
+    mq.addEventListener("change", change);
+    change();
+    return () => mq.removeEventListener("change", change);
+  }, [query]);
+  return on;
+}
+
+/**
+ * For a row that scrolls sideways: adds the class "more" while items are hidden past its right
+ * edge, so the CSS can fade that edge. Without it, a chip cut off at the edge looks like a mistake.
+ */
+function useScrollHint<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+    const sized = new ResizeObserver(check);
+    sized.observe(el);
+    const changed = new MutationObserver(check);
+    changed.observe(el, { childList: true, subtree: true, characterData: true });
+    el.addEventListener("scroll", check, { passive: true });
+    check();
+    return () => {
+      sized.disconnect();
+      changed.disconnect();
+      el.removeEventListener("scroll", check);
+    };
+  }, []);
+  return ref;
+}
+
 function Chips({ title, items, onPick }: { title: string; items: { key: string; label: string; hint?: string; count: number; on: boolean; dot?: string }[]; onPick: (key: string) => void }) {
+  const row = useScrollHint<HTMLDivElement>();
   return (
     <div class="ex-chips" role="group" aria-label={title}>
       <h3 class="ex-lab">{title}</h3>
-      <div>
+      <div ref={row}>
         {items.map((x) => (
           <button key={x.key} type="button" class={x.on ? "on" : undefined} aria-pressed={x.on} title={x.hint} onClick={() => onPick(x.key)}>
             {x.dot && <i class={`ex-dot s-${x.dot}`} aria-hidden="true" />}

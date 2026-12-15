@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  html-to-image: d1aea2e933def51789132a77aeb91b02aca41919f975907572305113a9011bc7
+
 importers:
 
   .:
@@ -13,7 +16,7 @@ importers:
         version: 2.12.0(preact@11.3.0)
       html-to-image:
         specifier: ^1.11.13
-        version: 1.11.13
+        version: 1.11.13(patch_hash=d1aea2e933def51789132a77aeb91b02aca41919f975907572305113a9011bc7)
       preact:
         specifier: ^11.3.0
         version: 11.3.0(preact-render-to-string@6.8.3)
@@ -1544,7 +1547,7 @@ snapshots:
 
   he@1.2.0: {}
 
-  html-to-image@1.11.13: {}
+  html-to-image@1.11.13(patch_hash=d1aea2e933def51789132a77aeb91b02aca41919f975907572305113a9011bc7): {}
 
   jiti@2.7.0: {}
 

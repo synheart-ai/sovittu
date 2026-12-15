@@ -30,6 +30,8 @@ function clipSize(css: number): string {
 const DUR = [5, 7, 7, 7, 9, 8, 8, 8, 9, 9, 9, 9, 9, 0];
 /** Cards with a light background: the player controls switch to dark ink on these. */
 const LIGHT = new Set([1, 4, 5, 7, 9, 11]);
+/** Light cards whose bottom edge is dark (card 07's lower half), so the bottom controls keep light ink. */
+const DARK_FOOT = new Set([7]);
 const REVIEW_COMMAND = "sovittu review";
 
 function params() {
@@ -265,6 +267,7 @@ export function Story({ report }: { report: Report }) {
   const last = cur === end;
   const pos = shown.indexOf(cur);
   const light = LIGHT.has(cur) ? " light" : "";
+  const footLight = LIGHT.has(cur) && !DARK_FOOT.has(cur) ? " light" : "";
   const opened = box?.kind === "sources" ? sources : box?.kind === "detail" ? box.s : null;
   const close = () => setBox(null);
 
@@ -309,7 +312,7 @@ export function Story({ report }: { report: Report }) {
                 </div>
               )}
             </div>
-            <div class={`ctl ctl-bot${light}`}>
+            <div class={`ctl ctl-bot${footLight}`}>
               <div class="ctl-c" style={m.empty ? "visibility: hidden" : undefined}>
                 {desk && (
                   <button type="button" class="icon" aria-label="Previous card" title="Previous card (←)" disabled={cur === 0} onClick={() => step(-1, "16%", "52%")}>

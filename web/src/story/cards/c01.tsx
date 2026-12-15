@@ -18,11 +18,11 @@ type Slot = { l: number; t: number; w: number; r: number; d: number; f: keyof ty
 // the right edge get a max-width, so the text stays on the card. `cap` is how
 // many characters fit on one line.
 const PILE: Slot[] = [
-  { l: -8, t: 714, w: 214, r: 3, d: 0.8, f: "ink", lines: 1, cap: 21 },
+  { l: -8, t: 714, w: 214, r: 3, d: 0.8, f: "ink", lines: 1, cap: 19 },
   { l: 196, t: 718, w: 210, r: -5, d: 0.85, f: "white", max: 172, lines: 1, cap: 19 },
   { l: 18, t: 652, w: 196, r: -4, d: 0.95, f: "paper", cap: 19 },
   { l: 206, t: 656, w: 184, r: 6, d: 1, f: "night", cap: 17 },
-  { l: -6, t: 590, w: 200, r: 7, d: 1.1, f: "white", cap: 19 },
+  { l: -6, t: 590, w: 200, r: 7, d: 1.1, f: "white", cap: 17 },
   { l: 184, t: 592, w: 206, r: -3, d: 1.15, f: "ink", cap: 20 },
   { l: 30, t: 528, w: 214, r: -8, d: 1.25, f: "night", cap: 21 },
   { l: 226, t: 536, w: 172, r: 9, d: 1.3, f: "paper", max: 142, cap: 15 },
@@ -94,8 +94,10 @@ export default function Card01({ v, m }: CardProps) {
             if (!t) return null;
             const [face, tag] = FACE[s.f];
             const max = s.max ? `max-width: ${s.max}px; ` : "";
+            // Tickets that hang off the left edge pad their text in, so it starts clear of the screen edge.
+            const pad = s.l < 0 ? `padding-left: ${12 - s.l + 6}px; ` : "";
             return (
-              <div key={i} class="drop" {...opens(t.open)} style={`--r: ${s.r}deg; --d: ${s.d}s; position: absolute; left: ${s.l}px; top: ${s.t}px; width: ${s.w}px; padding: 10px 12px; box-sizing: border-box; border-radius: 14px; ${face}; box-shadow: 0 14px 28px color-mix(in srgb, var(--c-ink) 22%, transparent)${s.ring ? ", 0 0 0 3px var(--c-ink)" : ""}`}>
+              <div key={i} class="drop" {...opens(t.open)} style={`--r: ${s.r}deg; --d: ${s.d}s; position: absolute; left: ${s.l}px; top: ${s.t}px; width: ${s.w}px; padding: 10px 12px; ${pad}box-sizing: border-box; border-radius: 14px; ${face}; box-shadow: 0 14px 28px color-mix(in srgb, var(--c-ink) 22%, transparent)${s.ring ? ", 0 0 0 3px var(--c-ink)" : ""}`}>
                 <p class="mono" style={`${max}font-size: 11px; color: ${tag}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis`}>
                   {t.tag}
                 </p>

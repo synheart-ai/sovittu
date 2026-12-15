@@ -1,4 +1,5 @@
 import markWhite from "../../assets/brand/mark-white.svg";
+import { keepHyphens } from "../keepHyphens";
 import { clashSize, fit } from "../model";
 import { opens } from "../open";
 import type { CardProps } from "../types";
@@ -13,7 +14,7 @@ export default function Card05({ v, m }: CardProps) {
         {/* The quote and its source sit together, so the channel reads as where the quote was said. */}
         <div style="position: absolute; left: 64px; width: 620px; top: 110px">
           <p class="up" {...opens(m.trail?.open)} style={`display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; --d: .66s; font-size: ${clashSize(m.trail?.quoteLong ?? "", 3400, 44, 64)}px; line-height: 1; font-weight: 850; letter-spacing: -.04em`}>
-            {m.trail?.quoteLong ?? ""}
+            {keepHyphens(m.trail?.quoteLong ?? "")}
           </p>
           <p class="up" style="--d: .72s; margin-top: 22px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; color: var(--c-ink-84)">
             <i aria-hidden="true" style="flex: none; width: 28px; height: 2px; border-radius: 1px; background: var(--c-dark)" />
