@@ -171,6 +171,28 @@
   font-size: 12px;
   color: var(--ex-mute);
 }
+/* Acted on this session, so no longer in this filter: listed until the view changes. */
+.rv-list li.kept > button,
+.rv-list li.kept > .rv-state {
+  opacity: 0.55;
+}
+.rv-kept {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--c-paper);
+  border: 1px dashed var(--ex-line);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ex-mute);
+}
+.rv-kept button {
+  flex: none;
+}
 .rv-list li.st-rejected strong {
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
@@ -200,10 +222,16 @@
   color: #fff;
 }
 
-.rv-merge {
+.rv-list-head {
   position: sticky;
   top: 0;
   z-index: 1;
+  background: var(--c-soft);
+}
+.rv-list-head:empty {
+  display: none;
+}
+.rv-merge {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -216,7 +244,8 @@
 }
 
 .rv-item {
-  padding: 22px clamp(16px, 3vw, 40px) 120px;
+  --rv-pad: clamp(16px, 3vw, 40px);
+  padding: 22px var(--rv-pad) 0;
   max-width: 860px;
 }
 .rv-item h1 {
@@ -301,21 +330,21 @@
   gap: 10px;
   align-items: center;
 }
-.rv-said ol {
+.rv-said > ol {
   margin: 0;
   padding: 4px 18px 10px;
   list-style: none;
 }
-.rv-said li {
+.rv-said > ol > li {
   display: flex;
   gap: 10px;
   padding: 12px 0;
   border-bottom: 1px solid var(--ex-line);
 }
-.rv-said li:last-child {
+.rv-said > ol > li:last-child {
   border-bottom: 0;
 }
-.rv-said li p {
+.rv-said > ol > li p {
   margin: 0;
   font-size: 14.5px;
   line-height: 1.45;
@@ -336,17 +365,85 @@
   border-radius: 0 10px 10px 0;
   font-size: 13.5px;
   line-height: 1.5;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.rv-quote > * + * {
+  margin-top: 6px !important;
+}
+.rv-said .rv-quote p,
+.rv-quote li {
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.rv-who {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 750;
+}
+.rv-quote ul,
+.rv-quote ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.rv-quote ul {
+  list-style: disc;
+}
+.rv-quote ol {
+  list-style: decimal;
+}
+.rv-quote h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 750;
+}
+.rv-quote code,
+.rv-quote pre {
+  border: 1px solid var(--ex-line);
+  background: var(--c-paper);
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 0.88em;
+}
+.rv-quote code {
+  padding: 0 4px;
+  border-radius: 4px;
+}
+.rv-quote pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.rv-quote a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ex-line);
+  text-underline-offset: 2px;
+}
+.rv-quote .dt-mention {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--c-accent) 35%, var(--c-paper));
+  font-weight: 650;
+}
+.rv-said .rv-cut {
+  font-size: 12px;
+  color: var(--ex-mute);
+}
 
+/* The action bar sits at the bottom of the item and stays in sight while it scrolls.
+   It is opaque and in the flow, so it never covers the item's last lines. */
 .rv-actions {
-  position: fixed;
-  bottom: 18px;
-  left: calc(min(420px, 40vw) + clamp(16px, 3vw, 40px));
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
   display: flex;
   gap: 10px;
-  z-index: 3;
+  margin: 18px calc(-1 * var(--rv-pad)) 0;
+  padding: 12px var(--rv-pad) 18px;
+  background: var(--c-soft);
+  border-top: 1px solid var(--ex-line);
 }
 .rv-actions button {
   height: 46px;
@@ -380,7 +477,7 @@
 .rv-note {
   position: fixed;
   right: 18px;
-  bottom: 84px; /* above the action buttons, never on them */
+  bottom: 88px; /* above the action bar, never on it */
   z-index: 4;
   display: flex;
   align-items: center;
@@ -441,7 +538,6 @@
   }
   .rv.reading .rv-item {
     display: block;
-    padding-bottom: 140px;
   }
   .rv-back {
     display: inline-block;
@@ -451,11 +547,6 @@
     background: none;
     font-weight: 700;
   }
-  .rv-actions {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-  }
   .rv-actions button {
     flex: 1;
     padding: 0 8px;
@@ -464,7 +555,7 @@
     display: none;
   }
   .rv-note {
-    bottom: 76px;
+    bottom: 84px;
     left: 12px;
     right: 12px;
   }

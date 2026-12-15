@@ -1,4 +1,5 @@
 import { opens } from "../open";
+import { Fit } from "../Fit";
 import type { CardProps } from "../types";
 
 // Card 11, ported from the design canvas.
@@ -32,9 +33,7 @@ export default function Card11({ v, m }: CardProps) {
             {"1"}
           </span>
           <span>
-            <b style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 25px; line-height: 1.02; font-weight: 850; letter-spacing: -.035em">
-              {m.settle[0]?.text ?? ""}
-            </b>
+            <Fit text={m.settle[0]?.text ?? ""} short={m.settle[0]?.short} style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 25px; line-height: 1.02; font-weight: 850; letter-spacing: -.035em; margin: 0" />
             <span class="lab" style="display: block; margin-top: 10px; color: var(--c-ink-10)">
               {m.settle[0]?.why ?? ""}
             </span>
@@ -47,9 +46,7 @@ export default function Card11({ v, m }: CardProps) {
             {"2"}
           </span>
           <span>
-            <b style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 25px; line-height: 1.02; font-weight: 850; letter-spacing: -.035em">
-              {m.settle[1]?.text ?? ""}
-            </b>
+            <Fit text={m.settle[1]?.text ?? ""} short={m.settle[1]?.short} style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 25px; line-height: 1.02; font-weight: 850; letter-spacing: -.035em; margin: 0" />
             <span class="lab" style="display: block; margin-top: 10px; color: var(--c-paper)">
               {m.settle[1]?.why ?? ""}
             </span>
@@ -63,9 +60,7 @@ export default function Card11({ v, m }: CardProps) {
             {"3"}
           </span>
           <span>
-            <b style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 25px; line-height: 1.02; font-weight: 850; letter-spacing: -.035em">
-              {m.settle[2]?.text ?? ""}
-            </b>
+            <Fit text={m.settle[2]?.text ?? ""} short={m.settle[2]?.short} style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 25px; line-height: 1.02; font-weight: 850; letter-spacing: -.035em; margin: 0" />
             <span class="lab" style="display: block; margin-top: 10px; color: var(--c-dark-42-ink)">
               {m.settle[2]?.why ?? ""}
             </span>

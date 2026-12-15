@@ -198,6 +198,8 @@ export interface ToSettle {
   /** True when the reason shown is a clash with another decision. */
   clash: boolean;
   text: string;
+  /** The model's short title, shown when `text` doesn't fit its lines (see Fit). */
+  short?: string;
   why: string;
   open: Open;
 }
@@ -637,7 +639,7 @@ export function buildModel(r: Report): StoryModel {
     const why = other
       ? `Clashes with “${otherText}”`
       : `Open since ${mon(d.firstDate)} · reopened ${times(d.reopenings.length)}`;
-    return { id: d.id, text: d.line ?? headline(d, 60), why, clash: !!other, open: openDecision(d) };
+    return { id: d.id, text: d.line ?? headline(d, 60), short: d.title, why, clash: !!other, open: openDecision(d) };
   });
 
   const mq = [

@@ -1,6 +1,8 @@
+import { EMOJI } from "./emoji";
+
 /**
  * The few marks messages use: Markdown from GitHub and Linear, and Slack's
- * *bold*, :emoji: and @mentions. This reads them into plain data; RichText
+ * *bold*, _italic_, ~strike~, :emoji: and @mentions. This reads them into plain data; RichText
  * draws it. Message text never becomes HTML.
  */
 export type Span =
@@ -8,6 +10,8 @@ export type Span =
   | { kind: "code"; text: string }
   | { kind: "link"; url: string; text: string }
   | { kind: "strong"; spans: Span[] }
+  | { kind: "em"; spans: Span[] }
+  | { kind: "del"; spans: Span[] }
   | { kind: "mention"; text: string };
 
 export type Block =
@@ -16,7 +20,6 @@ export type Block =
   | { kind: "ul" | "ol"; items: Span[][] }
   | { kind: "pre"; text: string };
 
-const EMOJI: Record<string, string> = { wave: "👋", "+1": "👍", thumbsup: "👍", white_check_mark: "✅", tada: "🎉", eyes: "👀", fire: "🔥", rocket: "🚀", pray: "🙏" };
 
 /** Code sits between two runs of backticks of the same length. */
 const CODE = "(?<ticks>`+)(?<code>[^\\n]*?[^`\\n])\\k<ticks>(?!`)";
@@ -30,8 +33,15 @@ const MARK = new RegExp(
     // Bold: the marks hug the words, and code inside it may hold stars.
     "\\*\\*(?=\\S)(?<bold>(?:`[^`\\n]+`|\\*(?!\\*)|[^*\\n`])+?)(?<=\\S)\\*\\*",
     "(?<=^|\\s)\\*(?<slack>[^*\\s](?:[^*\\n]*[^*\\s])?)\\*(?=$|[\\s.,:;!?)])",
-    ":(?<emoji>[a-z0-9_+-]+):",
-    "(?<=^|\\s)@(?<mention>[A-Z][\\w.-]*(?: [A-Z][a-z]+)?)",
+    // Italic and strike hug words too, and start a word: snake_case and ~/path stay as they are.
+    "(?<=^|[\\s(])_(?<em>[^_\\s](?:[^_\\n]*[^_\\s])?)_(?=$|[\\s.,:;!?)])",
+    "(?<=^|[\\s(])(?<tilde>~~?)(?<del>[^~\\s](?:[^~\\n]*[^~\\s])?)\\k<tilde>(?=$|[\\s.,:;!?)])",
+    ":(?<emoji>[a-z0-9_+-]+)(?:::skin-tone-[2-6])?:",
+    "(?<=^|\\s)@(?<mention>[A-Z][\\w.-]*(?: [A-Z][a-z]+)?|(?:here|channel|everyone)(?!\\w))",
+    // Slack markup a message kept: <@U123|name>, <!here>, <https://…|label>.
+    "<@(?<uid>[UW][A-Z0-9]+)(?:\\|(?<uname>[^>\\n]+))?>",
+    "<!(?<special>here|channel|everyone)(?:\\|[^>\\n]*)?>",
+    "<(?<slackurl>https?:\\/\\/[^|>\\s]+)(?:\\|(?<slacklabel>[^>\\n]+))?>",
     "\\[image: (?<image>[^\\]]+)\\]",
   ].join("|"),
   "g",
@@ -84,6 +94,11 @@ export function inline(source: string, names = NOBODY): Span[] {
     else if (g.to !== undefined) out.push({ kind: "link", url: g.to, text: g.label.startsWith("http") ? linkLabel(g.to) : g.label.replace(/`/g, "") });
     else if (g.url !== undefined) out.push({ kind: "link", url: g.url, text: linkLabel(g.url) });
     else if (g.bold !== undefined || g.slack !== undefined) out.push({ kind: "strong", spans: inline(g.bold ?? g.slack, names) });
+    else if (g.em !== undefined) out.push({ kind: "em", spans: inline(g.em, names) });
+    else if (g.del !== undefined) out.push({ kind: "del", spans: inline(g.del, names) });
+    else if (g.uid !== undefined) out.push({ kind: "mention", text: "@" + (g.uname?.replace(/^@/, "") || "someone") });
+    else if (g.special !== undefined) out.push({ kind: "mention", text: "@" + g.special });
+    else if (g.slackurl !== undefined) out.push({ kind: "link", url: g.slackurl, text: g.slacklabel ?? linkLabel(g.slackurl) });
     else if (g.mention !== undefined) {
       // "@Sam Ortiz" is one name; in "@Sam Please look" the next sentence has begun.
       const space = g.mention.indexOf(" ");

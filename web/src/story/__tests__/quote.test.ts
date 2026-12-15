@@ -81,6 +81,37 @@ describe("message formatting", () => {
     ]);
   });
 
+  it("reads Slack italic, strike, shortcodes, @here and leftover markup", () => {
+    expect(inline("_soon_ ~not now~ ~~gone~~ :wrench: :+1::skin-tone-3: @here")).toEqual([
+      { kind: "em", spans: ["soon"] },
+      " ",
+      { kind: "del", spans: ["not now"] },
+      " ",
+      { kind: "del", spans: ["gone"] },
+      " 🔧 👍 ",
+      { kind: "mention", text: "@here" },
+    ]);
+    expect(inline("use my_var_name and ~/repo and a_b_")).toEqual(["use my_var_name and ~/repo and a_b_"]);
+    expect(inline("ask <@U12AB|sam> or <@W9> <!channel>, see <https://example.com/a|the doc>")).toEqual([
+      "ask ",
+      { kind: "mention", text: "@sam" },
+      " or ",
+      { kind: "mention", text: "@someone" },
+      " ",
+      { kind: "mention", text: "@channel" },
+      ", see ",
+      { kind: "link", url: "https://example.com/a", text: "the doc" },
+    ]);
+    expect(inline("<script>alert(1)</script> :party-parrot:")).toEqual(["<script>alert(1)</script> :party-parrot:"]);
+  });
+
+  it("drops runs of blank lines between paragraphs", () => {
+    expect(blocks("one\n\n\n\n\ntwo")).toEqual([
+      { kind: "p", lines: [["one"]] },
+      { kind: "p", lines: [["two"]] },
+    ]);
+  });
+
   it("groups lines into paragraphs, lists and code", () => {
     expect(blocks("Plan:\n- one\n- two\n\n```\nx = 1\n```\n## Next").map((b) => b.kind)).toEqual(["p", "ul", "pre", "h"]);
   });

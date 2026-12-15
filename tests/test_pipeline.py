@@ -1018,3 +1018,198 @@ def test_local_models_read_fewer_conversations_a_call():
     assert extract.batch_limits("anthropic:claude-opus-5-5") == (extract.BATCH_CHARS, extract.BATCH_UNITS)
     todo = [({}, None, "x" * 100)] * 12
     assert [len(b) for b in extract.batches(todo, *extract.batch_limits("local:m"))] == [5, 5, 2]
+
+
+def test_a_candidate_given_the_wrong_conversation_number_follows_its_messages():
+    from sovittu.pipeline import extract
+
+    def row(cid, msgs):
+        return {"id": cid, "messages": [{"ts": f"{n}.0", "who": w, "text": t} for n, (w, t) in enumerate(msgs, 1)]}
+
+    def cand(conv, statement, by, src="m3"):
+        return {
+            "conversation": conv,
+            "type": "decision",
+            "subject": "database",
+            "statement": statement,
+            "made_by": by,
+            "sources": [src],
+        }
+
+    lunch = row("C1:1.0", [("P-a", "pizza on friday?"), ("P-b", "sure"), ("P-c", "great")])
+    db = row("C1:2.0", [("P-a", "context"), ("P-b", "which database?"), ("P-d", "we decided to use Postgres")])
+    other = row("C1:3.0", [("P-a", "standup moved"), ("P-b", "ok"), ("P-c", "fine")])
+    wrong = cand(1, "Use Postgres", "P-d")
+    right = cand(2, "Use Postgres", "P-d")
+    vague = cand(1, "Lunch is set", "P-x", "m1")
+    by_conv, dropped = extract.route([lunch, db, other], [wrong, right, vague, {"conversation": 9}, "junk"])
+    assert by_conv[2] == [wrong, right]  # its author and its words are only in conversation 2's m3
+    assert by_conv[1] == [vague]  # fits nowhere: left where the model put it
+    assert by_conv[3] == [] and dropped == 2
+    # Words alone don't move it: a revisit repeats the words of the decision it revisits.
+    revisit = row("C1:4.0", [("P-e", "x"), ("P-e", "y"), ("P-e", "still sure about Postgres?")])
+    q = cand(2, "Reconsider Postgres", "P-e")
+    by_conv, _ = extract.route([revisit, db], [dict(q, conversation=1)])
+    assert by_conv[1] == [dict(q, conversation=1)]
+    # Its author wrote in the conversation it named: the model had it right, whatever it cited.
+    kafka = row("C1:6.0", [("P-a", "shall we move the queue to Kafka?"), ("P-b", "ok, let's do it")])
+    late = row("C1:7.0", [("P-x", "hi"), ("P-a", "I will be late, the Kafka migration docs wait")])
+    agreed = cand(1, "We will use Kafka for the queue", "P-a", "m2")
+    by_conv, _ = extract.route([kafka, late], [agreed])
+    assert by_conv[1] == [agreed]
+    # Two other conversations fit: ambiguous, left alone.
+    twin = row("C1:5.0", [("P-a", "a"), ("P-b", "b"), ("P-d", "Postgres it is")])
+    by_conv, _ = extract.route([lunch, db, twin], [wrong])
+    assert by_conv[1] == [wrong]
+    # One conversation a call: nothing to confuse it with.
+    by_conv, _ = extract.route([lunch], [dict(wrong, conversation=None)])
+    assert by_conv[1] == [dict(wrong, conversation=None)]
+
+
+def test_odd_digits_in_a_citation_are_not_a_message():
+    from sovittu.pipeline import extract
+
+    row = {"id": "C1:1.0", "messages": [{"ts": "1.0", "text": "x"}, {"ts": "2.0", "text": "y"}]}
+    assert extract.message_ts(row, "m²") is None and extract.message_ts(row, "m٢") is None
+    assert extract.message_ts(row, "m2") == "2.0"
+
+
+def test_every_question_joined_to_a_decision_doubts_it():
+    """A question group joined to a decision brings all its questions: each doubts the
+    decision. None of them restates or settles it, or says what holds now."""
+    from sovittu.outputs import agent
+    from sovittu.pipeline import group
+
+    class Model:
+        name = "fake:linker"
+
+        def complete_json(self, system, user, schema, max_tokens=8000):
+            if "refers_to" in schema["properties"]:
+                return {"refers_to": 1, "relation": "questions"}
+            return {"relation": "same" if user.count("Question") >= 2 else "different"}
+
+    def cand(n, day, subject, type_):
+        return {
+            "id": f"C1:{n}#x",
+            "type": type_,
+            "subject": subject,
+            "statement": subject,
+            "scope": "",
+            "systems": [],
+            "stance": "new",
+            "ts": f"{1767225600 + day * 86400}.0",
+            "sources": [str(n)],
+            "unit": "C1:1",
+            "channel": "eng",
+            "made_by": "",
+            "topic": "process",
+        }
+
+    cands = [
+        cand(1, 0, "weekly release cadence", "decision"),
+        cand(2, 20, "weekly release cadence still right", "question"),
+        cand(3, 25, "weekly release cadence still right", "question"),
+    ]
+    clusters, _ = group.group([dict(c) for c in cands], Model(), asked={})
+    joined = next(c for c in clusters if len(c.candidates) > 1)
+    assert joined.type == "decision" and len(joined.candidates) == 3, [len(c.candidates) for c in clusters]
+    assert [c["stance"] for c in joined.candidates[1:]] == ["questions", "questions"]
+    assert [c["id"] for c in joined.reopenings] == ["C1:2#x"] and joined.settlers == []
+    assert not joined.settled_after_last_reopening
+    assert agent._current(type("I", (), {"cluster": joined})())["id"] == "C1:1#x"
+
+
+def test_a_choice_on_a_later_item_does_not_move_onto_the_decision_it_joins(tmp_path):
+    """Linking can join a later "new decision" B to the decision A it revisits. A
+    choice made on B (say "rejected": not a decision) must not land on A, which stood
+    on its own last run: it is set aside instead."""
+    import json as _j
+
+    from sovittu.analysis import results
+    from sovittu.pipeline.group import Cluster
+
+    cache = tmp_path
+    (cache / "units.jsonl").write_text("{}\n")
+
+    def cand(cid, srcs):
+        return {"id": cid, "subject": "s", "type": "decision", "unit": "C1:100", "sources": srcs}
+
+    a, b = cand("C1:1#a", ["1.0"]), cand("C1:5#b", ["5.0"])
+    (cache / "results.json").write_text(
+        _j.dumps(
+            {
+                "settings": {},
+                "candidates": [a, b],
+                "clusters": [
+                    {"id": "D-a", "members": ["C1:1#a"], "conflicts": []},
+                    {"id": "D-b", "members": ["C1:5#b"], "conflicts": []},
+                ],
+            }
+        )
+    )
+    results.save_review(cache, {"status": {"D-b": "rejected"}, "settled": {}, "ops": []})
+    n = results.save_results(
+        cache, candidates=[a, b], settings={}, clusters=[Cluster(id="D-a", type="decision", candidates=[a, b])]
+    )
+    r = results.load_review(cache)
+    assert r["status"] == {} and set(r["orphaned"]) == {"D-b"} and n == 1
+
+
+def test_a_choice_follows_its_messages_into_a_regrouped_item_but_not_a_revisited_one(tmp_path):
+    import json as _j
+
+    from sovittu.analysis import results
+    from sovittu.pipeline.group import Cluster
+
+    def cand(cid, srcs):
+        return {"id": cid, "subject": "s", "type": "decision", "unit": "C1:100", "sources": srcs}
+
+    def run(old_clusters, old_cands, status, new_clusters, new_cands):
+        cache = tmp_path / str(len(list(tmp_path.iterdir())))
+        cache.mkdir()
+        (cache / "units.jsonl").write_text("{}\n")
+        (cache / "results.json").write_text(
+            _j.dumps({"settings": {}, "candidates": old_cands, "clusters": old_clusters})
+        )
+        results.save_review(cache, {"status": status, "settled": {}, "ops": []})
+        results.save_results(
+            cache,
+            candidates=new_cands,
+            settings={},
+            clusters=[Cluster(id=k, type="decision", candidates=v) for k, v in new_clusters],
+        )
+        return results.load_review(cache)
+
+    x = [cand("C1:2#a", ["2.0"]), cand("C1:3#b", ["3.0"]), cand("C1:4#c", ["4.0"])]
+    y = cand("C1:1#d", ["1.0"])
+    # A re-run joins confirmed X (3 mentions) with unreviewed Y, earlier, under Y's ID:
+    # most of the item is X's, so X's choice follows it.
+    r = run(
+        [
+            {"id": "D-x", "members": [c["id"] for c in x], "conflicts": []},
+            {"id": "D-y", "members": [y["id"]], "conflicts": []},
+        ],
+        [*x, y],
+        {"D-x": "confirmed"},
+        [("D-y", [y, *x])],
+        [y, *x],
+    )
+    assert r["status"] == {"D-y": "confirmed"} and not r["orphaned"]
+    # Last run had only the later B, rejected; this run finds the earlier A it revisits
+    # and joins them under A's ID: B's "rejected" doesn't reject A.
+    a, b = cand("C1:1#a", ["1.0"]), cand("C1:5#b", ["5.0"])
+    r = run([{"id": "D-b", "members": [b["id"]], "conflicts": []}], [b], {"D-b": "rejected"}, [("D-a", [a, b])], [a, b])
+    assert r["status"] == {} and set(r["orphaned"]) == {"D-b"}
+    # Even when the rejected revisit has more mentions than the decision it joins.
+    b2 = [cand("C1:5#b", ["5.0"]), cand("C1:6#c", ["6.0"])]
+    r = run(
+        [
+            {"id": "D-a", "members": [a["id"]], "conflicts": []},
+            {"id": "D-b", "members": [c["id"] for c in b2], "conflicts": []},
+        ],
+        [a, *b2],
+        {"D-b": "rejected"},
+        [("D-a", [a, *b2])],
+        [a, *b2],
+    )
+    assert r["status"] == {} and set(r["orphaned"]) == {"D-b"}

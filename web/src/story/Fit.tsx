@@ -31,3 +31,31 @@ export function Fit({ text, short, ...rest }: { text: string; short?: string } &
     </p>
   );
 }
+
+/**
+ * A headline's font size, shrunk until its widest line fits the heading's width in
+ * the fonts as loaded. `size` comes from a character-count guess (model.ts headType),
+ * which a wide display face or wide letters can beat; measuring keeps the guess from
+ * cutting a word short ("release cadence w…"). Never below `min`: past that, the
+ * line's own ellipsis still applies.
+ */
+export function useFitWidth(size: number, min: number, key: string) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [fitted, setFitted] = useState(size);
+  useLayoutEffect(() => {
+    setFitted(size);
+  }, [size, key]);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => {
+      const lines = [...el.querySelectorAll<HTMLElement>(".fit-line")];
+      const widest = Math.max(0, ...lines.map((l) => l.scrollWidth));
+      const room = el.clientWidth;
+      if (widest > room + 1 && fitted > min) setFitted(Math.max(min, Math.floor((fitted * room) / widest) - 1));
+    };
+    check();
+    document.fonts?.ready.then(check);
+  }, [fitted, min]);
+  return [ref, fitted] as const;
+}
