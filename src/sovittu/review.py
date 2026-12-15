@@ -8,6 +8,7 @@ as you make them; Build report (or Ctrl+C) rebuilds the report.
 
 from __future__ import annotations
 
+import errno
 import json
 import secrets
 import threading
@@ -24,6 +25,10 @@ from sovittu.outputs import report as report_mod
 from sovittu.outputs.report import Names, day, status_label
 
 MAX_BODY = 1 << 20
+
+
+class ReviewError(Exception):
+    """The review page couldn't start; the message says why and what to do."""
 
 
 def items_json(cache: Path) -> dict:
@@ -224,7 +229,9 @@ def serve(cache: Path, out_dir: Path, port: int = 7337, open_browser: bool = Tru
                     with _lock:
                         out = report_mod.build(cache, out_dir)
                         _refresh_export(cache)  # the agent files follow your review too
-                    return self._json({"report": str(out.resolve())})
+                    # A page served over http can't open a file:// link, so the server opens it.
+                    opened = open_browser and _open(out.resolve().as_uri())
+                    return self._json({"report": str(out.resolve()), "opened": opened})
             except FileNotFoundError as e:
                 return self._json({"error": str(e)}, 409)
             except ValueError as e:
@@ -232,7 +239,9 @@ def serve(cache: Path, out_dir: Path, port: int = 7337, open_browser: bool = Tru
             self._send(HTTPStatus.NOT_FOUND, b"not found", "text/plain")
             return None
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    httpd = _bind(Handler, port)
+    if port and httpd.server_address[1] != port:
+        print(f"\n  Port {port} is in use (another `sovittu review`?), so this one uses {httpd.server_address[1]}.")
     port = httpd.server_address[1]
     hosts.update({f"127.0.0.1:{port}", f"localhost:{port}"})
     url = f"http://127.0.0.1:{port}/?t={token}"
@@ -248,6 +257,30 @@ def serve(cache: Path, out_dir: Path, port: int = 7337, open_browser: bool = Tru
     out = report_mod.build(cache, out_dir)
     _refresh_export(cache)  # the agent files follow your review too
     print(f"\n  Report: {out}")
+
+
+def _bind(handler, port: int) -> ThreadingHTTPServer:
+    """The server on `port`, or on the next free one when it is taken (most often by
+    another `sovittu review`); port 0 lets the system pick."""
+    last = min(port + 19, 65535) if port else 0
+    for p in range(port, last + 1):
+        try:
+            return ThreadingHTTPServer(("127.0.0.1", p), handler)
+        except OSError as e:
+            if e.errno != errno.EADDRINUSE:
+                raise ReviewError(f"can't listen on port {p} ({e.strerror}); pick another with --port") from e
+            if p == last:
+                busy = f"ports {port}-{last} are all in use" if port else "no free port was found"
+                raise ReviewError(f"{busy} (is another `sovittu review` running?); pick one with --port") from e
+    raise AssertionError("not reached")
+
+
+def _open(url: str) -> bool:
+    """Open `url` in a new browser tab; False when no browser could be started."""
+    try:
+        return webbrowser.open_new_tab(url)
+    except webbrowser.Error:
+        return False
 
 
 def page(token: str) -> str:

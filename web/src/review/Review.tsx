@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { blocks } from "../story/detail/markdown";
+import { readQuote } from "../story/detail/quote";
+import { RichText } from "../story/detail/RichText";
 import { STATUS_TITLE } from "../story/status";
 import { AREA_TITLE, STATUS_SHORT } from "../words";
 import {
@@ -36,6 +39,36 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return j as T;
 }
 
+/** A saved message, "Name: text", drawn the way Slack shows it: its marks read, never run as HTML. */
+function Quote({ text, names }: { text: string; names: ReadonlySet<string> }) {
+  const q = readQuote(text);
+  if (q.kind === "event")
+    return (
+      <blockquote class="rv-quote">
+        <b class="rv-who">{q.author}</b>
+        <p>
+          {q.verb[0].toUpperCase() + q.verb.slice(1)} {q.noun} {q.ref}
+          {q.ref ? ": " : ""}
+          {q.title}
+        </p>
+      </blockquote>
+    );
+  return (
+    <blockquote class="rv-quote">
+      {q.author && <b class="rv-who">{q.author}</b>}
+      {q.kind === "write-up" && (
+        <p>
+          <strong>
+            {q.label}: {q.title}
+          </strong>
+        </p>
+      )}
+      <RichText blocks={blocks(q.body, names)} />
+      {q.cut && <p class="rv-cut">(shortened)</p>}
+    </blockquote>
+  );
+}
+
 /** One step back: what it was, and the actions that undo it. */
 interface Undo {
   label: string;
@@ -66,6 +99,8 @@ export function Review() {
 
   const list = useMemo(() => (items ? listed(items, type, show, q, kept) : []), [items, type, show, q, kept]);
   const n = useMemo(() => (items ? counts(items) : null), [items]);
+  // Names the page knows, so "@First Last" in a message reads as one person.
+  const people = useMemo(() => new Set((items ?? []).flatMap((i) => i.mentions.map((m) => m.by)).filter(Boolean)), [items]);
   const item = list.find((i) => i.id === cur) ?? null;
   // Changing the view starts it afresh: what you acted on leaves the "To review" list.
   useEffect(() => setKept(new Set()), [type, show]);
@@ -82,7 +117,9 @@ export function Review() {
   // The current row stays in sight, and an item opens at its top.
   useEffect(() => {
     listRef.current?.querySelector(".cur")?.scrollIntoView({ block: "nearest" });
-    paneRef.current?.scrollTo?.({ top: 0 });
+    // The page scrolls, not the pane: bring the item's top back when it is above the window.
+    const top = paneRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < 0) scrollBy({ top });
   }, [cur]);
   // A note clears itself after a while; an error stays until dismissed.
   useEffect(() => {
@@ -167,8 +204,8 @@ export function Review() {
 
   const build = () => {
     setBusy(true);
-    call<{ report: string }>("/api/build", {})
-      .then((r) => setNote({ text: `Report built: ${r.report}` }))
+    call<{ report: string; opened?: boolean }>("/api/build", {})
+      .then((r) => setNote({ text: r.opened ? `Report built and opened in a new tab: ${r.report}` : `Report built: ${r.report}` }))
       .catch((e: Error) => setNote({ text: e.message, error: true }))
       .finally(() => setBusy(false));
   };
@@ -211,6 +248,8 @@ export function Review() {
   const all = items.length;
   const done = all - TYPES.reduce((s, t) => s + n[t].pending, 0);
   const settleW = item && settleWords(item.type);
+  // Items you acted on stay listed (see `listed`) even when they no longer match the filter.
+  const stays = show === "all" ? 0 : list.filter((i) => i.status !== show).length;
 
   return (
     <div class={`ex rv${reading ? " reading" : ""}`}>
@@ -259,21 +298,36 @@ export function Review() {
 
       <div class="rv-body">
         <section class="rv-list" ref={listRef} aria-label={TYPE_WORD[type].many}>
-          {pickedHere.length > 1 && (
-            <div class="rv-merge">
-              <span>{pickedHere.length} picked: the first stays, the others join it</span>
-              <button type="button" class="ex-play" onClick={merge} disabled={busy}>
-                Merge {pickedHere.length}
-              </button>
-              <button type="button" class="ex-clear" onClick={() => setPicked(new Set())}>
-                Clear
-              </button>
-            </div>
+          <div class="rv-list-head">
+            {pickedHere.length > 1 && (
+              <div class="rv-merge">
+                <span>{pickedHere.length} picked: the first stays, the others join it</span>
+                <button type="button" class="ex-play" onClick={merge} disabled={busy}>
+                  Merge {pickedHere.length}
+                </button>
+                <button type="button" class="ex-clear" onClick={() => setPicked(new Set())}>
+                  Clear
+                </button>
+              </div>
+            )}
+            {stays > 0 && (
+              <div class="rv-kept" role="status">
+                <span>
+                  {stays === list.length && show === "pending" && !q ? `Every ${TYPE_WORD[type].one} is reviewed. ` : ""}
+                  {stays === 1 ? "The one you just reviewed stays" : `The ${stays} you just reviewed stay`} here until you change the view.
+                </span>
+                <button type="button" class="ex-clear" onClick={() => setKept(new Set())}>
+                  Hide
+                </button>
+              </div>
+            )}
+          </div>
+          {list.length === 0 && (
+            <p class="rv-empty">{q.trim() ? `No ${TYPE_WORD[type].many.toLowerCase()} here match “${q.trim()}”.` : show === "pending" ? `Every ${TYPE_WORD[type].one} is reviewed.` : "Nothing here."}</p>
           )}
-          {list.length === 0 && <p class="rv-empty">{show === "pending" ? `Every ${TYPE_WORD[type].one} is reviewed.` : "Nothing here."}</p>}
           <ul>
             {list.map((i) => (
-              <li key={i.id} class={`${i.id === cur ? "cur " : ""}st-${i.status}`}>
+              <li key={i.id} class={`${i.id === cur ? "cur " : ""}${show !== "all" && i.status !== show ? "kept " : ""}st-${i.status}`}>
                 <input type="checkbox" checked={picked.has(i.id)} aria-label={`Pick ${nameOf(i)} to merge`} title="Pick to merge (x)" onChange={() => setPicked((p) => (p.has(i.id) ? new Set([...p].filter((x) => x !== i.id)) : new Set(p).add(i.id)))} />
                 <button
                   type="button"
@@ -373,7 +427,7 @@ export function Review() {
                         </p>
                         <p>{m.statement}</p>
                         {m.quotes.map((t, k) => (
-                          <blockquote key={k}>{t}</blockquote>
+                          <Quote key={k} text={t} names={people} />
                         ))}
                       </div>
                     </li>
@@ -400,7 +454,7 @@ export function Review() {
               </div>
             </>
           ) : (
-            <p class="rv-empty">Pick an item on the left.</p>
+            <p class="rv-empty">{list.length ? "Pick an item on the left." : show === "pending" && !q.trim() ? "Nothing left to review here. Pick another tab, or Build report." : "Nothing to show."}</p>
           )}
         </section>
       </div>
