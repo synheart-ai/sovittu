@@ -108,6 +108,90 @@ def ts_time(ts: str) -> datetime:
     return datetime.fromtimestamp(float(ts), tz=timezone.utc)
 
 
+# Free mail providers: a domain many people share there says nothing about their organization.
+PUBLIC_MAIL = frozenset(
+    [
+        "gmail",
+        "googlemail",
+        "outlook",
+        "hotmail",
+        "live",
+        "msn",
+        "yahoo",
+        "ymail",
+        "icloud",
+        "me",
+        "mac",
+        "aol",
+        "proton",
+        "protonmail",
+        "pm",
+        "gmx",
+        "web",
+        "mail",
+        "yandex",
+        "zoho",
+        "fastmail",
+        "hey",
+        "qq",
+        "163",
+        "126",
+        "naver",
+    ]
+)
+# Words often in an organization's name or domain that are no one's name either way.
+_ORG_FILLER = frozenset(
+    [
+        "inc",
+        "llc",
+        "ltd",
+        "gmbh",
+        "corp",
+        "company",
+        "group",
+        "labs",
+        "lab",
+        "hq",
+        "app",
+        "apps",
+        "dev",
+        "team",
+        "tech",
+        "the",
+        "official",
+    ]
+)
+_SECOND_LEVEL = frozenset({"co", "com", "org", "net", "ac", "gov", "edu", "ne", "or"})
+
+
+def org_words(emails, channels, people=()) -> frozenset[str]:
+    """Words naming the organization itself, from what the export says about it: the
+    email domain at least two accounts share (free mail providers aside), and the
+    owners of GitHub repositories fetched (`gh.<owner>.<repo>` channels), unless the
+    owner is a person (a personal repository: `people` holds the known logins). A person's
+    name rarely is one of them, and an account named after the organization (a shared
+    login, an org-wide GitHub account) would otherwise make the organization's name
+    count as someone's."""
+    domains: dict[str, int] = {}
+    for e in emails:
+        if "@" in e:
+            labels = e.rsplit("@", 1)[1].casefold().strip(".").split(".")
+            if len(labels) > 1:
+                labels = labels[:-1]  # the top-level domain
+            if len(labels) > 1 and labels[-1] in _SECOND_LEVEL:
+                labels = labels[:-1]  # acme.co.uk
+            domains[labels[-1]] = domains.get(labels[-1], 0) + 1
+    names = [d for d, n in domains.items() if n >= 2 and d not in PUBLIC_MAIL]
+    known = {p.casefold() for p in people}
+    names += [
+        o
+        for c in channels
+        if c.startswith("gh.") and c.count(".") >= 2 and (o := c.split(".")[1]).casefold() not in known
+    ]
+    words = {w for n in names for w in re.split(r"[-_]+", n)}
+    return frozenset(w for w in words if len(w) >= 3 and w.isalpha() and w not in _ORG_FILLER)
+
+
 class SlackExport:
     """An open export. Use as a context manager, or call close()."""
 
@@ -141,6 +225,8 @@ class SlackExport:
         ):
             if isinstance(uid, str) and isinstance(logins, list):
                 self.handles[uid] = {x for x in logins if isinstance(x, str) and x}
+        logins = {u.handle for u in self.users.values() if u.handle} | {x for v in self.handles.values() for x in v}
+        self.org_words = org_words(self._emails(), self.channels, people=logins)
 
     def __enter__(self) -> SlackExport:
         return self
@@ -256,6 +342,14 @@ class SlackExport:
                 display_name_normalized=_str(p.get("display_name_normalized")),
                 is_bot=bool(u.get("is_bot")) or u["id"] == "USLACKBOT",
             )
+        return out
+
+    def _emails(self) -> list[str]:
+        out = []
+        for u in _list(self._json("users.json", [])):
+            p = u.get("profile") if isinstance(u, dict) and isinstance(u.get("profile"), dict) else {}
+            if isinstance(p.get("email"), str):
+                out.append(p["email"])
         return out
 
     def day_files(self, channel: Channel) -> list[tuple[date, str]]:

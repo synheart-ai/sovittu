@@ -549,3 +549,32 @@ def test_possessive_names_are_pseudonymized_and_placeholders_are_not_names():
     out = p.text("sarahs plan and Sarah's notes for the users")
     assert "sarah" not in out.casefold() and out.endswith("for the users")
     assert out.count("'s") == 2
+
+
+def test_the_organizations_name_is_not_a_persons():
+    """An account named after the organization (a shared login, an org-wide GitHub
+    account) must not make the organization's name count as someone's: "Acme Cloud"
+    stays readable. People's names, full names holding the word, and names you list
+    are still replaced."""
+    from sovittu.inputs.export import User, org_words
+    from sovittu.privacy.pseudonyms import Pseudonymizer
+
+    emails = ["sarah@acme-corp.co.uk", "will@acme-corp.co.uk", "x@gmail.com", "y@gmail.com", "z@solo.io"]
+    words = org_words(emails, ["eng", "gh.acme.api", "gh.acme-labs.web", "gh.x", "gh.kmoss.tool"], people={"KMoss"})
+    assert words == {
+        "acme"
+    }  # shared domain and org repo owners; free mail, one-off domains, a person's repo, "corp", "labs" left out
+    users = {
+        "U1": User("U1", "sarah", "Sarah Lee", "Sarah", "Sarah", False, "Lee"),
+        "U2": User("U2", "acme", "Acme", "", "Acme", False, ""),  # the shared admin login
+        "U3": User("U3", "jo", "Jo Acme", "Jo", "Jo", False, "Acme"),  # someone whose surname it is
+    }
+    p = Pseudonymizer(b"k" * 32, users, org_words=words, handles={"GH9": {"acme"}})
+    out = p.text("Sarah ships Acme Cloud; Jo Acme agrees")
+    assert "Acme Cloud" in out and "Sarah" not in out and "Jo Acme" not in out
+    assert "acme" not in p.spellings and "jo acme" in p.spellings
+    # A name you list is replaced whatever the organization is called.
+    p = Pseudonymizer(b"k" * 32, users, org_words=words, extra_names=["Acme"])
+    assert "Acme" not in p.text("Acme Cloud")
+    # Without organization words, the shared login's name is a name, as before.
+    assert "Acme Cloud" not in Pseudonymizer(b"k" * 32, users).text("Acme Cloud")

@@ -95,6 +95,7 @@ def prepare(
         handles=export.handles,
         extra_ids=export.unknown_authors,
         extra_names=load_extra_names(home),
+        org_words=export.org_words,
     )
     cache = private_dir(home / "cache")
     here = set()

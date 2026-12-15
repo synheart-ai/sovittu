@@ -17,7 +17,10 @@ NFKC-normalized (fullwidth `＠` becomes `@`):
   punctuation may. Names in scripts written without spaces (Chinese, Japanese,
   Korean, Thai and others) are matched anywhere. Names that are also common
   words, and two-letter names, are replaced only when capitalized; one-letter
-  names and two-letter English words never. A name two people share becomes `P-?`;
+  names and two-letter English words never. A name two people share becomes `P-?`.
+  A word naming the organization (its shared email domain, the owner of its GitHub
+  repositories) isn't a name on its own, even when an account is named after it;
+  a full name holding it still is;
 - extra names you list in `.sovittu/names.txt` (nicknames, clients, people
   outside the workspace) become `[name]` in any case;
 - email addresses, including URL-encoded ones and ones on hosts without a dot
@@ -398,16 +401,21 @@ class Pseudonymizer:
         extra_ids=(),
         extra_names=(),
         handles: dict[str, set[str]] | None = None,
+        org_words=frozenset(),
     ):
         """aliases: more names per user ID (from messages' user_profile). extra_ids:
         user IDs seen in the export but missing from users.json, so they get stable
         pseudonyms under the same collision rule. extra_names: more names to replace
         with `[name]`, whatever their case. handles: more handles per user ID
-        (GitHub logins), replaced whole like Slack handles, never split."""
+        (GitHub logins), replaced whole like Slack handles, never split. org_words:
+        words naming the organization (see `export.org_words`), not replaced when one
+        stands alone as a name: a full name that holds one still is."""
         self._key = key
         self._users = users
         self._ids = _unique_pseudonyms(key, set(users) | set(aliases or ()) | set(extra_ids) | set(handles or ()))
-        self._names_map, spellings = _names_to_pseudonyms(users, aliases or {}, self._ids, handles or {})
+        self._names_map, spellings = _names_to_pseudonyms(
+            users, aliases or {}, self._ids, handles or {}, frozenset(map(_key, org_words))
+        )
         self._forced: set[str] = set()
         for name in extra_names:
             name = unicodedata.normalize("NFKC", name).strip()
@@ -647,6 +655,7 @@ def _names_to_pseudonyms(
     aliases: dict[str, set[str]],
     ids: dict[str, str],
     handles: dict[str, set[str]] | None = None,
+    org_words: frozenset[str] = frozenset(),
 ) -> tuple[dict[str, str], set[str]]:
     """casefolded name → pseudonym (AMBIGUOUS when two people share it), and every
     spelling to search for: NFKC as written, and casefolded ("Gaßner", "gassner")."""
@@ -667,7 +676,7 @@ def _names_to_pseudonyms(
         names = {f for n in names for f in _apostrophe_forms(n)}
         for name in names:
             key = _key(name)
-            if len(key) < 2 or key in TWO_LETTER_WORDS:
+            if len(key) < 2 or key in TWO_LETTER_WORDS or key in org_words:
                 continue
             spellings.add(key)
             spellings.add(unicodedata.normalize("NFKC", name).strip())
