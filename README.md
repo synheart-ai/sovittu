@@ -14,6 +14,8 @@ uv tool install sovittu    # or: pipx install sovittu
 sovittu sample
 ```
 
+No `uv` yet? [Install it first](https://docs.astral.sh/uv/getting-started/installation/).
+
 A choice gets made in one thread. Someone takes the next step in another. A month later, the same question comes back—and the reasoning is buried somewhere between them.
 
 Sovittu follows that history. It turns the Slack channels you choose into a source-linked record of decisions, commitments, and the moments a settled question became open again. You review the findings before they count.
@@ -122,7 +124,7 @@ A full run, start to finish: install, get your Slack data, choose a model, check
 
 ### 1. Install
 
-Sovittu needs Python 3.10 or newer.
+Sovittu needs Python 3.10 or newer. If you don't have [uv](https://docs.astral.sh/uv/getting-started/installation/) or [pipx](https://pipx.pypa.io/stable/how-to/install-pipx.html), install one first (uv also installs Python for you).
 
 ```bash
 uv tool install sovittu      # or: pipx install sovittu
