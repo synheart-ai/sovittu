@@ -43,11 +43,11 @@ export default function Card04({ v, m }: CardProps) {
           </span>
         </div>
         {" "}
-        <p class="up lead" style="--d: .6s; position: absolute; left: 20px; right: 20px; top: 214px; font-size: 26px; line-height: 1.05; font-weight: 800; letter-spacing: -.035em">
+        <p class="up lead" style="--d: .6s; position: absolute; left: 20px; right: 20px; top: 202px; font-size: 26px; line-height: 1.05; font-weight: 800; letter-spacing: -.035em">
           {m.evidenceLine}
         </p>
         {" "}
-        <p class="up mono" style="--d: .7s; position: absolute; left: 20px; top: 268px; right: 20px; font-size: 11px; line-height: 1.35; color: var(--c-dark-42-ink)">
+        <p class="up mono" style="--d: .7s; position: absolute; left: 20px; top: 266px; right: 20px; font-size: 11px; line-height: 1.35; color: var(--c-dark-42-ink)">
           {m.evidenceNote}
         </p>
         {" "}

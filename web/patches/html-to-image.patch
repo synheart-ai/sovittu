@@ -1,0 +1,39 @@
+diff --git a/es/clone-node.js b/es/clone-node.js
+index 114cbf214f65cda237dbba67458c2b68fadf421e..312bf6816b6b8df95254ceac035c19b71ea45db4 100644
+--- a/es/clone-node.js
++++ b/es/clone-node.js
+@@ -110,7 +110,7 @@ function cloneCSSStyle(nativeNode, clonedNode, options) {
+ }
+ function cloneInputValue(nativeNode, clonedNode) {
+     if (isInstanceOfElement(nativeNode, HTMLTextAreaElement)) {
+-        clonedNode.innerHTML = nativeNode.value;
++        clonedNode.textContent = nativeNode.value;
+     }
+     if (isInstanceOfElement(nativeNode, HTMLInputElement)) {
+         clonedNode.setAttribute('value', nativeNode.value);
+diff --git a/lib/clone-node.js b/lib/clone-node.js
+index 214f4d30a50baae7f007d2399eeac298366538c7..54806828a13262cf7edee207b38222526debb754 100644
+--- a/lib/clone-node.js
++++ b/lib/clone-node.js
+@@ -192,7 +192,7 @@ function cloneCSSStyle(nativeNode, clonedNode, options) {
+ }
+ function cloneInputValue(nativeNode, clonedNode) {
+     if ((0, util_1.isInstanceOfElement)(nativeNode, HTMLTextAreaElement)) {
+-        clonedNode.innerHTML = nativeNode.value;
++        clonedNode.textContent = nativeNode.value;
+     }
+     if ((0, util_1.isInstanceOfElement)(nativeNode, HTMLInputElement)) {
+         clonedNode.setAttribute('value', nativeNode.value);
+diff --git a/src/clone-node.ts b/src/clone-node.ts
+index 5dfcd117a1dd3d3d5cfb7c98ead3eb828085337a..0791812128f967060afd41b1f892d11cfc0e1a5c 100644
+--- a/src/clone-node.ts
++++ b/src/clone-node.ts
+@@ -165,7 +165,7 @@ function cloneCSSStyle<T extends HTMLElement>(
+ 
+ function cloneInputValue<T extends HTMLElement>(nativeNode: T, clonedNode: T) {
+   if (isInstanceOfElement(nativeNode, HTMLTextAreaElement)) {
+-    clonedNode.innerHTML = nativeNode.value
++    clonedNode.textContent = nativeNode.value
+   }
+ 
+   if (isInstanceOfElement(nativeNode, HTMLInputElement)) {

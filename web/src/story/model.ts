@@ -48,7 +48,7 @@ export function headline(d: Decision, max: number): string {
   const s = d.statement.replace(/[.!?\s]+$/, "");
   if (s.length <= max) return s;
   const t = d.subject.trim();
-  return t ? t[0].toUpperCase() + t.slice(1) : s.slice(0, max - 1).trimEnd() + "…";
+  return t ? capFirst(t) : s.slice(0, max - 1).trimEnd() + "…";
 }
 
 /** Font size that fits `text` in `width` px for the wide display face, capped at `max`. */
@@ -101,9 +101,24 @@ const EVIDENCE_CODE: Record<NonNullable<Evidence["kind"]>, string> = { pull_requ
 
 /** Opens one decision: what it says, its evidence and its messages. */
 const openDecision = (d: Decision, label = d.statement): Open => ({ key: `d:${d.id}`, label });
-/** The short forms the model wrote to fit (contract TITLE and LINE); older reports fall back to
- *  the statement, cut at a word. Small boxes use `title`, cards and boxes `line`. */
-const title = (d: { title?: string; statement: string }) => d.title ?? clip(d.statement, 28);
+/** The short forms the model wrote to fit (contract TITLE and LINE). Older reports have neither:
+ *  `title` falls back to the decision's subject (a short topic, "Sprint and standup rhythm"), which
+ *  reads whole where half a statement does not; `line` to the statement, cut at a word.
+ *  Small boxes use `title`, cards and boxes `line`. */
+const title = (d: { title?: string; subject?: string; statement: string }) => {
+  if (d.title) return d.title;
+  const s = d.statement.replace(/[.!?\s]+$/, "");
+  if (s.length <= 28) return s;
+  const t = d.subject?.trim();
+  return t ? topic(capFirst(t), 28) : clip(d.statement, 28);
+};
+/** Capital first letter when the first word is a plain lowercase word; "iOS", "gRPC" and "v0.1.45" stay as written. */
+const capFirst = (s: string) => (/^[a-z]+(?![\w.])/.test(s) ? s[0].toUpperCase() + s.slice(1) : s);
+/** A topic cut at a word, without a dangling "and…" or "for…" at the cut. */
+const topic = (s: string, max: number) => {
+  const c = clip(s, max);
+  return c.endsWith("…") ? c.slice(0, -1).replace(/\s+(and|or|for|of|to|the|a|an|in|on|at|with|from|by|via)$/i, "") + "…" : c;
+};
 const line = (d: { line?: string; statement: string }) => d.line ?? clip(d.statement, 64);
 /** The line when it fits a slot of `max` characters, else the title: each slot states its room once. */
 const fitIn = (d: { title?: string; line?: string; statement: string }, max: number) =>
@@ -458,8 +473,9 @@ export function buildModel(r: Report): StoryModel {
   const slots = Math.min(10, withEv.length + withoutEv.length);
   const perTicket = slots < 10 ? 1 : Math.max(1, Math.round(checkable / 10));
   const foundTickets = Math.min(withEv.length, Math.max(slots - withoutEv.length, Math.round((ev.found / Math.max(1, checkable)) * slots)));
-  // Tickets show two lines at most, so prefer statements that fit. Fall back to all when too few.
-  const fits = (ds: Decision[]) => (ds.filter((d) => title(d).length <= 34).length >= 10 ? ds.filter((d) => title(d).length <= 34) : ds);
+  // Tickets show two lines at most, so prefer titles that fit, and of those, ones not cut short.
+  // Fall back to all when too few.
+  const fits = (ds: Decision[]) => prefer(prefer(ds, (d) => title(d).length <= 34, 10), (d) => !title(d).endsWith("…"), 10);
   const evFound = fits(withEv);
   const evNone = fits(withoutEv);
   const evidenceTickets: EvidenceTicket[] = [];
@@ -812,9 +828,19 @@ export function clashSize(text: string, k: number, min: number, max: number): nu
   return Math.max(min, Math.min(max, Math.floor(k / Math.max(1, text.length))));
 }
 
-/** Short decisions spread through the year, at least 13 when the report has them. */
+/** The items that pass `ok`, when there are at least `k` of them; else all. */
+function prefer<T>(xs: T[], ok: (x: T) => boolean, k: number): T[] {
+  const kept = xs.filter(ok);
+  return kept.length >= k ? kept : xs;
+}
+
+/** Short decisions spread through the year, at least 13 when the report has them. Titles not cut short come first. */
 function ticketPool(ds: Decision[]): Ticket[] {
-  const short = ds.filter((d) => title(d).length <= 26);
+  const short = prefer(
+    ds.filter((d) => title(d).length <= 26),
+    (d) => !title(d).endsWith("…"),
+    13,
+  );
   const pool =
     short.length >= 13
       ? short

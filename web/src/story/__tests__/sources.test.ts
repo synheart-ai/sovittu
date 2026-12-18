@@ -43,13 +43,12 @@ describe("sources panel", () => {
 });
 
 describe("ticket pile", () => {
-  it("fills every slot once, and gives the narrowest slot the shortest ticket", () => {
+  it("fills every slot once, and gives the narrowest slot a ticket that fits it", () => {
     const caps = [21, 19, 19, 17, 19, 20, 21, 15, 19, 18, 21, 11, 21];
     const tickets = fitTickets(m.ticketPool, caps);
     expect(tickets.filter(Boolean)).toHaveLength(caps.length);
     expect(new Set(tickets.map((t) => t.text)).size).toBe(caps.length);
-    const shortest = Math.min(...m.ticketPool.map((t) => t.text.length));
-    expect(tickets[caps.indexOf(11)].text.length).toBe(shortest);
+    expect(tickets[caps.indexOf(11)].text.length).toBeLessThanOrEqual(11);
   });
 
   it("puts a ticket in a slot only if it fits, when one that fits is left", () => {

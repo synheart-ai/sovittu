@@ -1,0 +1,4 @@
+# html-to-image copies a <textarea>'s value into its clone with innerHTML, which CodeQL
+# flags as DOM text reinterpreted as HTML. The patch sets textContent instead.
+patchedDependencies:
+  html-to-image: patches/html-to-image.patch

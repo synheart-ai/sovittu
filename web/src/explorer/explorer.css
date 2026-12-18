@@ -71,22 +71,43 @@
   justify-content: space-between;
   gap: 16px;
 }
+/* The page's main action: a white button with the stat cards' hard shadow, so it stands out on the bright band. */
 .ex-play {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px 0 7px;
+  border: 2px solid var(--c-ink);
   border-radius: 999px;
-  background: var(--c-ink);
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
+  background: var(--c-paper);
+  color: var(--c-ink);
+  box-shadow: 4px 4px 0 var(--c-ink);
+  font-weight: 750;
+  font-size: 16px;
   text-decoration: none;
   white-space: nowrap;
-  transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.25, 1);
+  transition: transform 0.16s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.16s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.ex-play i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: #fff;
+}
+@media (hover: hover) {
+  .ex-play:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--c-ink);
+  }
 }
 .ex-play:active {
-  transform: scale(0.97);
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--c-ink);
 }
 .ex-h1 {
   margin: 26px 0 0;
@@ -239,7 +260,7 @@
 }
 .ex-tabs button {
   flex: none;
-  padding: 8px 14px;
+  padding: 7px 14px; /* 40px tall with the bar's padding, the same as search and sort */
   border: 0;
   border-radius: 999px;
   background: none;
@@ -289,14 +310,42 @@
   font: 600 12px var(--font-geist);
   color: var(--ex-mute);
 }
+/* Sort: the browser's own arrow is turned off and drawn here, so it has room and matches the search box. */
 .ex-sort {
+  position: relative;
+  display: inline-flex;
+  flex: none;
   height: 40px;
-  padding: 0 12px;
+}
+.ex-sort select {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 100%;
+  margin: 0;
+  padding: 0 38px 0 16px;
   border: 2px solid var(--c-ink);
   border-radius: 999px;
   background: var(--c-paper);
   font-size: 14px;
   font-weight: 650;
+  cursor: pointer;
+}
+.ex-sort select:focus-visible {
+  outline: 0;
+  box-shadow: 3px 3px 0 var(--c-ink);
+}
+.ex-sort svg {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* A row that scrolls sideways fades its right edge while more is hidden there. */
+.ex-tabs.more,
+.ex-chips > div.more {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
 }
 
 .ex-months {
@@ -567,9 +616,22 @@ button.ex-row:active {
 
 /* --- phones ------------------------------------------------------------------ */
 @media (max-width: 860px) {
-  /* Tabs, search and sort take three rows here: a sticky bar would cover a fifth of the screen. */
+  /* Tabs take one row, search and sort share the next: a sticky bar would cover too much of the screen. */
   .ex-bar {
     position: static;
+  }
+  .ex-tabs {
+    flex: 1 1 100%;
+  }
+  .ex-search {
+    flex: 1 1 0;
+  }
+  .ex-sort select {
+    padding: 0 32px 0 14px;
+    font-size: 16px; /* 16px: phones don't zoom in when it opens */
+  }
+  .ex-sort svg {
+    right: 13px;
   }
   .ex-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -603,6 +665,17 @@ button.ex-row:active {
   }
   .ex-search kbd {
     display: none;
+  }
+}
+/* Narrow phones: the play button gets its own full-width row under the date. */
+@media (max-width: 560px) {
+  .ex-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .ex-play {
+    width: 100%;
   }
 }
 
