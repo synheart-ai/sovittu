@@ -57,7 +57,7 @@ export default function Card12({ v, m }: CardProps) {
             {"02"}
           </span>
           <span class="lab" style="position: absolute; right: 20px; top: 12px">
-            {"sovittu cards"}
+            {"sovittu share"}
           </span>
           <span class="k rm" style="position: absolute; left: 16px; bottom: 12px; font-size: 26px">
             <span style="--d: 1.27s">
